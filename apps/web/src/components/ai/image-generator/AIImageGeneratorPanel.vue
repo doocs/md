@@ -22,6 +22,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { buildAIHeaders, resolveEndpointUrl } from '@/composables/useAIFetch'
 import { prepareModalOverlayFocus } from '@/lib/a11y/dialog-focus'
+import { buildImageGenerationBody } from '@/lib/ai-image-request'
 import { copyPlain } from '@/lib/browser/clipboard'
 import { store } from '@/storage'
 import useAIImageConfigStore from '@/stores/aiImageConfig'
@@ -198,18 +199,13 @@ async function doGenerateImage(promptText: string, clearInput = false) {
   try {
     const url = resolveEndpointUrl(endpoint.value, `image`)
 
-    const payload: any = {
+    const payload = buildImageGenerationBody({
       model: model.value,
       prompt: promptText.trim(),
       size: size.value,
-      n: 1,
-    }
-
-    // Add extra params only for DALL-E models
-    if (model.value.includes(`dall-e`)) {
-      payload.quality = quality.value
-      payload.style = style.value
-    }
+      quality: quality.value,
+      style: style.value,
+    })
 
     const res = await window.fetch(url, {
       method: `POST`,
