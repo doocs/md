@@ -3,8 +3,8 @@ export interface OpenAIModelListResponse {
   models?: Array<{ id?: unknown, name?: unknown } | string>
 }
 
-const IMAGE_MODEL_RE = /image|dall-e|dalle|kolors|flux|midjourney|ideogram|cogview|stable-?diff|sd3|t2i|seedream|recraft|wan\d/i
-const NON_CHAT_MODEL_RE = /whisper|tts(?:-|$)|embedding|moderation|dall-e|dalle|gpt-image|transcri|audio-preview|kolors|kling|-image(?:-|$)/i
+const IMAGE_MODEL_RE = /image|dall-e|dalle|kolors|flux|midjourney|ideogram|cogview|stable-?diff|sd3|t2i|seedream|recraft|wan\d|nano-banana/i
+const NON_CHAT_MODEL_RE = /whisper|tts(?:-|$)|embedding|moderation|dall-e|dalle|gpt-image|transcri|audio-preview|kolors|kling|nano-banana|-image(?:-|$)/i
 
 export function parseOpenAIModelIds(data: unknown): string[] {
   if (Array.isArray(data))

@@ -52,6 +52,7 @@ describe(`filterDiscoveredModels`, () => {
     `gpt-image-1`,
     `gpt-image-2.6-sunburst`,
     `gemini-2.5-flash-image`,
+    `gemini-nano-banana-2.1`,
     `Kwai-Kolors/Kolors`,
     `whisper-1`,
     `text-embedding-3-small`,
@@ -64,6 +65,7 @@ describe(`filterDiscoveredModels`, () => {
       `gpt-image-1`,
       `gpt-image-2.6-sunburst`,
       `gemini-2.5-flash-image`,
+      `gemini-nano-banana-2.1`,
       `Kwai-Kolors/Kolors`,
     ])
   })

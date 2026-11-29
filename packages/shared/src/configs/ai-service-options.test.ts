@@ -132,14 +132,11 @@ describe(`imageServiceOptions`, () => {
     expect(proxy?.models).toEqual([
       `gpt-image-2.6-flare`,
       `gpt-image-2.6-sunburst`,
+      `gemini-3.1-flash-lite-image`,
       `gemini-2.5-flash-image`,
+      `doubao-seedream-5-5-261028`,
       `doubao-seedream-4-0-250828`,
       `doubao-seedream-3-0-t2i-250415`,
-      `ideogram-v3`,
-      `ideogram-v3-turbo`,
-      `midjourney-v7`,
-      `midjourney-v6-1`,
-      `wan2.5-t2i-preview`,
       `recraft-v3`,
     ])
     for (const id of removedImageModels)
