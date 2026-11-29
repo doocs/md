@@ -44,4 +44,20 @@ describe(`mermaid extension`, () => {
     expect(mermaid.render).toHaveBeenCalledTimes(1)
     expect(render(markdown)).toContain(`viewBox="0 0 10 10"`)
   })
+
+  it(`keeps the diagram source when there is no DOM to hydrate into`, () => {
+    vi.stubGlobal(`window`, undefined)
+    let html = ``
+    try {
+      html = render(`\`\`\`mermaid\ngraph LR\n  X --> Y\n\`\`\``)
+    }
+    finally {
+      vi.unstubAllGlobals()
+    }
+
+    expect(html).toContain(`<pre class="mermaid"`)
+    expect(html).toContain(`graph LR`)
+    expect(html).toContain(`X --&gt; Y`)
+    expect(html).not.toContain(`Loading Mermaid`)
+  })
 })

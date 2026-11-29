@@ -56,4 +56,19 @@ describe(`renderArticle`, () => {
   it(`从主题目录发现内置主题`, () => {
     expect(render.listThemes()).toEqual(expect.arrayContaining([`default`, `grace`, `simple`]))
   })
+
+  it(`保留 Mermaid 源码，而不是只留一个加载占位`, async () => {
+    const result = await render.renderArticle({ markdown: `\`\`\`mermaid\ngraph TD\n  A --> B\n\`\`\`` })
+
+    // 工具在 Node 里跑，没有浏览器补渲染，所以源码必须留在产物中
+    expect(result.html).toContain(`<pre class="mermaid"`)
+    expect(result.html).toContain(`A --&gt; B`)
+    expect(result.html).not.toContain(`Loading Mermaid`)
+  })
+
+  it(`[toc] 大小写都能生成目录`, async () => {
+    const result = await render.renderArticle({ markdown: `[toc]\n\n## 一\n\n## 二` })
+
+    expect(result.html).toContain(`markdown-toc`)
+  })
 })

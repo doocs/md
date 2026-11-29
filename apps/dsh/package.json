@@ -34,6 +34,7 @@
     "icon.svg",
     "index.js",
     "locale/*.json",
+    "locale/*.md",
     "theme/*.css",
     "xhr-sync-worker.js"
   ],

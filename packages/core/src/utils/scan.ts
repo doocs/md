@@ -64,24 +64,36 @@ export function blockScanLimit(src: string): number {
  * the caller could reject an out-of-range hit. It stays faster on unbounded
  * searches, so it is still used when the limit covers the entire source.
  */
-function boundedIndexOf(src: string, needle: string, from: number, limit: number): number {
+/** ASCII case folding for the bounded scan: no allocation, unlike `toLowerCase`. */
+function foldAscii(code: number): number {
+  return code >= 65 && code <= 90 ? code + 32 : code
+}
+
+/** Identity fold, so the scan below can pick its comparator once instead of per character. */
+function keepCode(code: number): number {
+  return code
+}
+
+function boundedIndexOf(src: string, needle: string, from: number, limit: number, ignoreCase = false): number {
   const maxStart = Math.min(limit, src.length - needle.length)
   if (maxStart < from)
     return -1
 
-  if (maxStart >= src.length - needle.length) {
+  // `indexOf` only matches exactly, so the fast path is unavailable for folded scans.
+  if (!ignoreCase && maxStart >= src.length - needle.length) {
     const index = src.indexOf(needle, from)
     return index > maxStart ? -1 : index
   }
 
   const firstCode = needle.charCodeAt(0)
   const needleLength = needle.length
+  const fold = ignoreCase ? foldAscii : keepCode
 
   for (let i = from; i <= maxStart; i++) {
-    if (src.charCodeAt(i) !== firstCode)
+    if (fold(src.charCodeAt(i)) !== fold(firstCode))
       continue
     let j = 1
-    while (j < needleLength && src.charCodeAt(i + j) === needle.charCodeAt(j))
+    while (j < needleLength && fold(src.charCodeAt(i + j)) === fold(needle.charCodeAt(j)))
       j++
     if (j === needleLength)
       return i
@@ -154,11 +166,14 @@ export function isBlankRange(src: string, from: number, to: number): boolean {
 /**
  * Index of the line start for the first line whose only content is `needle`
  * (surrounding spaces/tabs allowed). Mirrors `/^\s*needle\s*$/m`.
+ *
+ * `ignoreCase` folds ASCII only, which covers syntax markers such as `[TOC]`
+ * without allocating a lowercased copy of the document.
  */
-export function findLineEquals(src: string, needle: string, limit: number = src.length): number | undefined {
+export function findLineEquals(src: string, needle: string, limit: number = src.length, ignoreCase = false): number | undefined {
   let from = 0
   for (;;) {
-    const index = boundedIndexOf(src, needle, from, limit)
+    const index = boundedIndexOf(src, needle, from, limit, ignoreCase)
     if (index === -1)
       return undefined
 
