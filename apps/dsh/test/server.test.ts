@@ -154,7 +154,8 @@ describe(`渲染接口`, () => {
 
     const payload = JSON.parse(response.text())
 
-    expect(payload.html).toContain(`<style>`)
+    expect(payload.html).toContain(`style=`)
+    expect(payload.html).not.toContain(`<style`)
     expect(payload.theme).toBe(`grace`)
     expect(payload.words).toBeGreaterThan(0)
   })

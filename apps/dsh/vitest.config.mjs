@@ -5,11 +5,15 @@
  * 因此这里只导出普通对象，不 import `vitest/config`，避免模板解析不到依赖。
  */
 
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const pluginDir = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(pluginDir, `..`, `..`)
+const coreRequire = createRequire(path.join(repoRoot, `packages`, `core`, `package.json`))
+const mermaidRequire = createRequire(coreRequire.resolve(`mermaid/package.json`))
+const dompurifyPath = mermaidRequire.resolve(`dompurify`)
 
 export default {
   root: pluginDir,
@@ -18,11 +22,18 @@ export default {
     alias: {
       '@md/core': path.join(repoRoot, `packages`, `core`, `src`),
       '@md/shared': path.join(repoRoot, `packages`, `shared`, `src`),
+      '@md/wechat-svg': path.join(repoRoot, `apps`, `web`, `src`, `services`, `export`, `wechat-svg.ts`),
+      'dompurify': dompurifyPath,
     },
   },
   test: {
     include: [`test/**/*.test.ts`],
     environment: `node`,
     testTimeout: 30_000,
+    server: {
+      deps: {
+        inline: [`mermaid`, `dompurify`],
+      },
+    },
   },
 }

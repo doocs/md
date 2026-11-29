@@ -137,6 +137,15 @@ function workspacePackagesResolver(anchor) {
   return {
     name: `md-workspace-packages`,
     setup(build) {
+      build.onResolve({ filter: /^dompurify$/ }, () => {
+        const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), `../../../..`)
+        const coreRequire = createRequire(path.join(repoRoot, `packages`, `core`, `package.json`))
+        const mermaidRequire = createRequire(coreRequire.resolve(`mermaid/package.json`))
+        return { path: mermaidRequire.resolve(`dompurify`) }
+      })
+      build.onResolve({ filter: /^@md\/wechat-svg$/ }, () => ({
+        path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), `../../../../apps/web/src/services/export/wechat-svg.ts`),
+      }))
       build.onResolve({ filter: /^@md\/(?:core|shared)(?:\/.*)?$/ }, (/** @type {{ path: string }} */ args) => {
         try {
           return { path: requireFromWorkspace.resolve(args.path) }

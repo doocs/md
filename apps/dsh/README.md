@@ -195,16 +195,16 @@ pnpm dsh:install           # 自动重建编辑器与插件并装好
 
 ## 需要跟上游一起维护的地方
 
-| 位置                       | 说明                                                                                                                                  |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/build-editor.mjs` | 编辑器构建参数（前缀、`SERVER_ENV`、MathJax 本地化）。上游若改 vite 配置或产物结构，改这里                                            |
-| `src/render.ts`            | 渲染管线适配层，等价于 `packages/mcp-server/src/render-article.ts`；上游改 `initRenderer` / `postProcessHtml` / `processCSS` 时跟着改 |
-| `src/presets.ts`           | 配色、字体、行高、代码块主题等预设（主题名单不在这里，运行时从 `theme/*.css` 自动发现）                                               |
-| `scripts/lib/build.mjs`    | 打包与可移植性校验；上游挪了 `theme-css` 或 `mcp-server` 时改锚点                                                                     |
+| 位置                       | 说明                                                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/build-editor.mjs` | 编辑器构建参数（前缀、`SERVER_ENV`、MathJax 本地化）。上游若改 vite 配置或产物结构，改这里                                |
+| `src/render.ts`            | 渲染管线。主题叠法和编辑器 `applyTheme` 一致，产出再走编辑器「复制」那套内联样式和公众号结构修正（`src/wechat-paste.ts`） |
+| `src/presets.ts`           | 配色、字体、行高、代码块主题等预设（主题名单不在这里，运行时从 `theme/*.css` 自动发现）                                   |
+| `scripts/lib/build.mjs`    | 打包与可移植性校验；上游挪了 `theme-css` 或 `mcp-server` 时改锚点                                                         |
 
 ## 已知限制
 
-- 工具侧（`md_wechat_render`）产出的 HTML 里，KaTeX 与 Mermaid/PlantUML 仍是编辑器复制前的中间态（`katex-pending` / `loading`），需要浏览器补一步；**编辑器面板里不受影响**，公式和图表正常显示。
+- 工具侧（`md_wechat_render`）的正文样式已经按编辑器「复制」按钮内联，可以直接贴进公众号。公式、Mermaid、PlantUML 和信息图都会画成 SVG，和编辑器预览一致。公式要加载 MathJax，PlantUML 要向服务器拉 SVG，这两步需要联网。**编辑器面板里不受影响**。
 - 编辑器与插件是同一进程内服务，首次调用工具要把 10 MB 左右 bundle 读进内存（jsdom、mermaid、infographic 是大头）。
 - 面板没有做主题同步：编辑器跟随它自己的深浅色设置（默认跟随系统）。
 

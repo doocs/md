@@ -106,11 +106,12 @@ export const defaultRenderOptions = {
   blockSpacing: blockSpacingOptions[2].value,
   linkColor: `#576b95`,
   legend: `alt`,
-  isMacCodeBlock: false,
+  isMacCodeBlock: true,
   isShowLineNumber: false,
   citeStatus: false,
   countStatus: false,
   themeMode: `light` as const,
   isUseIndent: false,
   isUseJustify: false,
+  codeBlockTheme: codeBlockThemeOptions.find(option => option.label === `github-dark`)!.value,
 }
