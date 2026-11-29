@@ -74,6 +74,11 @@ describe(`toc extension`, () => {
   it(`accepts trailing whitespace on a standalone marker`, () => {
     expect(render(`[TOC] \t\n\n## Contents`)).toContain(`markdown-toc`)
   })
+
+  it(`accepts a lowercase marker`, () => {
+    expect(render(`[toc]\n\n## Contents`)).toContain(`markdown-toc`)
+    expect(render(`[Toc]\n\n## Contents`)).toContain(`markdown-toc`)
+  })
 })
 
 describe(`ruby extension`, () => {

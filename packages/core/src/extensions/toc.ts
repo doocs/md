@@ -25,11 +25,11 @@ export function markedToc(): MarkedExtension {
         name: `toc`,
         level: `block`,
         start(src) {
-          // Match [TOC] on its own line only
-          return findLineEquals(src, `[TOC]`, blockScanLimit(src))
+          // Match [TOC] on its own line only, in any letter case
+          return findLineEquals(src, `[TOC]`, blockScanLimit(src), true)
         },
         tokenizer(src) {
-          const match = /^\[TOC\](?=[\t ]*(?:\n|$))/.exec(src)
+          const match = /^\[TOC\](?=[\t ]*(?:\n|$))/i.exec(src)
           if (match) {
             return {
               type: `toc`,
