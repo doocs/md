@@ -1,18 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import {
-  imageServiceOptions,
-  replaceRetiredChatModel,
-  replaceRetiredImageModel,
-  retiredChatModelReplacements,
-  retiredImageModelReplacements,
-  serviceOptions,
-} from './ai-service-options'
+import { imageServiceOptions, serviceOptions } from './ai-service-options'
 
 const removedChatModels = [
-  ...Object.keys(retiredChatModelReplacements),
+  `o3-mini`,
+  `o4-mini`,
   `o3`,
+  `gpt-4-turbo`,
+  `gpt-4.1-nano`,
   `gpt-5-mini`,
   `gpt-5-nano`,
+]
+
+const removedImageModels = [
+  `gpt-image-1`,
+  `gpt-image-1-mini`,
+  `dall-e-3`,
+  `dall-e-2`,
 ]
 
 describe(`serviceOptions`, () => {
@@ -62,7 +65,7 @@ describe(`imageServiceOptions`, () => {
     ])
   })
 
-  it(`replaces shutdown image ids on the 302.AI passthrough list`, () => {
+  it(`keeps the 302.AI image list on models that gateway still serves`, () => {
     const proxy = imageServiceOptions.find(service => service.value === `302ai`)
 
     expect(proxy?.models).toEqual([
@@ -78,42 +81,7 @@ describe(`imageServiceOptions`, () => {
       `wan2.5-t2i-preview`,
       `recraft-v3`,
     ])
-    for (const id of Object.keys(retiredImageModelReplacements))
+    for (const id of removedImageModels)
       expect(proxy?.models).not.toContain(id)
-  })
-})
-
-describe(`replaceRetiredChatModel`, () => {
-  it(`rewrites saved OpenAI and 302.AI ids that already fail`, () => {
-    expect(replaceRetiredChatModel(`openai`, `o3-mini`)).toBe(`gpt-5.6-sol`)
-    expect(replaceRetiredChatModel(`openai`, `gpt-4-turbo`)).toBe(`gpt-5.6-sol`)
-    expect(replaceRetiredChatModel(`302ai`, `o4-mini`)).toBe(`gpt-5.6-terra`)
-    expect(replaceRetiredChatModel(`302ai`, `gpt-4o`)).toBe(`gpt-5.4`)
-    expect(replaceRetiredChatModel(`302ai`, `grok-3`)).toBe(`gpt-6.1-sol`)
-    expect(replaceRetiredChatModel(`302ai`, `gemini-2.5-flash`)).toBe(`gemini-3.1-flash-lite`)
-    expect(replaceRetiredChatModel(`openai`, `gpt-4o`)).toBe(`gpt-4o`)
-    expect(replaceRetiredChatModel(`openai`, `gpt-4.1-nano`)).toBe(`gpt-5.6-luna`)
-  })
-
-  it(`leaves custom endpoints and models that still respond unchanged`, () => {
-    expect(replaceRetiredChatModel(`custom`, `o3-mini`)).toBe(`o3-mini`)
-    expect(replaceRetiredChatModel(`openai`, `o3`)).toBe(`o3`)
-    expect(replaceRetiredChatModel(`openai`, `gpt-5.5`)).toBe(`gpt-5.5`)
-  })
-})
-
-describe(`replaceRetiredImageModel`, () => {
-  it(`rewrites saved image ids that OpenAI no longer serves`, () => {
-    expect(replaceRetiredImageModel(`openai`, `gpt-image-1`)).toBe(`gpt-image-2.6-sunburst`)
-    expect(replaceRetiredImageModel(`openai`, `gpt-image-1-mini`)).toBe(`gpt-image-2.6-flare`)
-    expect(replaceRetiredImageModel(`302ai`, `dall-e-3`)).toBe(`gpt-image-2.6-sunburst`)
-    expect(replaceRetiredImageModel(`302ai`, `dall-e-2`)).toBe(`gpt-image-2.6-flare`)
-    expect(replaceRetiredImageModel(`302ai`, `flux-kontext-max`)).toBe(`gpt-image-2.6-flare`)
-    expect(replaceRetiredImageModel(`302ai`, `302-gemini-2.5-flash-image`)).toBe(`gemini-2.5-flash-image`)
-    expect(replaceRetiredImageModel(`openai`, `flux-kontext-max`)).toBe(`flux-kontext-max`)
-  })
-
-  it(`leaves a custom endpoint on the model the user typed`, () => {
-    expect(replaceRetiredImageModel(`custom`, `dall-e-3`)).toBe(`dall-e-3`)
   })
 })

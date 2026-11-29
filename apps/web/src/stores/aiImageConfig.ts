@@ -1,4 +1,4 @@
-import { imageServiceOptions, replaceRetiredImageModel } from '@md/shared/configs'
+import { imageServiceOptions } from '@md/shared/configs'
 import {
   DEFAULT_SERVICE_KEY,
   DEFAULT_SERVICE_TYPE,
@@ -61,7 +61,7 @@ export const useAIImageConfigStore = defineStore(`AIImageConfig`, () => {
       }
 
       const saved = await store.get(`openai_image_model_${newType}`) || ``
-      model.value = replaceRetiredImageModel(newType, saved) || svc.models[0] || ``
+      model.value = saved || svc.models[0] || ``
 
       await store.set(`openai_image_model_${newType}`, model.value)
 
