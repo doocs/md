@@ -1,5 +1,11 @@
 # @doocs/dsh-md
 
+## 0.1.1
+
+### Patch Changes
+
+- [#2042](https://github.com/doocs/md/pull/2042) [`e8e60ad`](https://github.com/doocs/md/commit/e8e60addd224dbd17e283f6110552bfb00e6dfb5) Thanks [@yanglbme](https://github.com/yanglbme)! - `md_wechat_render` now returns the same inlined HTML as the editor Copy button. Formulas, Mermaid, PlantUML, and infographics are rendered to SVG, and code blocks default to the github-dark highlight theme. Plugin detail pages follow the DeepSeek Harness language.
+
 ## 0.1.0
 
 ### Minor Changes
