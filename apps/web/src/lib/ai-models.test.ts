@@ -41,6 +41,7 @@ describe(`filterDiscoveredModels`, () => {
     `gpt-4o`,
     `dall-e-3`,
     `gpt-image-1`,
+    `gpt-image-2.6-sunburst`,
     `gemini-2.5-flash-image`,
     `Kwai-Kolors/Kolors`,
     `whisper-1`,
@@ -52,6 +53,7 @@ describe(`filterDiscoveredModels`, () => {
     expect(filterDiscoveredModels(catalog, `image`)).toEqual([
       `dall-e-3`,
       `gpt-image-1`,
+      `gpt-image-2.6-sunburst`,
       `gemini-2.5-flash-image`,
       `Kwai-Kolors/Kolors`,
     ])

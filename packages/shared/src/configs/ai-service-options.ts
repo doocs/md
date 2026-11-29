@@ -51,21 +51,20 @@ export const serviceOptions: ServiceOption[] = [
     label: `OpenAI`,
     endpoint: `https://api.openai.com/v1`,
     models: [
+      `gpt-5.6-sol`,
+      `gpt-5.6-terra`,
+      `gpt-5.6-luna`,
+      `gpt-6.1-sol`,
+      `gpt-6.1-terra`,
+      `gpt-6-luna`,
       `gpt-5.5`,
       `gpt-5.4`,
       `gpt-5.4-mini`,
       `gpt-5.4-nano`,
-      `gpt-5-mini`,
-      `gpt-5-nano`,
-      `o3`,
-      `o3-mini`,
-      `o4-mini`,
       `gpt-4.1`,
       `gpt-4.1-mini`,
-      `gpt-4.1-nano`,
       `gpt-4o`,
       `gpt-4o-mini`,
-      `gpt-4-turbo`,
     ],
   },
   {
@@ -243,8 +242,8 @@ export const serviceOptions: ServiceOption[] = [
       `gpt-4.1`,
       `gpt-4o`,
       `gpt-4o-mini`,
-      `o3`,
-      `o4-mini`,
+      `gpt-6.1-sol`,
+      `gpt-5.6-terra`,
       `claude-sonnet-4-6`,
       `claude-opus-4-8`,
       `claude-haiku-4-5-20251001`,
@@ -405,7 +404,8 @@ export const imageServiceOptions: ImageServiceOption[] = [
     label: `302.AI`,
     endpoint: `https://api.302.ai/302`,
     models: [
-      `gpt-image-1`,
+      `gpt-image-2.6-flare`,
+      `gpt-image-2.6-sunburst`,
       `gemini-2.5-flash-image`,
       `302-gemini-2.5-flash-image`,
       `doubao-seedream-4-0-250828`,
@@ -423,7 +423,6 @@ export const imageServiceOptions: ImageServiceOption[] = [
       `recraft-v3`,
       `stable-sd3-ultra`,
       `cogview-4`,
-      `dall-e-3`,
       `302ai-flux-1-srpo`,
     ],
   },
@@ -434,3 +433,40 @@ export const imageServiceOptions: ImageServiceOption[] = [
     models: [],
   },
 ]
+
+/** Providers whose preset ids are forwarded to OpenAI. Custom endpoints may still serve the old ids. */
+const OPENAI_PASSTHROUGH_PROVIDERS = new Set([`openai`, `302ai`])
+
+/** Chat ids that already fail on the OpenAI API, mapped to the listed replacement. */
+export const retiredChatModelReplacements: Record<string, string> = {
+  'o3-mini': `gpt-5.6-sol`,
+  'gpt-4-turbo': `gpt-5.6-sol`,
+  'o4-mini': `gpt-5.6-terra`,
+  'gpt-4.1-nano': `gpt-5.6-luna`,
+}
+
+/** Image ids that already fail, or shut down on 2026-12-01, mapped to a current GPT Image model. */
+export const retiredImageModelReplacements: Record<string, string> = {
+  'gpt-image-1': `gpt-image-2.6-sunburst`,
+  'gpt-image-1-mini': `gpt-image-2.6-flare`,
+  'dall-e-3': `gpt-image-2.6-sunburst`,
+  'dall-e-2': `gpt-image-2.6-flare`,
+}
+
+function replaceRetiredModel(
+  provider: string,
+  model: string,
+  replacements: Record<string, string>,
+): string {
+  if (!OPENAI_PASSTHROUGH_PROVIDERS.has(provider))
+    return model
+  return replacements[model] ?? model
+}
+
+export function replaceRetiredChatModel(provider: string, model: string): string {
+  return replaceRetiredModel(provider, model, retiredChatModelReplacements)
+}
+
+export function replaceRetiredImageModel(provider: string, model: string): string {
+  return replaceRetiredModel(provider, model, retiredImageModelReplacements)
+}
