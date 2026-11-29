@@ -378,7 +378,7 @@ export const imageServiceOptions: ImageServiceOption[] = [
     value: `openai`,
     label: `OpenAI`,
     endpoint: `https://api.openai.com/v1`,
-    models: [`gpt-image-1`, `gpt-image-1-mini`, `dall-e-3`, `dall-e-2`],
+    models: [`gpt-image-2.6-flare`, `gpt-image-2.6-sunburst`],
   },
   {
     value: `google`,
