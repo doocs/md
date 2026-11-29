@@ -69,7 +69,7 @@ describe(`buildImageGenerationBody`, () => {
     })
   })
 
-  it(`leaves another provider's size untouched and omits DALL-E fields`, () => {
+  it(`sends a square size for models outside the OpenAI image families`, () => {
     expect(buildImageGenerationBody({
       model: `Kwai-Kolors/Kolors`,
       prompt: `a hill`,
@@ -80,7 +80,7 @@ describe(`buildImageGenerationBody`, () => {
       model: `Kwai-Kolors/Kolors`,
       prompt: `a hill`,
       n: 1,
-      size: `1792x1024`,
+      size: `1024x1024`,
     })
   })
 })
@@ -93,9 +93,9 @@ describe(`alignImageControls`, () => {
     })
   })
 
-  it(`does not rewrite controls for a non-OpenAI model`, () => {
-    expect(alignImageControls(`flux-kontext-pro`, `1792x1024`, `standard`)).toEqual({
-      size: `1792x1024`,
+  it(`moves a non-OpenAI model off a DALL-E size`, () => {
+    expect(alignImageControls(`ideogram-v3`, `1536x1024`, `standard`)).toEqual({
+      size: `1024x1024`,
       quality: `standard`,
     })
   })
@@ -114,7 +114,13 @@ describe(`image option lists`, () => {
 
   it(`keeps DALL-E 3 style only for that family`, () => {
     expect(imageQualityOptions(`dall-e-3`).map(option => option.value)).toEqual([`standard`, `hd`])
+    expect(imageSizeOptions(`dall-e-3`).map(option => option.value)).toEqual([
+      `1024x1024`,
+      `1792x1024`,
+      `1024x1792`,
+    ])
     expect(supportsImageStyle(`dall-e-3`)).toBe(true)
+    expect(imageSizeOptions(`ideogram-v3`).map(option => option.value)).toEqual([`1024x1024`])
     expect(imageQualityOptions(`Kwai-Kolors/Kolors`)).toEqual([])
   })
 })

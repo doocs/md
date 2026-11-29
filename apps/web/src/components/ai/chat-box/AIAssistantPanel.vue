@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Textarea } from '@/components/ui/textarea'
 import { buildAIHeaders, resolveEndpointUrl, useAIFetch } from '@/composables/useAIFetch'
+import { clampChatMaxTokens } from '@/lib/ai-chat-request'
 import { copyPlain } from '@/lib/browser/clipboard'
 import { store } from '@/storage'
 import useAIConfigStore from '@/stores/aiConfig'
@@ -377,7 +378,7 @@ async function streamResponse(replyMessageProxy: ChatMessage) {
     model: model.value,
     messages: payloadMessages,
     temperature: temperature.value,
-    max_tokens: maxToken.value,
+    max_tokens: clampChatMaxTokens(maxToken.value),
     stream: true,
   }
   const headers = buildAIHeaders(apiKey.value, type.value)
