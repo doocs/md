@@ -346,6 +346,13 @@ importers:
         version: 4.169.0(@cloudflare/workers-types@5.20261128.1)(@types/node@26.6.11)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)))
 
   apps/dsh:
+    devDependencies:
+      jsdom:
+        specifier: ^31.0.1
+        version: 31.0.1
+      juice:
+        specifier: ^12.2.6
+        version: 12.2.6
     publishDirectory: dist
 
   apps/utools: {}

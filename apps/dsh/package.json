@@ -64,5 +64,9 @@
     "test": "node scripts/test.mjs",
     "type-check": "tsc -p tsconfig.json",
     "package": "node scripts/pack.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "juice": "^12.2.6"
   }
 }

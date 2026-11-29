@@ -3,6 +3,7 @@ import type { HeadingStyles } from '@md/shared/configs/style'
 import type { HeadingStylesInput, LegendValue } from './config-options'
 import fs from 'node:fs'
 import path from 'node:path'
+import { inlinePendingPlantUml } from '@md/core/extensions'
 import { initRenderer } from '@md/core/renderer'
 import { processCSS } from '@md/core/theme/cssProcessor'
 import { generateCSSVariables, generateHeadingStyles } from '@md/core/theme/cssVariables'
@@ -128,7 +129,8 @@ export async function buildRenderedOutput(input: RenderMarkdownInput) {
   })
 
   const { html: baseHtml, readingTime } = renderMarkdown(input.markdown, renderer)
-  const processedHtml = postProcessHtml(baseHtml, readingTime, renderer)
+  const withDiagrams = await inlinePendingPlantUml(baseHtml)
+  const processedHtml = postProcessHtml(withDiagrams, readingTime, renderer)
   const { yamlData } = renderer.parseFrontMatterAndContent(input.markdown)
 
   const cssConfig = {

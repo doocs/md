@@ -5,6 +5,7 @@ import { stripBreakBeforeInlineKatex } from './mathDetection'
 
 const INFOGRAPHIC_PLACEHOLDER_REGEX = /<!--infographic-start-->[\s\S]*?<!--infographic-end-->/g
 const MERMAID_PLACEHOLDER_REGEX = /<!--mermaid-start-->[\s\S]*?<!--mermaid-end-->/g
+const PLANTUML_PLACEHOLDER_REGEX = /<!--plantuml-start:[0-9a-z]+-->[\s\S]*?<!--plantuml-end:[0-9a-z]+-->/g
 const PROTECTED_SPAN_REGEX = /<span data-md-protected="(\d+)"><\/span>/g
 
 /**
@@ -29,6 +30,15 @@ export function sanitizeHtml(html: string): string {
   // Protect mermaid blocks (comment delimiters avoid nested-div issues)
   html = html.replace(
     MERMAID_PLACEHOLDER_REGEX,
+    (match) => {
+      protectedContents.push(match)
+      return `<span data-md-protected="${protectedContents.length - 1}"></span>`
+    },
+  )
+
+  // Protect PlantUML placeholders until the SVG fetch replaces them.
+  html = html.replace(
+    PLANTUML_PLACEHOLDER_REGEX,
     (match) => {
       protectedContents.push(match)
       return `<span data-md-protected="${protectedContents.length - 1}"></span>`

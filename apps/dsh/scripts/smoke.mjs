@@ -226,7 +226,7 @@ export async function smokeTest(distDir) {
       throw new Error(`md_wechat_render wrote ${value.path} instead of ${output}`)
 
     const html = await readFile(output, `utf-8`)
-    for (const marker of [`<style>`, `<h1`, `--md-primary-color`]) {
+    for (const marker of [`style=`, `<h1`, `font-size`]) {
       if (!html.includes(marker))
         throw new Error(`rendered HTML does not contain ${marker}`)
     }
