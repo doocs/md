@@ -37,6 +37,13 @@ const retiredElsewhere = [
 ]
 
 describe(`serviceOptions`, () => {
+  it(`leaves built-in chat models for the proxy catalog`, () => {
+    const builtin = serviceOptions.find(service => service.value === `default`)
+
+    expect(builtin?.endpoint).toBe(`https://proxy-ai.doocs.org/v1`)
+    expect(builtin?.models).toEqual([])
+  })
+
   it(`points chat presets at current provider models`, () => {
     const byValue = Object.fromEntries(serviceOptions.map(service => [service.value, service]))
 

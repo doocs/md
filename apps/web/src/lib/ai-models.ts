@@ -51,6 +51,13 @@ export function filterDiscoveredModels(ids: string[], kind: `chat` | `image`): s
   return filtered.length > 0 ? filtered : ids
 }
 
+export function resolveModelSelection(saved: string, presets: readonly string[]): string {
+  const current = saved.trim()
+  if (current)
+    return current
+  return presets.find(id => id.trim())?.trim() ?? ``
+}
+
 export function mergeModelOptions(...lists: Array<readonly string[] | string | undefined | null>): string[] {
   const seen = new Set<string>()
   const result: string[] = []

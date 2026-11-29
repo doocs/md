@@ -12,7 +12,7 @@ import useAIConfigStore from '@/stores/aiConfig'
 const emit = defineEmits([`saved`])
 
 const AIConfigStore = useAIConfigStore()
-const { type, endpoint, model, apiKey, temperature, maxToken } = storeToRefs(AIConfigStore)
+const { type, endpoint, model, builtinModels, apiKey, temperature, maxToken } = storeToRefs(AIConfigStore)
 const { t } = useI18n()
 
 const { loading, fetchJSON } = useAIFetch()
@@ -34,6 +34,9 @@ const localizedAIServices = useLocalizedAIServiceOptions()
 const currentService = computed(
   () => localizedAIServices.value.serviceOptions.find(s => s.value === type.value)
     || localizedAIServices.value.serviceOptions[0],
+)
+const presetModels = computed(() =>
+  type.value === DEFAULT_SERVICE_TYPE ? builtinModels.value : currentService.value.models,
 )
 
 watch(type, () => {
@@ -161,7 +164,7 @@ async function discoverModels() {
       <Label class="mb-1 block text-sm font-medium">{{ t('ai.config.modelName') }}</Label>
       <AIModelPicker
         v-model="model"
-        :preset-models="currentService.models"
+        :preset-models="presetModels"
         :discovered-models="discoveredModels"
         :placeholder="t('ai.config.modelPlaceholder')"
         :select-placeholder="t('ai.config.selectModel')"

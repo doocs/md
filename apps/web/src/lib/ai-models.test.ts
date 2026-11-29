@@ -4,6 +4,7 @@ import {
   formatDiscoverErrorDetail,
   mergeModelOptions,
   parseOpenAIModelIds,
+  resolveModelSelection,
 } from './ai-models'
 
 describe(`parseOpenAIModelIds`, () => {
@@ -32,6 +33,14 @@ describe(`parseOpenAIModelIds`, () => {
   it(`returns an empty list for missing payloads`, () => {
     expect(parseOpenAIModelIds(null)).toEqual([])
     expect(parseOpenAIModelIds({})).toEqual([])
+  })
+})
+
+describe(`resolveModelSelection`, () => {
+  it(`keeps a saved model and otherwise uses the first catalog id`, () => {
+    expect(resolveModelSelection(`Qwen/Qwen2.5-7B-Instruct`, [`nvidia/nemotron-3-ultra-550b-a55b:free`])).toBe(`Qwen/Qwen2.5-7B-Instruct`)
+    expect(resolveModelSelection(``, [`nvidia/nemotron-3-ultra-550b-a55b:free`, `google/gemma-4-31b-it:free`])).toBe(`nvidia/nemotron-3-ultra-550b-a55b:free`)
+    expect(resolveModelSelection(`  `, [])).toBe(``)
   })
 })
 
