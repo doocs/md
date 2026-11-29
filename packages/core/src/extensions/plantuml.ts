@@ -41,10 +41,8 @@ export async function inlinePendingPlantUml(html: string): Promise<string> {
   let result = html
   for (const [id, svgHtml] of rendered) {
     pendingInlines.delete(id)
-    result = result.replaceAll(
-      `<!--plantuml-start:${id}--><div data-plantuml-pending="${id}"></div><!--plantuml-end:${id}-->`,
-      svgHtml,
-    )
+    const marker = `<!--plantuml-start:${id}--><div data-plantuml-pending="${id}"></div><!--plantuml-end:${id}-->`
+    result = result.split(marker).join(svgHtml)
   }
   return result
 }
