@@ -137,7 +137,6 @@ export default {
       '302ai': `302.AI`,
       'bigmodel': `智譜 AI`,
       'baichuan': `百川智慧`,
-      'lingyiwanwu': `零一萬物`,
       'moonshot': `月之暗面`,
       'minimax': `MiniMax`,
       'stepfun': `階躍星辰`,
