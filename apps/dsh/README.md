@@ -5,19 +5,36 @@
 - **侧边栏「doocs/md」**：点开就是完整的 md 编辑器（`apps/web` 的原样构建产物，嵌在同源 iframe 里），主题、代码高亮、一键复制到公众号全部保持上游行为；
 - **Agent 工具**：`md_wechat_render` / `md_wechat_options`，让 Agent 直接产出公众号 HTML。
 
+## 安装
+
+桌面版和浏览器里的 Web 版都可以用。Web 版用同一条 CLI 启动：`dsh web`。两个 profile 互不相通，插件要装到你实际打开的那一边。
+
+`dsh` 可能不在 PATH 上。桌面版安装目录里有 `resources/runtime/cli/bin/dsh`（Windows 是 `dsh.cmd`）。
+
+```bash
+dsh plugin --profile web add @doocs/dsh-md
+dsh plugin --profile desktop add @doocs/dsh-md
+```
+
+刷新页面（Ctrl+R）。第一次安装或升级后，重启一次正在用的 DeepSeek Harness，Host 模块才会重新加载。侧边栏出现「doocs/md」。
+
+下面的 `pnpm dsh:*` 是在本仓库里开发和发版用的。`pnpm dsh:install` 会把 `apps/dsh/dist` 以本地链接装进 profile，不要把它发给用户。
+
 和之前 `dsh-md` 那个插件的区别：**这里不额外维护一份上游源码**。插件就住在本仓库的 `apps/dsh`，编辑器和渲染引擎都在构建时从 `apps/web`、`packages/*` 取，所以上游修 bug、加特性后，`git pull` + 一条命令就能更新，没有第二份代码要合并。
 
 ## 命令总览
 
-| 想做的事                               | 命令                                 |
-| -------------------------------------- | ------------------------------------ |
-| 本地验证（构建 + 自检 + 单测，不安装） | `pnpm dsh:check`                     |
-| 只跑单元测试                           | `pnpm dsh:test`                      |
-| 本地安装到自己的 DSH（自动装好）       | `pnpm dsh:install`                   |
-| 打一个 zip 发给别人                    | `pnpm dsh:pack`                      |
-| 构建 npm 发布用的 `dist/`              | `pnpm run build:dsh`                 |
-| 上游改了 `apps/web`，强制重建编辑器    | `pnpm dsh:editor`                    |
-| 类型检查（编辑器报红时用）             | `pnpm --dir apps/dsh run type-check` |
+| 想做的事                               | 命令                                             |
+| -------------------------------------- | ------------------------------------------------ |
+| 本地验证（构建 + 自检 + 单测，不安装） | `pnpm dsh:check`                                 |
+| 只跑单元测试                           | `pnpm dsh:test`                                  |
+| 用户安装（Web 版，`dsh web`）          | `dsh plugin --profile web add @doocs/dsh-md`     |
+| 用户安装（桌面版）                     | `dsh plugin --profile desktop add @doocs/dsh-md` |
+| 开发时把本仓库产物链进 DSH             | `pnpm dsh:install`                               |
+| 打离线 zip（不能访问 npm 时）          | `pnpm dsh:pack`                                  |
+| 构建 npm 发布用的 `dist/`              | `pnpm run build:dsh`                             |
+| 上游改了 `apps/web`，强制重建编辑器    | `pnpm dsh:editor`                                |
+| 类型检查（编辑器报红时用）             | `pnpm --dir apps/dsh run type-check`             |
 
 全部在仓库根执行。
 
@@ -46,9 +63,9 @@ pnpm dsh:test        # 3 个测试文件 / 21 个用例，约 1 秒
 3. 自检：不启动 DSH，直接加载产物、注册工具、渲染样例，并用 `vm` 跑一遍 `client.js` 确认侧边栏/主面板都注册了
 4. 路由自检：用假的 req/res 打一遍 `/md-wechat/editor/`、静态资源、404、路径穿越、API 鉴权
 
-## 2. 本地使用：`pnpm dsh:install`
+## 2. 开发时链到本机：`pnpm dsh:install`
 
-在 `dsh:check` 的基础上，自动调用 DSH 自带的 CLI 把插件装进当前 profile：
+用户安装走上一节的 npm 包。这条命令只在改本仓库时用：在 `dsh:check` 的基础上，把刚构建的 `apps/dsh/dist` 链进当前 profile。
 
 ```text
 > 1/4 编辑器（apps/web → build/editor，有缓存则复用）
@@ -72,7 +89,7 @@ pnpm dsh:test        # 3 个测试文件 / 21 个用例，约 1 秒
 ```bash
 node apps/dsh/scripts/install.mjs --editor       # 强制重建编辑器（上游 apps/web 有改动时）
 node apps/dsh/scripts/install.mjs --no-build     # 跳过构建，只重装现有产物
-node apps/dsh/scripts/install.mjs --profile web  # 装到别的 profile
+node apps/dsh/scripts/install.mjs --profile web  # 开发时链到 web profile（浏览器界面）
 node apps/dsh/scripts/install.mjs --cli "D:\...\resources\runtime\cli\bin\dsh.cmd"
 ```
 
@@ -82,10 +99,10 @@ node apps/dsh/scripts/install.mjs --cli "D:\...\resources\runtime\cli\bin\dsh.cm
 
 产物两个：
 
-| 路径                                     | 用途                             |
-| ---------------------------------------- | -------------------------------- |
-| `apps/dsh/dist/`                         | 本机安装用（`dsh:install` 装它） |
-| `apps/dsh/release/md-wechat-v<版本>.zip` | 发给别人（约 7 MB）              |
+| 路径                                     | 用途                                    |
+| ---------------------------------------- | --------------------------------------- |
+| `apps/dsh/dist/`                         | 发布到 npm 的目录；`dsh:install` 也链它 |
+| `apps/dsh/release/md-wechat-v<版本>.zip` | 离线包（约 7 MB），不是给用户的安装方式 |
 
 打包时会做可移植性校验，不满足直接失败：
 
@@ -93,13 +110,14 @@ node apps/dsh/scripts/install.mjs --cli "D:\...\resources\runtime\cli\bin\dsh.cm
 - **没有 `node_modules`**、没有运行时依赖 —— 对方不用 `pnpm install`、不用联网；
 - 清单结构完整：入口、`client.js`、`cordis.patch.yml`、图标、locale、`editor/**`。
 
-对方安装：解压 →「插件」→「添加插件」选目录 → 刷新页面 → 侧边栏出现入口。
+发给用户时按他打开的界面选 profile：`dsh plugin --profile web add @doocs/dsh-md` 或 `dsh plugin --profile desktop add @doocs/dsh-md`。zip 只在对方不能访问 npm 时，解压后于「插件」→「添加插件」选目录。
 
 ## 4. 发布到 npm：`@doocs/dsh-md`
 
 版本写在 `apps/dsh/package.json`，不跟仓库根的版本走。用户侧边栏看到的是 **doocs/md**，npm 包名是 `@doocs/dsh-md`。
 
 ```bash
+dsh plugin --profile web add @doocs/dsh-md
 dsh plugin --profile desktop add @doocs/dsh-md
 ```
 
@@ -108,11 +126,11 @@ dsh plugin --profile desktop add @doocs/dsh-md
 1. 改动需要发版时，`pnpm changeset` 选 `@doocs/dsh-md`，把生成的 `.changeset/*.md` 一并提交。
 2. 合并到 `main` 后，workflow 开版本 PR，把 `apps/dsh/package.json` 从 `0.0.0` 起按 changeset 递增，并写 `CHANGELOG.md`。
 3. 版本 PR 合并后，workflow 先 `pnpm run build:dsh`（编辑器 + `apps/dsh/dist`），再把 `dist/` 发到 npm。`publishConfig.directory` 是 `dist`，所以发出去的是构建产物，不是源码。
-4. 第一次发布前，npm 的 `@doocs` 组织要允许这条 GitHub workflow 创建 `@doocs/dsh-md`（和 `@doocs/md-cli` 同一套 OIDC）。
+4. 这条 workflow 不能创建新包。Trusted Publishing 只发给已经存在、并且配好发布权限的包：在 npm 上把 GitHub Actions 加为 Trusted Publisher，organization `doocs`，repository `md`，workflow filename `release-cli.yml`，并允许直接 `npm publish`。2026-09-03 之后新建的配置默认只有 `npm stage publish`，不放开直接发布时，CI 只会把版本放进审核队列。`@doocs/dsh-md` 已经配好，之后的版本走上面三步。npm 有时会把一次显示成功的发布记成已暂存，但 Staged Packages 里看不到它，再发同一版本会返回 `Cannot publish over previously staged version`。先等 registry 上出现该版本；一直没有再升一个 patch，不要反复重跑同一个版本号。
 
 本地开发仍然用 `pnpm dsh:install`，它链接本仓库的 `apps/dsh/dist`。包名从 `@local/md-wechat` 换过来时，安装脚本会先卸掉旧包。
 
-npm 页面上的说明是 `README.npm.md`（构建时复制成 `dist/README.md`）。本文件是仓库里的开发说明。
+npm 页面上的说明是 `README.npm.md`（构建时复制成 `dist/README.md`）。插件详情页不读它：DSH 按当前语言打开 `locale/<语言>.json` 里 `meta.detail` 指向的 Markdown（`locale/zh.md` 等）。本文件是仓库里的开发说明。
 
 ## 面板里是什么
 
@@ -195,10 +213,11 @@ pnpm dsh:install           # 自动重建编辑器与插件并装好
 ```text
 apps/dsh/
 ├── package.json            # @doocs/dsh-md，版本与 publishConfig.directory
-├── README.npm.md           # 发布到 npm / 插件页的说明（构建时变成 dist/README.md）
+├── README.npm.md           # npm 页面说明（构建时变成 dist/README.md，不随界面语言切换）
 ├── cordis.patch.yml        # 告诉 DSH 把这个插件插进配置
 ├── client.js               # 浏览器半片：侧边栏入口 + 编辑器面板
-├── locale/{en,zh}.json     # 插件页标题与描述
+├── locale/*.json           # 插件页标题与描述；meta.detail 指向同语言介绍
+├── locale/*.md             # 插件详情页介绍，随 DSH 语言切换
 ├── icon.svg                # 插件图标
 ├── tsconfig.json           # 类型检查（含 src 与 scripts）
 ├── build/editor/           # 编辑器构建产物（gitignore，打包时进 dist）
@@ -219,7 +238,7 @@ apps/dsh/
 
 ## 已验证
 
-在 doocs/md `2.1.0` + DeepSeek Harness（desktop profile）上：
+在 doocs/md `2.1.0` + DeepSeek Harness 上验证过 desktop profile。Web profile（`dsh web`）另测过：`dsh plugin --profile web add @doocs/dsh-md` 能写入依赖和 `dsh.profile.bundles`，侧边栏「doocs/md」能打开编辑器。
 
 - `pnpm dsh:check`：编辑器构建、插件构建、工具自检、客户端半片注册、路由自检全通过；
 - `pnpm dsh:pack`：可移植性校验通过，zip 约 7 MB，325 个文件；

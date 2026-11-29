@@ -57,7 +57,8 @@ type RenderToolArguments = Partial<RenderArticleInput> & { output?: string }
 const RENDER_DESCRIPTION
   = `Render Markdown into WeChat Official Account ("公众号") ready HTML with the doocs/md engine. `
     + `Supports standard Markdown plus KaTeX math, Mermaid/PlantUML diagrams, footnotes, callout alerts `
-    + `([!NOTE], ::: theorem), ruby annotations, [toc], emoji shortcodes and infographic blocks. `
+    + `([!NOTE], ::: theorem), ruby annotations, a [TOC] table of contents (any letter case), emoji shortcodes `
+    + `and infographic blocks. `
     + `Pass \`output\` to write the article to a file and get its path back; omit it to return the HTML inline for short snippets.`
 
 const OPTIONS_DESCRIPTION
