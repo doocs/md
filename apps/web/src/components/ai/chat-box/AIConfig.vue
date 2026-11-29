@@ -68,8 +68,9 @@ async function testConnection() {
     const payload = {
       model: model.value,
       messages: [{ role: `user`, content: `ping` }],
-      temperature: 0,
-      max_tokens: 1,
+      temperature: 1,
+      // 302.AI rejects max_tokens below 16 for several current chat models.
+      max_tokens: 16,
       stream: false,
     }
 

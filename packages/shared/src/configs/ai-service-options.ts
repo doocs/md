@@ -237,22 +237,21 @@ export const serviceOptions: ServiceOption[] = [
     label: `302.AI`,
     endpoint: `https://api.302.ai/v1`,
     models: [
+      `gpt-6.1-sol`,
+      `gpt-6.1-terra`,
+      `gpt-6-luna`,
+      `gpt-5.6-sol`,
+      `gpt-5.6-terra`,
+      `gpt-5.6-luna`,
       `gpt-5.4`,
       `gpt-5.4-mini`,
-      `gpt-4.1`,
-      `gpt-4o`,
       `gpt-4o-mini`,
-      `gpt-6.1-sol`,
-      `gpt-5.6-terra`,
       `claude-sonnet-4-6`,
       `claude-opus-4-8`,
       `claude-haiku-4-5-20251001`,
-      `gemini-2.5-pro`,
-      `gemini-2.5-flash`,
+      `gemini-3.1-flash-lite`,
       `deepseek-v4-pro`,
       `deepseek-v4-flash`,
-      `grok-3`,
-      `grok-3-mini`,
     ],
   },
   {
@@ -407,23 +406,14 @@ export const imageServiceOptions: ImageServiceOption[] = [
       `gpt-image-2.6-flare`,
       `gpt-image-2.6-sunburst`,
       `gemini-2.5-flash-image`,
-      `302-gemini-2.5-flash-image`,
       `doubao-seedream-4-0-250828`,
       `doubao-seedream-3-0-t2i-250415`,
-      `flux-kontext-max`,
-      `flux-kontext-pro`,
-      `midjourney-v7`,
-      `midjourney-v6-1`,
       `ideogram-v3`,
       `ideogram-v3-turbo`,
-      `kling-v2`,
+      `midjourney-v7`,
+      `midjourney-v6-1`,
       `wan2.5-t2i-preview`,
-      `official-qwen-image-plus`,
-      `official-qwen-image`,
       `recraft-v3`,
-      `stable-sd3-ultra`,
-      `cogview-4`,
-      `302ai-flux-1-srpo`,
     ],
   },
   {
@@ -434,15 +424,27 @@ export const imageServiceOptions: ImageServiceOption[] = [
   },
 ]
 
-/** Providers whose preset ids are forwarded to OpenAI. Custom endpoints may still serve the old ids. */
-const OPENAI_PASSTHROUGH_PROVIDERS = new Set([`openai`, `302ai`])
-
 /** Chat ids that already fail on the OpenAI API, mapped to the listed replacement. */
 export const retiredChatModelReplacements: Record<string, string> = {
   'o3-mini': `gpt-5.6-sol`,
   'gpt-4-turbo': `gpt-5.6-sol`,
   'o4-mini': `gpt-5.6-terra`,
   'gpt-4.1-nano': `gpt-5.6-luna`,
+}
+
+/**
+ * Ids the 302.AI chat gateway rejects even when they still appear in its model list.
+ * OpenAI's own API is unchanged.
+ */
+const retired302ChatModelReplacements: Record<string, string> = {
+  ...retiredChatModelReplacements,
+  'o3': `gpt-6.1-sol`,
+  'gpt-4.1': `gpt-5.4`,
+  'gpt-4o': `gpt-5.4`,
+  'gemini-2.5-flash': `gemini-3.1-flash-lite`,
+  'gemini-2.5-pro': `gemini-3.1-flash-lite`,
+  'grok-3': `gpt-6.1-sol`,
+  'grok-3-mini': `gpt-6.1-sol`,
 }
 
 /** Image ids that already fail, or shut down on 2026-12-01, mapped to a current GPT Image model. */
@@ -453,20 +455,32 @@ export const retiredImageModelReplacements: Record<string, string> = {
   'dall-e-2': `gpt-image-2.6-flare`,
 }
 
-function replaceRetiredModel(
-  provider: string,
-  model: string,
-  replacements: Record<string, string>,
-): string {
-  if (!OPENAI_PASSTHROUGH_PROVIDERS.has(provider))
-    return model
-  return replacements[model] ?? model
+/** Image ids that 302.AI no longer serves through the editor's image endpoint. */
+const retired302ImageModelReplacements: Record<string, string> = {
+  ...retiredImageModelReplacements,
+  'flux-kontext-max': `gpt-image-2.6-flare`,
+  'flux-kontext-pro': `gpt-image-2.6-flare`,
+  'kling-v2': `gpt-image-2.6-flare`,
+  'official-qwen-image': `gpt-image-2.6-flare`,
+  'official-qwen-image-plus': `gpt-image-2.6-flare`,
+  'stable-sd3-ultra': `gpt-image-2.6-flare`,
+  'cogview-4': `gpt-image-2.6-flare`,
+  '302-gemini-2.5-flash-image': `gemini-2.5-flash-image`,
+  '302ai-flux-1-srpo': `gpt-image-2.6-flare`,
 }
 
 export function replaceRetiredChatModel(provider: string, model: string): string {
-  return replaceRetiredModel(provider, model, retiredChatModelReplacements)
+  if (provider === `302ai`)
+    return retired302ChatModelReplacements[model] ?? model
+  if (provider === `openai`)
+    return retiredChatModelReplacements[model] ?? model
+  return model
 }
 
 export function replaceRetiredImageModel(provider: string, model: string): string {
-  return replaceRetiredModel(provider, model, retiredImageModelReplacements)
+  if (provider === `302ai`)
+    return retired302ImageModelReplacements[model] ?? model
+  if (provider === `openai`)
+    return retiredImageModelReplacements[model] ?? model
+  return model
 }
