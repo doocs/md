@@ -3,19 +3,24 @@ export interface LabeledValue {
   labelKey: string
 }
 
-const GPT_IMAGE_SIZES = [`1024x1024`, `1536x1024`, `1024x1536`] as const
-const DALLE3_SIZES = [`1024x1024`, `1792x1024`, `1024x1792`] as const
-const DALLE2_SIZES = [`256x256`, `512x512`, `1024x1024`] as const
+const SQUARE_SIZE = `1024x1024`
+const GPT_IMAGE_SIZES = [SQUARE_SIZE, `1536x1024`, `1024x1536`] as const
+const DALLE3_SIZES = [SQUARE_SIZE, `1792x1024`, `1024x1792`] as const
+const DALLE2_SIZES = [`256x256`, `512x512`, SQUARE_SIZE] as const
 const GPT_IMAGE_QUALITIES = [`auto`, `low`, `medium`, `high`, `xhigh`, `max`] as const
 
+const SQUARE_SIZE_OPTIONS: LabeledValue[] = [
+  { value: SQUARE_SIZE, labelKey: `ai.imageConfig.sizeSquare` },
+]
+
 const GPT_IMAGE_SIZE_OPTIONS: LabeledValue[] = [
-  { value: `1024x1024`, labelKey: `ai.imageConfig.sizeSquare` },
+  { value: SQUARE_SIZE, labelKey: `ai.imageConfig.sizeSquare` },
   { value: `1536x1024`, labelKey: `ai.imageConfig.sizeGptLandscape` },
   { value: `1024x1536`, labelKey: `ai.imageConfig.sizeGptPortrait` },
 ]
 
 const DALLE3_SIZE_OPTIONS: LabeledValue[] = [
-  { value: `1024x1024`, labelKey: `ai.imageConfig.sizeSquare` },
+  { value: SQUARE_SIZE, labelKey: `ai.imageConfig.sizeSquare` },
   { value: `1792x1024`, labelKey: `ai.imageConfig.sizeLandscape` },
   { value: `1024x1792`, labelKey: `ai.imageConfig.sizePortrait` },
 ]
@@ -23,7 +28,7 @@ const DALLE3_SIZE_OPTIONS: LabeledValue[] = [
 const DALLE2_SIZE_OPTIONS: LabeledValue[] = [
   { value: `256x256`, labelKey: `` },
   { value: `512x512`, labelKey: `` },
-  { value: `1024x1024`, labelKey: `ai.imageConfig.sizeSquare` },
+  { value: SQUARE_SIZE, labelKey: `ai.imageConfig.sizeSquare` },
 ]
 
 const GPT_IMAGE_QUALITY_OPTIONS: LabeledValue[] = [
@@ -66,12 +71,16 @@ export function imageModelFamily(model: string): ImageFamily {
 }
 
 export function imageSizeOptions(model: string): LabeledValue[] {
-  const family = imageModelFamily(model)
-  if (family === `gpt-image`)
-    return GPT_IMAGE_SIZE_OPTIONS
-  if (family === `dalle-2`)
-    return DALLE2_SIZE_OPTIONS
-  return DALLE3_SIZE_OPTIONS
+  switch (imageModelFamily(model)) {
+    case `gpt-image`:
+      return GPT_IMAGE_SIZE_OPTIONS
+    case `dalle-2`:
+      return DALLE2_SIZE_OPTIONS
+    case `dalle-3`:
+      return DALLE3_SIZE_OPTIONS
+    default:
+      return SQUARE_SIZE_OPTIONS
+  }
 }
 
 export function imageQualityOptions(model: string): LabeledValue[] {
@@ -94,18 +103,18 @@ export function normalizeImageSize(model: string, size: string): string {
       return `1536x1024`
     if (size === `1024x1792`)
       return `1024x1536`
-    return includesValue(GPT_IMAGE_SIZES, size) ? size : `1024x1024`
+    return includesValue(GPT_IMAGE_SIZES, size) ? size : SQUARE_SIZE
   }
   if (family === `dalle-2`)
-    return includesValue(DALLE2_SIZES, size) ? size : `1024x1024`
+    return includesValue(DALLE2_SIZES, size) ? size : SQUARE_SIZE
   if (family === `dalle-3`) {
     if (size === `1536x1024`)
       return `1792x1024`
     if (size === `1024x1536`)
       return `1024x1792`
-    return includesValue(DALLE3_SIZES, size) ? size : `1024x1024`
+    return includesValue(DALLE3_SIZES, size) ? size : SQUARE_SIZE
   }
-  return size
+  return SQUARE_SIZE
 }
 
 export function normalizeImageQuality(model: string, quality: string): string | undefined {
@@ -127,9 +136,6 @@ export function normalizeImageQuality(model: string, quality: string): string | 
 
 /** Snap persisted size and quality onto values the selected model accepts. */
 export function alignImageControls(model: string, size: string, quality: string): { size: string, quality: string } {
-  const family = imageModelFamily(model)
-  if (family === `other`)
-    return { size, quality }
   return {
     size: normalizeImageSize(model, size),
     quality: normalizeImageQuality(model, quality) ?? quality,

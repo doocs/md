@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { buildAIHeaders, resolveEndpointUrl, useAIFetch } from '@/composables/useAIFetch'
+import { clampChatMaxTokens } from '@/lib/ai-chat-request'
 import useAIConfigStore from '@/stores/aiConfig'
 import { useEditorStore } from '@/stores/editor'
 
@@ -171,7 +172,7 @@ async function runAIAction() {
     model: model.value,
     messages,
     temperature: temperature.value,
-    max_tokens: maxToken.value,
+    max_tokens: clampChatMaxTokens(maxToken.value),
     stream: true,
   }
 
