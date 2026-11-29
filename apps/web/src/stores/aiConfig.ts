@@ -5,6 +5,8 @@ import {
   DEFAULT_SERVICE_TEMPERATURE,
   DEFAULT_SERVICE_TYPE,
 } from '@md/shared/constants'
+import { resolveEndpointUrl } from '@/composables/useAIFetch'
+import { parseOpenAIModelIds, resolveModelSelection } from '@/lib/ai-models'
 import { store } from '@/storage'
 
 /** AI service configuration: provider, model, temperature, API keys. */
@@ -19,7 +21,34 @@ export const useAIConfigStore = defineStore(`AIConfig`, () => {
 
   const model = ref<string>(``)
 
+  const builtinModels = ref<string[]>([])
+
   const apiKey = ref<string>(DEFAULT_SERVICE_KEY)
+
+  let builtinModelsRequest = 0
+
+  async function refreshBuiltinModels() {
+    const requestId = ++builtinModelsRequest
+    const capturedType = type.value
+    if (capturedType !== DEFAULT_SERVICE_TYPE)
+      return
+
+    try {
+      const res = await fetch(resolveEndpointUrl(endpoint.value, `models`))
+      if (!res.ok || requestId !== builtinModelsRequest || type.value !== capturedType)
+        return
+      const ids = parseOpenAIModelIds(await res.json())
+      if (requestId !== builtinModelsRequest || type.value !== capturedType)
+        return
+      builtinModels.value = ids
+      const selected = resolveModelSelection(model.value, ids)
+      if (selected !== model.value)
+        model.value = selected
+    }
+    catch {
+      // Keep a previously saved model usable when the catalog is unreachable.
+    }
+  }
 
   // Capture type on load to avoid async race overwriting a newer selection
   Promise.resolve().then(async () => {
@@ -38,12 +67,17 @@ export const useAIConfigStore = defineStore(`AIConfig`, () => {
       endpoint.value = svc.endpoint
 
       const saved = await store.get(`openai_model_${newType}`) || ``
-      model.value = saved || svc.models[0] || ``
+      model.value = resolveModelSelection(saved, newType === DEFAULT_SERVICE_TYPE ? [] : svc.models)
 
       await store.set(`openai_model_${newType}`, model.value)
 
       const keyValue = await store.get(`openai_key_${newType}`)
       apiKey.value = keyValue || DEFAULT_SERVICE_KEY
+
+      if (newType === DEFAULT_SERVICE_TYPE)
+        void refreshBuiltinModels()
+      else
+        builtinModels.value = []
     },
     { immediate: true },
   )
@@ -63,18 +97,25 @@ export const useAIConfigStore = defineStore(`AIConfig`, () => {
     temperature.value = DEFAULT_SERVICE_TEMPERATURE
     maxToken.value = DEFAULT_SERVICE_MAX_TOKEN
 
+    model.value = ``
+    builtinModels.value = []
+
     await Promise.all(
       serviceOptions.map(async ({ value }) => {
         await store.remove(`openai_key_${value}`)
         await store.remove(`openai_model_${value}`)
       }),
     )
+
+    if (type.value === DEFAULT_SERVICE_TYPE)
+      void refreshBuiltinModels()
   }
 
   return {
     type,
     endpoint,
     model,
+    builtinModels,
     temperature,
     maxToken,
     apiKey,

@@ -137,7 +137,6 @@ export default {
       '302ai': `302.AI`,
       'bigmodel': `Zhipu AI`,
       'baichuan': `Baichuan AI`,
-      'lingyiwanwu': `01.AI（Yi）`,
       'moonshot': `Moonshot AI`,
       'minimax': `MiniMax`,
       'stepfun': `StepFun`,

@@ -31,6 +31,13 @@ describe(`resolveEndpointUrl`, () => {
     expect(resolveEndpointUrl(`https://api.openai.com/v1/images/generations`, `models`))
       .toBe(`https://api.openai.com/v1/models`)
   })
+
+  it(`reads 302.AI image models from the v1 catalog`, () => {
+    expect(resolveEndpointUrl(`https://api.302ai.cn/302`, `models`))
+      .toBe(`https://api.302ai.cn/v1/models`)
+    expect(resolveEndpointUrl(`https://api.302ai.cn/302`, `image`))
+      .toBe(`https://api.302ai.cn/302/images/generations`)
+  })
 })
 
 describe(`readAIJSONResponse`, () => {

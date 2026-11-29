@@ -18,12 +18,37 @@ const removedImageModels = [
   `dall-e-2`,
 ]
 
-describe(`serviceOptions`, () => {
-  it(`drops shutdown OpenAI chat ids and lists their replacements`, () => {
-    const openAI = serviceOptions.find(service => service.value === `openai`)
-    const proxy = serviceOptions.find(service => service.value === `302ai`)
+const retiredElsewhere = [
+  `gemini-2.0-flash`,
+  `grok-2`,
+  `grok-2-vision-1212`,
+  `grok-3`,
+  `grok-4`,
+  `deepseek-chat`,
+  `deepseek-reasoner`,
+  `mixtral-8x7b-32768`,
+  `gemma2-9b-it`,
+  `hunyuan-turbos-latest`,
+  `hunyuan-lite`,
+  `moonshot-v1-8k`,
+  `abab6.5s-chat`,
+  `yi-lightning`,
+  `Baichuan3-Turbo`,
+]
 
-    expect(openAI?.models).toEqual(expect.arrayContaining([
+describe(`serviceOptions`, () => {
+  it(`leaves built-in chat models for the proxy catalog`, () => {
+    const builtin = serviceOptions.find(service => service.value === `default`)
+
+    expect(builtin?.endpoint).toBe(`https://proxy-ai.doocs.org/v1`)
+    expect(builtin?.models).toEqual([])
+  })
+
+  it(`points chat presets at current provider models`, () => {
+    const byValue = Object.fromEntries(serviceOptions.map(service => [service.value, service]))
+
+    expect(byValue.openai?.models.slice(0, 2)).toEqual([`gpt-6.2-astra`, `gpt-6.2-sol`])
+    expect(byValue.openai?.models).toEqual(expect.arrayContaining([
       `gpt-5.6-sol`,
       `gpt-5.6-terra`,
       `gpt-5.6-luna`,
@@ -31,6 +56,23 @@ describe(`serviceOptions`, () => {
       `gpt-6.1-terra`,
       `gpt-6-luna`,
     ]))
+    expect(byValue.deepseek?.models).toEqual([`deepseek-v4-pro`, `deepseek-flash`])
+    expect(byValue.google?.models).toContain(`gemini-4-neon`)
+    expect(byValue.xai?.models[0]).toBe(`grok-4.7`)
+    expect(byValue.hunyuan?.endpoint).toBe(`https://tokenhub.tencentmaas.com/v1`)
+    expect(byValue.hunyuan?.models).toContain(`hy4`)
+    expect(byValue.moonshot?.models).toContain(`kimi-k3.1-pro`)
+    expect(byValue.minimax?.models).toContain(`MiniMax-M3.1-Flash`)
+    expect(byValue.bigmodel?.models).toContain(`glm-5.3`)
+    expect(byValue.qwen?.models[0]).toBe(`qwen4-max`)
+    expect(serviceOptions.some(service => service.value === `lingyiwanwu`)).toBe(false)
+  })
+
+  it(`drops shutdown OpenAI chat ids and keeps the 302.AI gateway list`, () => {
+    const openAI = serviceOptions.find(service => service.value === `openai`)
+    const proxy = serviceOptions.find(service => service.value === `302ai`)
+
+    expect(proxy?.endpoint).toBe(`https://api.302ai.cn/v1`)
     for (const id of removedChatModels) {
       expect(openAI?.models).not.toContain(id)
       expect(proxy?.models).not.toContain(id)
@@ -53,6 +95,13 @@ describe(`serviceOptions`, () => {
       `deepseek-v4-flash`,
     ])
   })
+
+  it(`does not preset models that other providers have shut down`, () => {
+    const preset = serviceOptions.flatMap(service => service.models)
+
+    for (const model of retiredElsewhere)
+      expect(preset, model).not.toContain(model)
+  })
 })
 
 describe(`imageServiceOptions`, () => {
@@ -65,20 +114,29 @@ describe(`imageServiceOptions`, () => {
     ])
   })
 
+  it(`presets current Gemini image models`, () => {
+    const google = imageServiceOptions.find(service => service.value === `google`)
+
+    expect(google?.models).toEqual([
+      `gemini-nano-banana-2.1`,
+      `gemini-3-pro-image`,
+      `gemini-3.1-flash-image`,
+      `gemini-3.1-flash-lite-image`,
+    ])
+  })
+
   it(`keeps the 302.AI image list on models that gateway still serves`, () => {
     const proxy = imageServiceOptions.find(service => service.value === `302ai`)
 
+    expect(proxy?.endpoint).toBe(`https://api.302ai.cn/302`)
     expect(proxy?.models).toEqual([
       `gpt-image-2.6-flare`,
       `gpt-image-2.6-sunburst`,
+      `gemini-3.1-flash-lite-image`,
       `gemini-2.5-flash-image`,
+      `doubao-seedream-5-5-261028`,
       `doubao-seedream-4-0-250828`,
       `doubao-seedream-3-0-t2i-250415`,
-      `ideogram-v3`,
-      `ideogram-v3-turbo`,
-      `midjourney-v7`,
-      `midjourney-v6-1`,
-      `wan2.5-t2i-preview`,
       `recraft-v3`,
     ])
     for (const id of removedImageModels)

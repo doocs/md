@@ -37,6 +37,9 @@ export function resolveEndpointUrl(endpoint: string, kind: `chat` | `image` | `m
   else {
     pathname = stripSuffix(pathname, CHAT_COMPLETIONS_PATH)
     pathname = stripSuffix(pathname, IMAGE_GENERATIONS_PATH)
+    // 302.AI serves images on /302, but the model catalog is the OpenAI-compatible /v1/models.
+    if (pathname === `/302`)
+      pathname = `/v1`
     if (!pathname.endsWith(MODELS_PATH))
       pathname += MODELS_PATH
   }
