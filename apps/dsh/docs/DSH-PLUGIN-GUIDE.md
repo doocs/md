@@ -33,7 +33,7 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "locale/*.json", "cordis.patch.yml", "icon.svg", "README.md"],
+  "files": ["index.js", "client.js", "locale/*.json", "locale/*.md", "cordis.patch.yml", "icon.svg", "README.md"],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": { // 有界面才需要
@@ -106,9 +106,9 @@ Client 侧可用符号只有：`React`、`host.call(method, args)`（与本包 H
 
 ### 1.5 展示元数据
 
-- `locale/en.json`、`locale/zh.json`：`meta.title`、`meta.description`（写明能力与限制）；可选 `meta.detail` 指向**只含一张图**的文档。
+- `locale/en.json`、`locale/zh.json` 等：`meta.title`、`meta.description`（写明能力与限制）。详情页的长介绍用 `meta.detail` 指向包内一份 Markdown，每种语言一份，例如 `locale/zh.md`。文件名用小写语言 id（繁体是 `zh-tw.json`）。
 - `icon.svg`：`36×36` viewBox、只画内容不画底块、`currentColor`、无 `<text>`/`<style>`/脚本/`foreignObject`、渲染后不透明区域透明干净、≤ 256 KiB。
-- 不声明 `meta.detail` 时，插件页回落到包的 `README.md`，所以 `README.md` 也值得写。
+- DSH 按当前语言及其更短前缀查找，最后才是英文。某一语言的 locale 文件存在但没有 `meta.detail` 时，会继续试下一种语言；整条链都没有时，插件页才回落到包的 `README.md`。README 不随界面语言切换。
 
 ---
 
@@ -232,8 +232,11 @@ function authorize(ctx, req, res) {
 
 DSH 自带 CLI 不在 PATH：`<安装目录>/resources/runtime/cli/bin/dsh.cmd`（macOS 是 `.../bin/dsh`）。
 
+桌面版 profile 是 `desktop`，浏览器界面（`dsh web`）的 profile 是 `web`。两边互不相通，插件声明的 client platform 是 `web`，两个界面都能加载侧边栏。
+
 ```bash
-dsh plugin --profile <profile> add <插件目录>      # 写依赖 + 同步 dsh.profile.bundles
+dsh plugin --profile web add <包名或插件目录>
+dsh plugin --profile desktop add <包名或插件目录>
 dsh plugin --profile <profile> remove <包名>
 ```
 
@@ -317,7 +320,7 @@ dsh plugin --profile <profile> remove <包名>
 - [ ] `cordis.patch.yml`（`insert` 一行）
 - [ ] `index.js`：`name`/`inject`/`apply`，资源都进 `ctx.effect`
 - [ ] `client.js`：id = 包名，`inject: ['slots']`，`sidebar.panellist` + `main` 成对
-- [ ] `locale/{en,zh}.json`、`icon.svg`、`README.md`
+- [ ] `locale/{en,zh}.json` 与同语言的 `meta.detail` Markdown、`icon.svg`、`README.md`
 - [ ] `tsconfig.json`（`types: ["node"]`，含 scripts）
 
 **路由**
