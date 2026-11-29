@@ -204,7 +204,7 @@ pnpm dsh:install           # 自动重建编辑器与插件并装好
 
 ## 已知限制
 
-- 工具侧（`md_wechat_render`）的正文样式已经按编辑器「复制」按钮内联，可以直接贴进公众号。KaTeX 与 Mermaid/PlantUML 仍是浏览器渲染前的中间态（`katex-pending` / 图表源码），这两种内容用侧边栏编辑器打开后点「复制」。**编辑器面板里不受影响**。
+- 工具侧（`md_wechat_render`）的正文样式已经按编辑器「复制」按钮内联，可以直接贴进公众号。公式、Mermaid、PlantUML 和信息图都会画成 SVG，和编辑器预览一致。公式要加载 MathJax，PlantUML 要向服务器拉 SVG，这两步需要联网。**编辑器面板里不受影响**。
 - 编辑器与插件是同一进程内服务，首次调用工具要把 10 MB 左右 bundle 读进内存（jsdom、mermaid、infographic 是大头）。
 - 面板没有做主题同步：编辑器跟随它自己的深浅色设置（默认跟随系统）。
 

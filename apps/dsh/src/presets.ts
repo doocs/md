@@ -113,4 +113,5 @@ export const defaultRenderOptions = {
   themeMode: `light` as const,
   isUseIndent: false,
   isUseJustify: false,
+  codeBlockTheme: codeBlockThemeOptions.find(option => option.label === `github-dark`)!.value,
 }

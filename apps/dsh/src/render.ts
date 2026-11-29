@@ -11,9 +11,11 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
+import { inlinePendingPlantUml } from '@md/core/extensions'
 import { initRenderer } from '@md/core/renderer'
 import { generateCSSVariables, generateHeadingStyles, processCSS, wrapCSSWithScope } from '@md/core/theme'
 import { postProcessHtml, renderMarkdown } from '@md/core/utils'
+import { articleNeedsBrowserHydration, hydrateBrowserHtml } from './browser-hydrate'
 import { allowedCodeBlockThemeUrls, defaultRenderOptions } from './presets'
 import { toWechatPasteHtml } from './wechat-paste'
 
@@ -182,8 +184,17 @@ export async function renderArticle(input: RenderArticleInput): Promise<RenderAr
     legend: (input.legend ?? defaultRenderOptions.legend) as never,
   })
 
-  const { html: baseHtml, readingTime } = renderMarkdown(input.markdown, renderer)
-  const processedHtml = postProcessHtml(baseHtml, readingTime, renderer)
+  // Parse only after MathJax and the jsdom window are installed. An earlier
+  // parse would freeze formulas and diagrams as placeholders.
+  let rendered: ReturnType<typeof renderMarkdown>
+  if (articleNeedsBrowserHydration(input.markdown)) {
+    rendered = await hydrateBrowserHtml(input.markdown, () => renderMarkdown(input.markdown, renderer), warnings)
+  }
+  else {
+    const parsed = renderMarkdown(input.markdown, renderer)
+    rendered = { html: await inlinePendingPlantUml(parsed.html), readingTime: parsed.readingTime }
+  }
+  const processedHtml = postProcessHtml(rendered.html, rendered.readingTime, renderer)
   const { yamlData } = renderer.parseFrontMatterAndContent(input.markdown)
 
   const cssConfig = {
@@ -199,9 +210,10 @@ export async function renderArticle(input: RenderArticleInput): Promise<RenderAr
     headingStyles: normalizeHeadingStyles(input.headingStyles),
   }
 
-  const hljsCSS = input.codeBlockTheme
-    ? await fetchCodeBlockCSS(input.codeBlockTheme, warnings)
-    : ``
+  const hljsCSS = await fetchCodeBlockCSS(
+    input.codeBlockTheme || defaultRenderOptions.codeBlockTheme,
+    warnings,
+  )
   const customCSS = input.customCSS?.trim()
     ? wrapCSSWithScope(escapeStyleContent(input.customCSS.trim()), `#output`)
     : ``
@@ -228,8 +240,8 @@ export async function renderArticle(input: RenderArticleInput): Promise<RenderAr
     html,
     frontMatter: yamlData,
     readingTime: {
-      words: readingTime.words,
-      minutes: readingTime.minutes,
+      words: rendered.readingTime.words,
+      minutes: rendered.readingTime.minutes,
     },
     warnings,
   }

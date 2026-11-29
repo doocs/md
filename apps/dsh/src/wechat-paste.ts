@@ -6,6 +6,7 @@
  * and the same structure fixes (blockquote, code width, list nesting, spacers).
  */
 
+import { prepareMathFormulasForWeChat, sanitizeSvgsForWeChat } from '@md/wechat-svg'
 import {
   applyWeChatStructureFixes,
   createEmptyNode,
@@ -16,13 +17,7 @@ import {
   stripFontFamilyForJuiceFallback,
   stripInvalidCssForJuice,
 } from '../../web/src/services/export/clipboard-dom'
-
-interface JsdomWindow {
-  document: Document
-  HTMLElement: typeof HTMLElement
-  Node: typeof Node
-  close: () => void
-}
+import { captureDomGlobals, installDomWindow, restoreDomGlobals } from './dom-shims'
 
 interface PasteStyle {
   primaryColor: string
@@ -72,11 +67,33 @@ function mergeCss(html: string, juice: (html: string, options: object) => string
   return sanitized
 }
 
-interface DomGlobals {
-  document?: Document
-  window?: JsdomWindow
-  HTMLElement?: typeof HTMLElement
-  Node?: typeof Node
+const DIAGRAM_SVG = `.mermaid-diagram > svg, .plantuml-diagram > svg, .infographic-diagram > svg`
+const WECHAT_COLUMN_PX = 677
+
+/**
+ * Keep each diagram in its own box. A later `height: auto` plus
+ * `overflow: visible` lets one SVG paint over the next one.
+ */
+function lockDiagramFrames(root: ParentNode) {
+  root.querySelectorAll(DIAGRAM_SVG).forEach((node) => {
+    const svg = node as SVGSVGElement
+    const parts = (svg.getAttribute(`viewBox`) ?? ``).trim().split(/[\s,]+/).map(Number)
+    if (parts.length !== 4 || !(parts[2] > 0) || !(parts[3] > 0))
+      return
+
+    const width = Math.min(parts[2], WECHAT_COLUMN_PX)
+    const height = width * (parts[3] / parts[2])
+    const widthPx = Math.max(1, Math.round(width))
+    const heightPx = Math.max(1, Math.round(height))
+    svg.setAttribute(`width`, String(widthPx))
+    svg.setAttribute(`height`, String(heightPx))
+    svg.setAttribute(`overflow`, `hidden`)
+    svg.style.display = `block`
+    svg.style.width = `${widthPx}px`
+    svg.style.maxWidth = `100%`
+    svg.style.height = `${heightPx}px`
+    svg.style.overflow = `hidden`
+  })
 }
 
 /**
@@ -87,18 +104,8 @@ interface DomGlobals {
 export async function toWechatPasteHtml(articleHtml: string, css: string, style: PasteStyle): Promise<string> {
   const { JSDOM } = await import(`jsdom`)
   const dom = new JSDOM(`<!DOCTYPE html><html><body><section id="output"></section></body></html>`)
-  const globals = globalThis as unknown as DomGlobals
-  const previous: DomGlobals = {
-    document: globals.document,
-    window: globals.window,
-    HTMLElement: globals.HTMLElement,
-    Node: globals.Node,
-  }
-
-  globals.window = dom.window
-  globals.document = dom.window.document
-  globals.HTMLElement = dom.window.HTMLElement
-  globals.Node = dom.window.Node
+  const previous = captureDomGlobals()
+  installDomWindow(dom.window)
 
   try {
     const output = dom.window.document.getElementById(`output`)
@@ -130,20 +137,22 @@ export async function toWechatPasteHtml(articleHtml: string, css: string, style:
       .replace(/--md-block-spacing:.+?;/g, ``)
       .replace(/--md-link-color:.+?;/g, ``)
       .replace(/--md-blockquote-background:.+?;/g, ``)
+      .replace(/<span class="nodeLabel"([^>]*)><p[^>]*>(.*?)<\/p><\/span>/g, `<span class="nodeLabel"$1>$2</span>`)
+      .replace(/<span class="edgeLabel"([^>]*)><p[^>]*>(.*?)<\/p><\/span>/g, `<span class="edgeLabel"$1>$2</span>`)
 
     solveWeChatImage(output)
     output.insertBefore(createEmptyNode(), output.firstChild)
     output.appendChild(createEmptyNode())
     promoteSvgHtmlLabels(output)
+    await sanitizeSvgsForWeChat(output)
+    await prepareMathFormulasForWeChat(output)
     applyWeChatStructureFixes(output)
+    lockDiagramFrames(output)
 
     return output.innerHTML
   }
   finally {
-    globals.document = previous.document
-    globals.window = previous.window
-    globals.HTMLElement = previous.HTMLElement
-    globals.Node = previous.Node
+    restoreDomGlobals(previous)
     dom.window.close()
   }
 }

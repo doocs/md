@@ -9,7 +9,8 @@
       "@md/core": ["../../packages/core/src/index.ts"],
       "@md/core/*": ["../../packages/core/src/*"],
       "@md/shared/*": ["../../packages/shared/src/*"],
-      "vitest": ["../../packages/core/node_modules/vitest"]
+      "vitest": ["../../packages/core/node_modules/vitest"],
+      "@md/wechat-svg": ["./src/wechat-svg-facade.ts"]
     },
     "resolveJsonModule": true,
     "types": ["node"],
