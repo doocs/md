@@ -72,6 +72,7 @@ describe(`serviceOptions`, () => {
     const openAI = serviceOptions.find(service => service.value === `openai`)
     const proxy = serviceOptions.find(service => service.value === `302ai`)
 
+    expect(proxy?.endpoint).toBe(`https://api.302ai.cn/v1`)
     for (const id of removedChatModels) {
       expect(openAI?.models).not.toContain(id)
       expect(proxy?.models).not.toContain(id)
@@ -127,6 +128,7 @@ describe(`imageServiceOptions`, () => {
   it(`keeps the 302.AI image list on models that gateway still serves`, () => {
     const proxy = imageServiceOptions.find(service => service.value === `302ai`)
 
+    expect(proxy?.endpoint).toBe(`https://api.302ai.cn/302`)
     expect(proxy?.models).toEqual([
       `gpt-image-2.6-flare`,
       `gpt-image-2.6-sunburst`,

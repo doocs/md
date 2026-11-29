@@ -174,7 +174,7 @@ export const serviceOptions: ServiceOption[] = [
   {
     value: `302ai`,
     label: `302.AI`,
-    endpoint: `https://api.302.ai/v1`,
+    endpoint: `https://api.302ai.cn/v1`,
     models: [
       `gpt-6.1-sol`,
       `gpt-6.1-terra`,
@@ -307,7 +307,7 @@ export const imageServiceOptions: ImageServiceOption[] = [
   {
     value: `302ai`,
     label: `302.AI`,
-    endpoint: `https://api.302.ai/302`,
+    endpoint: `https://api.302ai.cn/302`,
     models: [
       `gpt-image-2.6-flare`,
       `gpt-image-2.6-sunburst`,
