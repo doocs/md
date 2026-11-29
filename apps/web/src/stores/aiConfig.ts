@@ -1,4 +1,4 @@
-import { replaceRetiredChatModel, serviceOptions } from '@md/shared/configs'
+import { serviceOptions } from '@md/shared/configs'
 import {
   DEFAULT_SERVICE_KEY,
   DEFAULT_SERVICE_MAX_TOKEN,
@@ -38,7 +38,7 @@ export const useAIConfigStore = defineStore(`AIConfig`, () => {
       endpoint.value = svc.endpoint
 
       const saved = await store.get(`openai_model_${newType}`) || ``
-      model.value = replaceRetiredChatModel(newType, saved) || svc.models[0] || ``
+      model.value = saved || svc.models[0] || ``
 
       await store.set(`openai_model_${newType}`, model.value)
 
