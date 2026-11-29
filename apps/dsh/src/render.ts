@@ -1,21 +1,21 @@
 /**
  * Markdown -> WeChat-ready HTML rendering for the md-wechat bundle.
  *
- * The pipeline mirrors `packages/mcp-server/src/render-article.ts` (theme CSS,
- * CSS variables, heading styles, then `processCSS`), so this plugin produces
- * the same markup as the editor's "copy" output without importing any part of
- * the workspace that only a bundler can resolve. Theme stylesheets are read
- * from `theme/` beside the built bundle, so a new upstream theme directory is
- * picked up by rebuilding instead of editing this file.
+ * Theme assembly follows the editor (`applyTheme`): base CSS, then the default
+ * theme layered under the selected theme, scoped to `#output`. The returned
+ * HTML is not that preview. It is the fragment the editor Copy button puts on
+ * the clipboard: styles inlined, then the WeChat structure fixes. Theme
+ * stylesheets are read from `theme/` beside the built bundle.
  */
 
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { initRenderer } from '@md/core/renderer'
-import { generateCSSVariables, generateHeadingStyles, processCSS } from '@md/core/theme'
+import { generateCSSVariables, generateHeadingStyles, processCSS, wrapCSSWithScope } from '@md/core/theme'
 import { postProcessHtml, renderMarkdown } from '@md/core/utils'
 import { allowedCodeBlockThemeUrls, defaultRenderOptions } from './presets'
+import { toWechatPasteHtml } from './wechat-paste'
 
 /** 主题样式表目录：与打包后的 index.js 同级；测试用环境变量指向源码目录 */
 const themeDir = process.env.MD_WECHAT_THEME_DIR ?? path.join(import.meta.dirname, `theme`)
@@ -136,6 +136,19 @@ async function fetchCodeBlockCSS(url: string, warnings: string[]): Promise<strin
   }
 }
 
+/**
+ * Editor themes other than `default` are `default.css` plus that theme's sheet.
+ * @param name requested theme
+ * @param themes stylesheets discovered beside the bundle
+ */
+function resolveThemeCSS(name: string, themes: Record<string, string>): string {
+  const fallback = themes[defaultRenderOptions.theme] ?? Object.values(themes)[0] ?? ``
+  const specific = themes[name]
+  if (!specific || name === defaultRenderOptions.theme)
+    return fallback
+  return `${fallback}\n\n${specific}`
+}
+
 function normalizeHeadingStyles(input?: HeadingStylesInput): Record<string, string> | undefined {
   if (!input)
     return undefined
@@ -154,7 +167,7 @@ export async function renderArticle(input: RenderArticleInput): Promise<RenderAr
   const { base, themes } = loadThemeCSS()
 
   const theme = input.theme ?? defaultRenderOptions.theme
-  const themeCSS = themes[theme] ?? themes[defaultRenderOptions.theme] ?? Object.values(themes)[0]
+  const themeCSS = resolveThemeCSS(theme, themes)
   if (!themeCSS)
     throw new Error(`md-wechat: no theme stylesheet was found in ${themeDir}`)
   if (input.theme && !themes[input.theme])
@@ -189,19 +202,30 @@ export async function renderArticle(input: RenderArticleInput): Promise<RenderAr
   const hljsCSS = input.codeBlockTheme
     ? await fetchCodeBlockCSS(input.codeBlockTheme, warnings)
     : ``
-  const customCSS = escapeStyleContent(input.customCSS?.trim() ?? ``)
+  const customCSS = input.customCSS?.trim()
+    ? wrapCSSWithScope(escapeStyleContent(input.customCSS.trim()), `#output`)
+    : ``
 
+  // Same order as the editor's applyTheme. Non-default themes layer on default.css.
   const mergedCSS = processCSS([
     generateCSSVariables(cssConfig),
     base,
-    themeCSS,
+    wrapCSSWithScope(themeCSS, `#output`),
     generateHeadingStyles(cssConfig),
     hljsCSS,
     customCSS,
   ].filter(Boolean).join(`\n\n`))
 
+  const html = await toWechatPasteHtml(processedHtml, mergedCSS, {
+    primaryColor: cssConfig.primaryColor,
+    fontFamily: cssConfig.fontFamily,
+    fontSize: cssConfig.fontSize,
+    lineHeight: cssConfig.lineHeight,
+    blockSpacing: cssConfig.blockSpacing,
+  })
+
   return {
-    html: `<style>\n${mergedCSS}\n</style>\n${processedHtml}`,
+    html,
     frontMatter: yamlData,
     readingTime: {
       words: readingTime.words,

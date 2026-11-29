@@ -25,8 +25,8 @@ describe(`renderArticle`, () => {
   it(`把 Markdown 渲染成带样式的 HTML`, async () => {
     const result = await render.renderArticle({ markdown: `# 标题\n\n正文 **粗体**` })
 
-    expect(result.html).toContain(`<style>`)
-    expect(result.html).toContain(`--md-primary-color`)
+    expect(result.html).toContain(`style=`)
+    expect(result.html).not.toContain(`<style`)
     expect(result.html).toContain(`<h1`)
     expect(result.readingTime.words).toBeGreaterThan(0)
     expect(result.warnings).toEqual([])
@@ -43,14 +43,22 @@ describe(`renderArticle`, () => {
     const result = await render.renderArticle({ markdown: `# 标题`, theme: `not-a-theme` })
 
     expect(result.warnings.join(`\n`)).toContain(`not-a-theme`)
-    expect(result.html).toContain(`<style>`)
+    expect(result.html).toContain(`style=`)
   })
 
   it(`透传主色与字号`, async () => {
     const result = await render.renderArticle({ markdown: `# 标题`, primaryColor: `#123456`, fontSize: `18px` })
 
-    expect(result.html).toContain(`#123456`)
+    expect(result.html).toContain(`rgb(18, 52, 86)`)
     expect(result.html).toContain(`18px`)
+  })
+
+  it(`把引用改成 section，并把主题样式写进 style 属性`, async () => {
+    const result = await render.renderArticle({ markdown: `> 引用\n\n[链接](https://example.com)` })
+
+    expect(result.html).not.toContain(`<blockquote`)
+    expect(result.html).toContain(`https://example.com`)
+    expect(result.html).toMatch(/style="[^"]*font-size:\s*16px/)
   })
 
   it(`从主题目录发现内置主题`, () => {

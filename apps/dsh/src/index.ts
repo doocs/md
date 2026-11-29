@@ -59,6 +59,8 @@ const RENDER_DESCRIPTION
     + `Supports standard Markdown plus KaTeX math, Mermaid/PlantUML diagrams, footnotes, callout alerts `
     + `([!NOTE], ::: theorem), ruby annotations, a [TOC] table of contents (any letter case), emoji shortcodes `
     + `and infographic blocks. `
+    + `The HTML is the same paste fragment as the editor Copy button: styles are inlined for the WeChat editor, which drops <style> blocks. `
+    + `KaTeX and Mermaid/PlantUML stay in their pre-browser form in this tool; open the sidebar editor and use Copy when the article needs rendered formulas or diagrams. `
     + `Pass \`output\` to write the article to a file and get its path back; omit it to return the HTML inline for short snippets.`
 
 const OPTIONS_DESCRIPTION
