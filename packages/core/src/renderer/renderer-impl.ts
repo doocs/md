@@ -64,13 +64,32 @@ const ADDITION_STYLE = `
     </style>
   `
 
+const FOOTNOTE_UNSAFE_CHAR_REGEX = /[<>"']|&(?!#\d{1,7};|#x[\da-f]{1,6};|\w+;)/gi
+const FOOTNOTE_CHAR_ENTITIES: Record<string, string> = {
+  '&': `&amp;`,
+  '<': `&lt;`,
+  '>': `&gt;`,
+  '"': `&quot;`,
+  '\'': `&#39;`,
+}
+
+/**
+ * Cite footnotes are appended after sanitizing, so the link title and URL from
+ * the Markdown source must be escaped here. Entities the author already wrote
+ * (`&amp;`) are kept so they still decode once instead of showing literally.
+ */
+function escapeFootnoteText(text: string): string {
+  return text.replace(FOOTNOTE_UNSAFE_CHAR_REGEX, char => FOOTNOTE_CHAR_ENTITIES[char])
+}
+
 function buildFootnoteArray(footnotes: [number, string, string][]): string {
   return footnotes
-    .map(([index, title, link]) =>
-      link === title
-        ? `<code style="font-size: 90%; opacity: 0.6;">[${index}]</code>: <i style="word-break: break-all">${title}</i><br/>`
-        : `<code style="font-size: 90%; opacity: 0.6;">[${index}]</code> ${title}: <i style="word-break: break-all">${link}</i><br/>`,
-    )
+    .map(([index, title, link]) => {
+      const safeLink = escapeFootnoteText(link)
+      return link === title
+        ? `<code style="font-size: 90%; opacity: 0.6;">[${index}]</code>: <i style="word-break: break-all">${safeLink}</i><br/>`
+        : `<code style="font-size: 90%; opacity: 0.6;">[${index}]</code> ${escapeFootnoteText(title)}: <i style="word-break: break-all">${safeLink}</i><br/>`
+    })
     .join(`\n`)
 }
 
