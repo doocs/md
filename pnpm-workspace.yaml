@@ -105,7 +105,7 @@ allowBuilds:
 
 # Shared direct-dep versions across the monorepo (reference with `catalog:`).
 catalog:
-  '@cloudflare/workers-types': ^5.20261128.1
+  '@cloudflare/workers-types': ^5.20261129.1
   '@codemirror/state': 6.7.6
   '@codemirror/view': 6.44.2
   '@types/node': ^26.6.11
@@ -118,5 +118,5 @@ catalog:
   vitest: ^5.1.2
   # Exact pin: 4.136.1 GETs /workers/services/:name before create and fails first-time PR preview deploys.
   # Prefer latest 4.x now that workerd 1.20261123.1 postinstall matches the published binary.
-  wrangler: 4.169.0
+  wrangler: 4.169.1
   zod: ^4.6.7
