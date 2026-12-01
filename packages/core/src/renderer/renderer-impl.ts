@@ -31,7 +31,6 @@ Object.entries(COMMON_LANGUAGES).forEach(([name, lang]) => {
 
 export { hljs }
 
-const DOUBLE_QUOTE_REGEX = /"/g
 const UNDERSCORE_REGEX = /_/g
 const HEADING_TAG_REGEX = /^h\d$/
 const HTML_TAG_REGEX = /<[^>]*>/g
@@ -337,10 +336,10 @@ export function initRenderer(opts: IOpts = {}): RendererAPI {
       // Defer highlighting until grammar loads from CDN
       let pendingAttr = ``
       if (!isLanguageRegistered && langText !== `plaintext`) {
-        const escapedText = text.replace(DOUBLE_QUOTE_REGEX, `&quot;`)
-        pendingAttr = ` data-language-pending="${langText}" data-raw-code="${escapedText}" data-show-line-number="${opts.isShowLineNumber}"`
+        // Fully escaped: the browser decodes the attribute once when highlightCodeBlock reads it back.
+        pendingAttr = ` data-language-pending="${escapeHtml(langText)}" data-raw-code="${escapeHtml(text)}" data-show-line-number="${opts.isShowLineNumber}"`
       }
-      const code = `<code class="language-${lang}"${pendingAttr}>${highlighted}</code>`
+      const code = `<code class="language-${escapeHtml(lang)}"${pendingAttr}>${highlighted}</code>`
 
       return `<pre class="hljs code__pre">${span}${code}</pre>`
     },
