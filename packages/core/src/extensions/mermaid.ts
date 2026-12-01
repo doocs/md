@@ -99,7 +99,8 @@ function renderMermaid(id: string, code: string, cacheKey: string, themeMode?: D
     if (el) {
       const detail = error instanceof Error ? error.message : String(error)
       const messages = getDiagramMessages()
-      el.innerHTML = `<div style="color: red; padding: 10px; border: 1px solid red;">${formatDiagramMessage(messages.mermaidError, detail)}</div>`
+      // Runs after sanitizing, and parse errors quote the diagram source verbatim.
+      el.innerHTML = `<div style="color: red; padding: 10px; border: 1px solid red;">${formatDiagramMessage(messages.mermaidError, escapeHtml(detail))}</div>`
       el.setAttribute(MD_DIAGRAM_STATE_ATTR, MD_DIAGRAM_STATE.error)
     }
   }
