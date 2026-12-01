@@ -1,26 +1,30 @@
 import { useFolderSourceStore } from '@/stores/folderSource'
 import { usePostStore } from '@/stores/post'
 
-/** Sync editor content changes to the open local folder file (debounced). */
+interface FileBinding {
+  filePath: string
+  /** Content the file on disk is known to hold. */
+  syncedContent: string
+}
+
+/** Sync edits of the post a local folder file was opened into back to that file (debounced). */
 export function useFolderFileSync() {
   const postStore = usePostStore()
   const folderStore = useFolderSourceStore()
 
   const currentFilePath = ref<string | null>(null)
+  // The file mirrors the post it was opened into, not whichever post is
+  // current: following the current post would overwrite the file with an
+  // unrelated article as soon as the user switches posts.
+  const boundPostId = ref<string | null>(null)
 
+  let binding: FileBinding | null = null
+  let pendingContent: string | null = null
   let syncTimeoutId: ReturnType<typeof setTimeout> | null = null
 
   const SYNC_DELAY = 1000
 
-  function setCurrentFilePath(filePath: string | null) {
-    currentFilePath.value = filePath
-  }
-
   async function performSync(filePath: string, content: string) {
-    if (!filePath) {
-      return
-    }
-
     try {
       await folderStore.writeFile(filePath, content)
     }
@@ -29,44 +33,63 @@ export function useFolderFileSync() {
     }
   }
 
-  function debouncedSync() {
-    if (!currentFilePath.value || !postStore.currentPost) {
+  function clearSyncTimer() {
+    if (syncTimeoutId) {
+      clearTimeout(syncTimeoutId)
+      syncTimeoutId = null
+    }
+  }
+
+  function flushPendingSync() {
+    clearSyncTimer()
+    if (!binding || pendingContent === null)
+      return
+
+    const content = pendingContent
+    pendingContent = null
+    binding.syncedContent = content
+    void performSync(binding.filePath, content)
+  }
+
+  function scheduleSync(content: string) {
+    if (!binding)
+      return
+
+    clearSyncTimer()
+    if (content === binding.syncedContent) {
+      pendingContent = null
       return
     }
 
-    if (syncTimeoutId) {
-      clearTimeout(syncTimeoutId)
-    }
+    pendingContent = content
+    syncTimeoutId = setTimeout(flushPendingSync, SYNC_DELAY)
+  }
 
-    syncTimeoutId = setTimeout(() => {
-      const content = postStore.currentPost?.content || ''
-      performSync(currentFilePath.value!, content)
-    }, SYNC_DELAY)
+  /** Bind `filePath` to the current post, or pass `null` to stop syncing. Pending edits of the previous file are written first. */
+  function setCurrentFilePath(filePath: string | null) {
+    flushPendingSync()
+
+    const post = filePath ? postStore.currentPost : undefined
+    if (filePath && post) {
+      binding = { filePath, syncedContent: post.content }
+      boundPostId.value = post.id
+    }
+    else {
+      binding = null
+      boundPostId.value = null
+    }
+    currentFilePath.value = filePath
   }
 
   watch(
-    () => postStore.currentPost?.content,
-    () => {
-      debouncedSync()
-    },
-    { deep: false },
-  )
-
-  watch(
-    () => currentFilePath.value,
-    (newPath, oldPath) => {
-      if (oldPath && newPath !== oldPath && syncTimeoutId) {
-        clearTimeout(syncTimeoutId)
-        syncTimeoutId = null
-      }
+    () => boundPostId.value ? postStore.getPostById(boundPostId.value)?.content : undefined,
+    (content) => {
+      if (content != null)
+        scheduleSync(content)
     },
   )
 
-  onBeforeUnmount(() => {
-    if (syncTimeoutId) {
-      clearTimeout(syncTimeoutId)
-    }
-  })
+  onBeforeUnmount(flushPendingSync)
 
   return {
     currentFilePath,

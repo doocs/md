@@ -72,9 +72,10 @@ async function handleRefreshFolder() {
 }
 
 function handleCloseFolder() {
+  // Unbind first: a pending edit can only be written while the folder handle is still held.
+  setCurrentFilePath(null)
   folderSourceStore.closeFolder()
   expandedPaths.value.clear()
-  setCurrentFilePath(null)
 }
 
 async function handleOpenFile(node: any) {
