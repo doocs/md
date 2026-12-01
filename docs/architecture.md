@@ -61,7 +61,7 @@ Web 端入口：
 | `i18n/`              | vue-i18n 配置、locale 检测、按领域拆分的 message 模块                   |
 | `stores/`            | Pinia 全局状态，按领域划分                                              |
 | `composables/`       | 跨组件复用的响应式逻辑                                                  |
-| `services/`          | 外部 API 与领域服务（account / sync / share / upload / export）         |
+| `services/`          | 外部 API 与领域服务（account / sync / share / upload / export 等）      |
 | `storage/`           | IndexedDB 抽象层、键前缀与安全读写                                      |
 | `lib/`               | 纯函数与浏览器辅助（bootstrap / browser / format / markdown / preview） |
 | `components/ui/`     | Shadcn-Vue 设计系统（无业务逻辑）                                       |
@@ -125,7 +125,7 @@ Pinia stores 按领域划分：
 
 ## 构建
 
-- Web：Vite 8，`manualChunks` 拆分 codemirror、katex、highlight 等
+- Web：Vite 8，`manualChunks` 拆分 codemirror、prettier、highlight；mermaid、katex 等由动态 `import()` 自行分包
 - VSCode 扩展：webpack，预览渲染复用 `@md/core`（见 `apps/vscode/src/previewRenderer.ts`）
 - 浏览器扩展：WXT，`src/entrypoints/` 为入口
 - Core / Shared：**直接导出 TypeScript 源码**，由消费方构建工具编译
