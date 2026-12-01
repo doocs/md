@@ -343,10 +343,3 @@ export function resolveVariants(variants: AlertVariantItem[]) {
     ),
   )
 }
-
-/**
- * Returns regex pattern to match alert syntax.
- */
-export function createSyntaxPattern(type: string) {
-  return `^(?:\\[!${type}])\\s*?\n*`
-}
