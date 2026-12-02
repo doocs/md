@@ -125,7 +125,7 @@ Pinia stores 按领域划分：
 
 ## 构建
 
-- Web：Vite 8，`manualChunks` 拆分 codemirror、prettier、highlight；mermaid、katex 等由动态 `import()` 自行分包
+- Web：Vite 8，`manualChunks` 拆分 codemirror、prettier、highlight；mermaid、infographic 等由动态 `import()` 自行分包。公式引擎 MathJax 不在打包产物内，运行时以 `<script>` 从 CDN 加载（uTools 与 DeepSeek Harness 插件改为随包附带的本地文件）
 - VSCode 扩展：webpack，预览渲染复用 `@md/core`（见 `apps/vscode/src/previewRenderer.ts`）
 - 浏览器扩展：WXT，`src/entrypoints/` 为入口
 - Core / Shared：**直接导出 TypeScript 源码**，由消费方构建工具编译
