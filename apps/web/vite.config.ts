@@ -83,7 +83,7 @@ function manualChunks(id: string): string | undefined {
   if (/[\\/]node_modules[\\/]highlight\.js[\\/]/.test(id))
     return `highlight`
 
-  // Do not force-chunk mermaid / katex / aws-sdk / etc.
+  // Do not force-chunk mermaid / aws-sdk / etc.
   // Dynamic import() already creates async chunks; naming them here can suck
   // shared helpers into those vendors and pull them onto the critical path.
 
