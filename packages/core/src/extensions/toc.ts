@@ -1,5 +1,37 @@
-import type { MarkedExtension } from 'marked'
+import type { MarkedExtension, Token } from 'marked'
 import { blockScanLimit, findLineEquals } from '../utils/scan'
+
+/** `&` that does not start an entity already written in the source. */
+const BARE_AMPERSAND_REGEX = /&(?!#\d{1,7};|#x[0-9a-f]{1,6};|[a-z][a-z0-9]{1,31};)/gi
+
+/**
+ * A toc entry is a link, so it shows what the heading says without the
+ * heading's formatting: `## Use **bold**` lists as "Use bold". Tokens from
+ * custom extensions keep their source text.
+ */
+function headingPlainText(tokens: Token[]): string {
+  return tokens.map((token) => {
+    switch (token.type) {
+      case `html`:
+        return ``
+      case `br`:
+        return ` `
+      case `text`:
+      case `escape`:
+      case `codespan`:
+        return token.text as string
+      default:
+        return `tokens` in token && token.tokens ? headingPlainText(token.tokens) : token.raw
+    }
+  }).join(``)
+}
+
+function escapeTocText(text: string): string {
+  return text
+    .replace(BARE_AMPERSAND_REGEX, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`)
+}
 
 /** marked extension: [TOC] syntax for nested table of contents */
 export function markedToc(): MarkedExtension {
@@ -14,7 +46,7 @@ export function markedToc(): MarkedExtension {
     },
     walkTokens(token) {
       if (token.type === `heading`) {
-        const text = token.text || ``
+        const text = escapeTocText(token.tokens ? headingPlainText(token.tokens) : token.text || ``).trim()
         const depth = token.depth || 1
         const index = headings.length
         headings.push({ text, depth, index })

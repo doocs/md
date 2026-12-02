@@ -53,6 +53,32 @@ describe(`footnotes extension`, () => {
 })
 
 describe(`toc extension`, () => {
+  function tocLinks(html: string): string[] {
+    const toc = html.slice(html.indexOf(`<nav`), html.indexOf(`</nav>`))
+    return [...toc.matchAll(/<a [^>]*>(.*?)<\/a>/g)].map(match => match[1])
+  }
+
+  it(`lists a heading by its text, without the inline Markdown syntax`, () => {
+    const html = rawRender([
+      `[TOC]`,
+      ``,
+      `## Use **bold** and \`code\``,
+      `## A [link *here*](https://example.com) \\* done`,
+    ].join(`\n`))
+
+    expect(tocLinks(html)).toEqual([`Use bold and code`, `A link here * done`])
+  })
+
+  it(`escapes heading text instead of emitting it as HTML`, () => {
+    const html = rawRender([
+      `[TOC]`,
+      ``,
+      `## Tom &amp; Jerry & \`<b>\` <em>x</em>`,
+    ].join(`\n`))
+
+    expect(tocLinks(html)).toEqual([`Tom &amp; Jerry &amp; &lt;b&gt; x`])
+  })
+
   it(`builds a nested toc from headings, skipping h1`, () => {
     const html = render([
       `# Title`,
