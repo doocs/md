@@ -6,6 +6,14 @@ function render(md: string): string {
   return renderMarkdown(md, initRenderer({})).html
 }
 
+function rawRender(md: string): string {
+  return initRenderer({}).renderMarkdownToHtml(md)
+}
+
+function countMatches(text: string, pattern: RegExp): number {
+  return text.match(pattern)?.length ?? 0
+}
+
 describe(`footnotes extension`, () => {
   it(`renders refs and definitions with bidirectional anchors`, () => {
     const html = render(`Text with a note[^1].\n\n[^1]: Footnote body`)
@@ -31,6 +39,17 @@ describe(`footnotes extension`, () => {
     expect(html).toContain(`[^missing]`)
     expect(html).not.toContain(`fnRef-missing`)
   })
+
+  it.each([
+    [`one definition`, `Text[^1].\n\n[^1]: only`],
+    [`two definitions`, `A[^a] B[^b]\n\n[^a]: first\n[^b]: second`],
+    [`three definitions`, `A[^a] B[^b] C[^c]\n\n[^a]: first\n[^b]: second\n[^c]: third`],
+  ])(`closes the definitions paragraph with %s`, (_, markdown) => {
+    // Unsanitized output: DOMPurify would repair an unclosed <p> and hide the bug.
+    const html = rawRender(markdown)
+
+    expect(countMatches(html, /<p[\s>]/g)).toBe(countMatches(html, /<\/p>/g))
+  })
 })
 
 describe(`toc extension`, () => {
@@ -55,6 +74,19 @@ describe(`toc extension`, () => {
     expect(html).not.toContain(`href="#0"`)
     // nested depth for the h3 entry
     expect(html).toContain(`toc-level-3`)
+  })
+
+  it.each([
+    [`h2 only`, `[TOC]\n\n## A\n\n## B`],
+    [`ending on a nested level`, `[TOC]\n\n## A\n\n### A1\n\n## B\n\n### B1`],
+    [`starting below h2`, `[TOC]\n\n### A\n\n#### A1`],
+    [`skipping a level`, `[TOC]\n\n## A\n\n#### A1\n\n## B`],
+  ])(`emits balanced lists with %s`, (_, markdown) => {
+    // Unsanitized output: DOMPurify would drop a stray </ul> and hide the bug.
+    const html = rawRender(markdown)
+    const toc = html.slice(html.indexOf(`<nav`), html.indexOf(`</nav>`))
+
+    expect(countMatches(toc, /<ul[\s>]/g)).toBe(countMatches(toc, /<\/ul>/g))
   })
 
   it(`renders nothing when the document has no subheadings`, () => {

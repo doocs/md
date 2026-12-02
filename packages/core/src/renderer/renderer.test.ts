@@ -131,6 +131,40 @@ $$ITE_{i}=Y_{i,1}-Y_{i,0} \\tag{1}$$`
     expect(headings[headings.length - 1]).toEqual({ level: 4, text: `脚注` })
   })
 
+  it('escapes link titles and urls in cite footnotes, which are appended after sanitizing', () => {
+    const renderer = initRenderer({ citeStatus: true })
+    const { html, readingTime } = renderMarkdown(
+      [
+        `[a](https://a.example "<img src=x onerror=alert(1)>")`,
+        `[<b>bold</b>](https://b.example)`,
+        `[c](https://c.example/?q=<script>alert(1)</script>)`,
+      ].join(`\n\n`),
+      renderer,
+    )
+    const host = document.createElement(`div`)
+    host.innerHTML = postProcessHtml(html, readingTime, renderer)
+    const footnotes = host.querySelector(`.footnotes`)!
+
+    expect(footnotes.querySelector(`img, script, b`)).toBeNull()
+    expect(footnotes.textContent).toContain(`<img src=x onerror=alert(1)>: https://a.example`)
+    expect(footnotes.textContent).toContain(`<b>bold</b>: https://b.example`)
+    expect(footnotes.textContent).toContain(`https://c.example/?q=<script>alert(1)</script>`)
+  })
+
+  it('keeps entities and ampersands readable in cite footnotes', () => {
+    const renderer = initRenderer({ citeStatus: true })
+    const { html, readingTime } = renderMarkdown(
+      `[a](https://a.example/?x=1&y=2 "Tom &amp; Jerry &copy; R&D")`,
+      renderer,
+    )
+    const host = document.createElement(`div`)
+    host.innerHTML = postProcessHtml(html, readingTime, renderer)
+
+    expect(host.querySelector(`.footnotes`)!.textContent).toContain(
+      `Tom & Jerry © R&D: https://a.example/?x=1&y=2`,
+    )
+  })
+
   it('clears collected headings on reset', () => {
     const renderer = initRenderer({})
     renderMarkdown(`# Old`, renderer)

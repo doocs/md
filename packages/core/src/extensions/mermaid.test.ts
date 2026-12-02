@@ -45,6 +45,23 @@ describe(`mermaid extension`, () => {
     expect(render(markdown)).toContain(`viewBox="0 0 10 10"`)
   })
 
+  it(`shows a render error as text, not markup`, async () => {
+    // Mermaid parse errors quote the offending diagram line verbatim.
+    mermaid.render.mockRejectedValueOnce(
+      new Error(`Parse error on line 2: A --> <img src=x onerror=alert(1)>`),
+    )
+    const host = document.createElement(`div`)
+    document.body.append(host)
+
+    host.innerHTML = render(`\`\`\`mermaid\ngraph TD\n  A --> <img src=x onerror=alert(1)>\n\`\`\``)
+
+    await vi.waitFor(() =>
+      expect(host.querySelector(`.mermaid-diagram`)?.getAttribute(`data-md-diagram-state`)).toBe(`error`),
+    )
+    expect(host.querySelector(`img`)).toBeNull()
+    expect(host.textContent).toContain(`A --> <img src=x onerror=alert(1)>`)
+  })
+
   it(`keeps the diagram source when there is no DOM to hydrate into`, () => {
     vi.stubGlobal(`window`, undefined)
     let html = ``

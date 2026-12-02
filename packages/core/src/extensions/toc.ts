@@ -59,7 +59,8 @@ export function markedToc(): MarkedExtension {
             lastDepth = depth
           })
 
-          for (let i = lastDepth; i > 1; i--) {
+          // The outermost list opens at minDepth (h1 is skipped), not at depth 1.
+          for (let i = lastDepth; i > minDepth; i--) {
             html += `</ul>`
           }
 
