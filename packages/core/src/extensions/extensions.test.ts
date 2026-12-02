@@ -33,6 +33,15 @@ describe(`footnotes extension`, () => {
     expect(html).toContain(`second`)
   })
 
+  it(`renders inline Markdown in a definition`, () => {
+    const html = render(`Text[^1].\n\n[^1]: **bold**, \`code\` and https://example.com`)
+
+    expect(html).toMatch(/<strong[^>]*>bold<\/strong>/)
+    expect(html).toMatch(/<code[^>]*>code<\/code>/)
+    expect(html).not.toContain(`**bold**`)
+    expect(html).toContain(`https://example.com`)
+  })
+
   it(`keeps unresolved footnote refs as plain text`, () => {
     const html = render(`Text[^missing] here`)
 
