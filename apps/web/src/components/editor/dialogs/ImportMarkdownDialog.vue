@@ -30,15 +30,16 @@ function detectLocalImagePaths(content: string): string[] {
 }
 
 /**
- * Import content; open upload dialog when local images are present
+ * Import content; open upload dialog when local images are present.
+ * Resolves to false when the user dismissed the upload dialog, which cancels the import.
  */
-async function importContent(title: string, content: string) {
+async function importContent(title: string, content: string): Promise<boolean> {
   const localPaths = detectLocalImagePaths(content)
   if (localPaths.length === 0) {
     postStore.addPost(title)
     postStore.updatePostContent(postStore.currentPostId, content)
     closeDialog()
-    return
+    return true
   }
 
   uiStore.localImageUploadData = {
@@ -47,28 +48,30 @@ async function importContent(title: string, content: string) {
   }
   uiStore.isShowLocalImageUpload = true
 
-  await new Promise<void>((resolve) => {
+  const imported = await new Promise<boolean>((resolve) => {
     const unwatch = watch(
       () => uiStore.localImageUploadData,
       (data) => {
-        if (data && data.processed) {
+        // Esc / the close button clears the data without marking it processed.
+        if (!data) {
           unwatch()
-          if (data.skipUpload) {
-            postStore.addPost(title)
-            postStore.updatePostContent(postStore.currentPostId, content)
-          }
-          else {
-            postStore.addPost(title)
-            postStore.updatePostContent(postStore.currentPostId, data!.markdownContent)
-          }
-          closeDialog()
-          resolve()
+          resolve(false)
+          return
         }
+        if (!data.processed)
+          return
+
+        unwatch()
+        postStore.addPost(title)
+        postStore.updatePostContent(postStore.currentPostId, data.skipUpload ? content : data.markdownContent)
+        closeDialog()
+        resolve(true)
       },
     )
   })
 
   uiStore.localImageUploadData = null
+  return imported
 }
 
 const url = ref(``)
@@ -184,7 +187,11 @@ const { open: openFileDialog, reset: resetFileDialog, onChange: onFileChange } =
 onFileChange((files) => {
   if (files == null || files.length === 0)
     return
-  readAndImportFiles(Array.from(files))
+  const picked = Array.from(files)
+  // A cancelled import keeps the dialog open; without this, picking the same
+  // file again fires no change event.
+  resetFileDialog()
+  readAndImportFiles(picked)
 })
 
 function handleDrop(event: DragEvent) {
@@ -228,12 +235,14 @@ async function readAndImportFiles(files: File[]) {
   const validResults = results.filter(r => r.content.trim())
   if (validResults.length === 0)
     return
+  let importedCount = 0
   for (const { file, content } of validResults) {
     const title = file.name.replace(/\.(md|markdown|txt)$/i, ``)
-    await importContent(title, content)
+    if (await importContent(title, content))
+      importedCount++
   }
-  if (validResults.length > 0) {
-    toast.success(validResults.length === 1 ? t('importMd.importedOne') : t('importMd.importedBatch', { count: validResults.length }))
+  if (importedCount > 0) {
+    toast.success(importedCount === 1 ? t('importMd.importedOne') : t('importMd.importedBatch', { count: importedCount }))
   }
 }
 

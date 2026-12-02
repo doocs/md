@@ -227,6 +227,12 @@ export const usePostStore = defineStore(`post`, () => {
           posts.value.splice(idx, 1)
       })
 
+      // The UI only blocks deleting the last post one at a time; a root whose
+      // subtree is the whole list would leave the editor without a document.
+      // Start over the way a first launch does.
+      if (posts.value.length === 0)
+        posts.value.push(createDefaultPost())
+
       if (!posts.value.some(p => p.id === currentPostId.value))
         currentPostId.value = posts.value[Math.max(0, posts.value.length - 1)]?.id ?? ``
 

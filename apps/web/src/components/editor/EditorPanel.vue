@@ -635,6 +635,9 @@ const historyTimer = ref<ReturnType<typeof setTimeout>>()
 onMounted(() => {
   historyTimer.value = setInterval(() => {
     const currentPost = posts.value[currentPostIndex.value]
+    // currentPostId can name a post that is gone, e.g. after cloud sync applied a remote deletion.
+    if (!currentPost)
+      return
 
     const pre = (currentPost.history || [])[0]?.content
     if (pre === currentPost.content) {
