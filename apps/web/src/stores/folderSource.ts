@@ -130,14 +130,6 @@ export const useFolderSourceStore = defineStore(`folderSource`, () => {
     selectedFilePath.value = ``
   }
 
-  function removeFolder(folderId: string) {
-    runtimeFolderMap.delete(folderId)
-
-    if (currentFolderId.value === folderId) {
-      closeFolder()
-    }
-  }
-
   async function loadFileTree(handle: FileSystemDirectoryHandle): Promise<void> {
     try {
       const tree = await buildFileTree(handle, handle.name)
@@ -266,19 +258,6 @@ export const useFolderSourceStore = defineStore(`folderSource`, () => {
     return null
   }
 
-  function getAllMarkdownFiles(nodes: FileSystemNode[] = fileTree.value): FileSystemNode[] {
-    const files: FileSystemNode[] = []
-    for (const node of nodes) {
-      if (node.type === `file`) {
-        files.push(node)
-      }
-      if (node.children) {
-        files.push(...getAllMarkdownFiles(node.children))
-      }
-    }
-    return files
-  }
-
   function generateFolderId(): string {
     return `folder_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`
   }
@@ -292,11 +271,9 @@ export const useFolderSourceStore = defineStore(`folderSource`, () => {
     isFileSystemAPISupported,
     selectFolder,
     closeFolder,
-    removeFolder,
     loadFileTree,
     readFile,
     writeFile,
     findNodeByPath,
-    getAllMarkdownFiles,
   }
 })

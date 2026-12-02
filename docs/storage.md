@@ -101,7 +101,7 @@ index.ts          初始化入口 (initStorage)
 
 ### StorageManager
 
-统一入口，提供 `get/set/getJSON/setJSON/reactive/customReactive` 等方法。`reactive()` 返回一个 Vue ref，深层监听变化，以 300ms 防抖写入引擎。`pagehide` 时同步刷写未保存的数据到 localStorage 备份，下次启动恢复。
+统一入口，提供 `get/set/getJSON/setJSON/reactive` 等方法。`reactive()` 返回一个 Vue ref，深层监听变化，以 300ms 防抖写入引擎。`pagehide` 时同步刷写未保存的数据到 localStorage 备份，下次启动恢复。
 
 ### key 路由规则
 

@@ -35,8 +35,8 @@ yarn-error.log*
 # mockm
 httpData
 
-public/upload/**
-!public/upload/*.gitkeep
+packages/md-cli/public/upload/*
+!packages/md-cli/public/upload/.gitkeep
 .history
 
 # Package manager lock file

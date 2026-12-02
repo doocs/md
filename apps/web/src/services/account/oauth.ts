@@ -39,8 +39,3 @@ export function captureOAuthResult(setToken: (token: string) => void): { token: 
 
   return result
 }
-
-/** Capture OAuth redirect token from URL fragment and clean the address bar. */
-export function captureOAuthToken(setToken: (token: string) => void): boolean {
-  return Boolean(captureOAuthResult(setToken).token)
-}
