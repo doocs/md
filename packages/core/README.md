@@ -23,7 +23,8 @@ const renderer = initRenderer({
   isShowLineNumber: true,
 })
 
-const html = postProcessHtml(renderMarkdown(renderer, markdown))
+const { html: baseHtml, readingTime } = renderMarkdown(markdown, renderer)
+const html = postProcessHtml(baseHtml, readingTime, renderer)
 ```
 
 主题样式需配合 `@md/core/theme` 的 `applyTheme` 或 Web 端 `useThemeStore.applyCurrentTheme()` 注入 CSS。

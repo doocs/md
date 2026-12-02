@@ -36,7 +36,8 @@
 pnpm install          # 安装所有依赖
 pnpm start            # 等同于 `pnpm web dev`
 pnpm run lint         # ESLint --fix 全项目检查
-pnpm run type-check   # vue-tsc 类型检查
+pnpm run type-check   # 类型检查（web 用 vue-tsc，其余包用 tsc）
+pnpm run test         # 单元测试（@md/shared、@md/core、@md/web、@md/api）
 pnpm run build:cli    # 构建 web + 复制产物到 md-cli
 pnpm run build:dsh    # 构建 DeepSeek Harness 插件到 apps/dsh/dist
 pnpm run pack:cli     # 构建并生成 CLI npm tarball
@@ -84,9 +85,9 @@ pnpm mcp dev          # MCP Server 监听模式
 ### 渲染管线
 
 1. `@md/core` 封装 `marked`，实现自定义扩展（Mermaid、PlantUML、Ruby、KaTeX、TOC、alert 块、infographic、slider、markup、emoji、脚注）
-2. `juice` 内联 CSS 以兼容微信
-3. `isomorphic-dompurify` 净化输出
-4. 主题系统（`@md/core/src/theme/`）注入 CSS 变量
+2. `isomorphic-dompurify` 净化输出（`@md/core` 的 `sanitizeHtml`）
+3. 主题系统（`@md/core/src/theme/`）注入 CSS 变量
+4. 复制到微信时由 `juice` 内联 CSS（在 `@md/web` 与 `@doocs/dsh-md` 中，不在 `@md/core` 内）
 
 ### 构建系统
 
@@ -101,7 +102,7 @@ pnpm mcp dev          # MCP Server 监听模式
 
 ### 状态管理
 
-- Pinia store 位于 `apps/web/src/stores/`（按领域划分：`useEditorStore`、`useThemeStore`、`useUiStore`、`useLocaleStore` 等）
+- Pinia store 位于 `apps/web/src/stores/`（按领域划分：`useEditorStore`、`useThemeStore`、`useUIStore`、`useLocaleStore` 等）
 - UI 组件遵循 Shadcn-Vue 模式，位于 `apps/web/src/components/ui`
 - 跨 feature 通用组件位于 `apps/web/src/components/shared`
 - 架构详情见 [docs/architecture.md](./docs/architecture.md)
