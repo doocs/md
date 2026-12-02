@@ -84,7 +84,7 @@ export function activate(context: vscode.ExtensionContext) {
       `Markdown Preview - ${editor.document.fileName}`,
       vscode.ViewColumn.Two,
       {
-        enableScripts: true,
+        enableScripts: false,
         retainContextWhenHidden: true,
       },
     )
@@ -109,7 +109,7 @@ export function activate(context: vscode.ExtensionContext) {
         panel.title = `Markdown Preview - ${previewEditor.document.fileName}`
 
         const { buildPreviewHtml } = loadPreviewRenderer()
-        panel.webview.html = buildPreviewHtml({
+        panel.webview.html = await buildPreviewHtml({
           markdown: previewEditor.document.getText(),
           primaryColor: treeDataProvider.getCurrentPrimaryColor(),
           fontFamily: treeDataProvider.getCurrentFontFamily(),
