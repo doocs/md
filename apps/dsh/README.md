@@ -41,7 +41,7 @@ dsh plugin --profile desktop add @doocs/dsh-md
 ## 单元测试
 
 ```bash
-pnpm dsh:test        # 3 个测试文件 / 21 个用例，约 1 秒
+pnpm dsh:test        # 3 个测试文件 / 27 个用例，约 1 秒
 ```
 
 不依赖构建产物（主题用 `packages/shared/src/configs/theme-css`，编辑器用 `test/fixtures/editor`），覆盖：
