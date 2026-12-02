@@ -367,7 +367,7 @@ server.registerTool(
       {
         name: `Ruby Annotations`,
         description: `East Asian ruby (furigana) annotations above text.`,
-        example: `{漢字|かんじ}`,
+        example: `[漢字]{かんじ}`,
       },
       {
         name: `Table of Contents`,
@@ -392,7 +392,7 @@ server.registerTool(
       {
         name: `Slider`,
         description: `Horizontal scroll slider blocks for narrow viewports.`,
-        example: `<<< slide content >>>`,
+        example: `<![alt](https://example.com/1.png),![alt](https://example.com/2.png)>`,
       },
     ],
   }),
