@@ -25,6 +25,7 @@ globalThis.MathJax = {
         style: styleProxy,
         getAttribute: () => null,
         removeAttribute: noop,
+        querySelector: () => null,
       },
     }
   },
