@@ -74,25 +74,29 @@ function readLocal(key: string): string | null {
 }
 
 /**
- * Collect locally changed settings (vs last sync snapshot) and refresh meta timestamps.
- * Returns the list to push upstream.
+ * Settings to push, plus `commit`, which records them as synced.
+ * `commit` runs only after the push succeeds: writing the snapshot first
+ * made a failed push invisible to the next attempt.
  */
-export function collectChangedSettings(): SyncSetting[] {
+export function collectChangedSettings(): { settings: SyncSetting[], commit: () => Promise<void> } {
   const meta = readMeta()
   const now = Date.now()
   const changed: SyncSetting[] = []
+  const next: MetaMap = { ...meta }
 
   for (const key of SYNC_SETTING_KEYS) {
     const current = readLocal(key)
-    const prev = meta[key]
+    const prev = next[key]
     if (!prev || prev.value !== current) {
-      meta[key] = { value: current, updatedAt: now }
+      next[key] = { value: current, updatedAt: now }
       changed.push({ key, value: current, updatedAt: now })
     }
   }
 
-  void writeMeta(meta)
-  return changed
+  return {
+    settings: changed,
+    commit: () => writeMeta(next),
+  }
 }
 
 /**

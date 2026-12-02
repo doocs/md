@@ -1,4 +1,4 @@
-import type { SyncDocument } from '@/services/sync/types'
+import type { SyncDocument, SyncSetting } from '@/services/sync/types'
 import { t } from '@/i18n/translate'
 import { postSignature } from '@/lib/post-signature'
 import { ApiError } from '@/services/account/client'
@@ -12,6 +12,7 @@ import { store } from '@/storage'
 import { addPrefix } from '@/storage/prefix'
 import { safeGetItem, safeRemoveItem, safeSetItem } from '@/storage/safe-access'
 import { useAuthStore } from '@/stores/auth'
+import { useEditorStore } from '@/stores/editor'
 import { usePostStore } from '@/stores/post'
 
 export type SyncStatus = 'idle' | 'syncing' | 'error'
@@ -38,6 +39,7 @@ function writeSyncedIds(ids: string[]): void {
 export const useSyncStore = defineStore(`sync`, () => {
   const authStore = useAuthStore()
   const postStore = usePostStore()
+  const editorStore = useEditorStore()
 
   const status = ref<SyncStatus>(`idle`)
   const lastError = ref<string>(``)
@@ -114,7 +116,7 @@ export const useSyncStore = defineStore(`sync`, () => {
 
   async function pushInBatches(
     documents: SyncDocument[],
-    settings: ReturnType<typeof collectChangedSettings>,
+    settings: SyncSetting[],
   ): Promise<number> {
     let nextCursor = 0
     for (const batch of buildPushBatches(documents, settings)) {
@@ -132,6 +134,10 @@ export const useSyncStore = defineStore(`sync`, () => {
     lastError.value = ``
 
     try {
+      // The editor commits text after a debounce. Flush first so this sync
+      // pushes what is on screen.
+      editorStore.flushContentToPostStore()
+
       const tombstones = collectLocalDocuments().filter(doc => doc.deleted)
       if (tombstones.length)
         cursor = Math.max(cursor, await pushInBatches(tombstones, []))
@@ -153,9 +159,12 @@ export const useSyncStore = defineStore(`sync`, () => {
       cursor = Math.max(cursor, pulled.cursor)
 
       const documents = collectLocalDocuments()
-      const settings = collectChangedSettings()
+      const collected = collectChangedSettings()
+      const settings = collected.settings
       if (documents.length || settings.length)
         cursor = Math.max(cursor, await pushInBatches(documents, settings))
+      if (settings.length)
+        await collected.commit()
 
       writeSyncedIds(postStore.posts.map(p => p.id))
       await postStore.persistImmediately()
@@ -205,6 +214,16 @@ export const useSyncStore = defineStore(`sync`, () => {
     safeRemoveItem(SYNCED_IDS_KEY)
     safeRemoveItem(addPrefix(`sync_settings_meta`))
   }
+
+  // Manual logout and a 401 both clear the token. Drop the previous account's
+  // cursor and settings snapshot so the next login does not resume it.
+  watch(
+    () => authStore.isLoggedIn,
+    (loggedIn, wasLoggedIn) => {
+      if (wasLoggedIn && !loggedIn)
+        reset()
+    },
+  )
 
   return {
     status,
