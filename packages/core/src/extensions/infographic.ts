@@ -11,6 +11,7 @@ import {
   resolveDiagramMessages,
 } from '../utils/asyncDiagramState'
 import { escapeHtml, simpleHash } from '../utils/basicHelpers'
+import { protectHtml } from '../utils/protectedHtml'
 import { blockScanLimit, findAtLineStart } from '../utils/scan'
 import { createSVGCache } from '../utils/svgCache'
 import { DIAGRAM_DARK_COLORS, DIAGRAM_LIGHT_COLORS, resolveDiagramThemeMode } from './diagram-theme'
@@ -257,14 +258,14 @@ export function markedInfographic(options?: InfographicOptionsSource): MarkedExt
 
           const cached = svgCache.get(cacheKey)
           if (cached) {
-            return `<!--infographic-start--><div class="${className}" style="width: 100%;">${cached}</div><!--infographic-end-->`
+            return protectHtml(`<div class="${className}" style="width: 100%;">${cached}</div>`)
           }
 
           const id = `${INFOGRAPHIC_ID_PREFIX}${cacheKey}`
           void renderInfographic(id, code, cacheKey, currentOptions)
 
           const messages = resolveDiagramMessages(currentOptions?.diagramMessages)
-          return `<!--infographic-start--><div id="${id}" class="${className}" style="width: 100%;" ${diagramStateAttr(MD_DIAGRAM_STATE.loading)}>${messages.infographicLoading}</div><!--infographic-end-->`
+          return protectHtml(`<div id="${id}" class="${className}" style="width: 100%;" ${diagramStateAttr(MD_DIAGRAM_STATE.loading)}>${messages.infographicLoading}</div>`)
         }),
       },
     ],
