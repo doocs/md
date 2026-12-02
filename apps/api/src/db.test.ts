@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { chunkDocumentIds, D1_IN_ID_CHUNK } from './db'
+import { chunkDocumentIds, D1_IN_ID_CHUNK, UPSERT_DOCUMENT_SQL, UPSERT_SETTING_SQL } from './db'
+
+describe(`sync upsert`, () => {
+  it(`lets a newer document win and ignores an older or equal clock`, () => {
+    expect(UPSERT_DOCUMENT_SQL).toContain(`ON CONFLICT(user_id, id) DO UPDATE SET`)
+    expect(UPSERT_DOCUMENT_SQL).toContain(`WHERE documents.update_datetime < excluded.update_datetime`)
+  })
+
+  it(`lets a newer setting win and ignores an older or equal clock`, () => {
+    expect(UPSERT_SETTING_SQL).toContain(`ON CONFLICT(user_id, key) DO UPDATE SET`)
+    expect(UPSERT_SETTING_SQL).toContain(`WHERE settings.updated_at < excluded.updated_at`)
+  })
+})
 
 describe(`chunkDocumentIds`, () => {
   it(`keeps each IN chunk within D1's bound-parameter budget`, () => {
