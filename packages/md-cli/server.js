@@ -60,7 +60,7 @@ export function createServer(port = 8800) {
         if (spaceInfo.spaceId && spaceInfo.clientSecret) {
           url = await dcloud(spaceInfo)({
             name: file.originalname,
-            file: fs.createReadStream(file.path)
+            file: new Blob([await fs.promises.readFile(file.path)], { type: file.mimetype })
           })
 
           fs.unlinkSync(file.path)
