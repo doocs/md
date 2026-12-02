@@ -53,14 +53,13 @@ export function markedFootnotes(): MarkedExtension {
                 <span>${text}</span> 
                     <a id="fnDef-${fnId}" href="#fnRef-${fnId}" style="color: var(--md-primary-color);">\u21A9\uFE0E</a>
                 <br>`
-          if (index === 1) {
-            return `
-            <p style="font-size: 80%;margin: 0.5em 8px;word-break:break-all;">${fnInner}`
-          }
-          if (index === fnMap.size) {
-            return `${fnInner}</p>`
-          }
-          return fnInner
+          // A lone definition is both first and last, so open and close independently.
+          const open = index === 1
+            ? `
+            <p style="font-size: 80%;margin: 0.5em 8px;word-break:break-all;">`
+            : ``
+          const close = index === fnMap.size ? `</p>` : ``
+          return `${open}${fnInner}${close}`
         },
       },
       {

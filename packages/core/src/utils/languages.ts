@@ -203,9 +203,8 @@ export function highlightCodeBlock(codeBlock: Element, language: string, hljs: H
   if (!rawCode)
     return
 
-  const text = rawCode.replace(/&quot;/g, `"`)
-
-  const highlighted = highlightAndFormatCode(text, language, hljs, showLineNumber)
+  // getAttribute already returns the decoded source; decoding again would corrupt code that contains entities.
+  const highlighted = highlightAndFormatCode(rawCode, language, hljs, showLineNumber)
 
   codeBlock.innerHTML = highlighted
   codeBlock.removeAttribute(`data-language-pending`)
