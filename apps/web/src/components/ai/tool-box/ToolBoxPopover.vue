@@ -49,7 +49,15 @@ watch(() => props.open, (val) => {
     resetState()
   }
 })
-watch(dialogVisible, val => emit(`update:open`, val))
+watch(dialogVisible, (val) => {
+  emit(`update:open`, val)
+  // Esc and the overlay set the dialog open state without calling close().
+  if (!val) {
+    customPrompts.value = []
+    selectedAction.value = `optimize`
+    resetState()
+  }
+})
 
 const AIConfigStore = useAIConfigStore()
 const { apiKey, endpoint, model, temperature, maxToken, type }
