@@ -33,7 +33,8 @@ export function markedFootnotes(): MarkedExtension {
         tokenizer(src: string) {
           const match = src.match(/^\[\^(.*)\]:(.*)/)
           if (match) {
-            const [raw, fnId, text] = match
+            const [raw, fnId] = match
+            const text = match[2].trim()
             const index = fnMap.size + 1
             fnMap.set(fnId, { index, text })
             return {
@@ -42,15 +43,16 @@ export function markedFootnotes(): MarkedExtension {
               fnId,
               index,
               text,
+              tokens: this.lexer.inlineTokens(text),
             }
           }
           return undefined
         },
         renderer(token: Tokens.Generic) {
-          const { index, text, fnId } = token
+          const { index, fnId } = token
           const fnInner = `
                 <code>${index}.</code> 
-                <span>${text}</span> 
+                <span>${this.parser.parseInline(token.tokens ?? [])}</span> 
                     <a id="fnDef-${fnId}" href="#fnRef-${fnId}" style="color: var(--md-primary-color);">\u21A9\uFE0E</a>
                 <br>`
           // A lone definition is both first and last, so open and close independently.
