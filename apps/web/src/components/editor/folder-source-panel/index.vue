@@ -18,7 +18,7 @@ const { t } = useI18n()
 const folderSourceStore = useFolderSourceStore()
 const postStore = usePostStore()
 const uiStore = useUIStore()
-const { setCurrentFilePath } = useFolderFileSync()
+const { setCurrentFilePath, flushFileSync } = useFolderFileSync()
 
 const { isMobile, isOpenFolderPanel } = storeToRefs(uiStore)
 
@@ -71,9 +71,9 @@ async function handleRefreshFolder() {
   }
 }
 
-function handleCloseFolder() {
+async function handleCloseFolder() {
   // Unbind first: a pending edit can only be written while the folder handle is still held.
-  setCurrentFilePath(null)
+  await setCurrentFilePath(null)
   folderSourceStore.closeFolder()
   expandedPaths.value.clear()
 }
@@ -83,10 +83,12 @@ async function handleOpenFile(node: any) {
     const content = await folderSourceStore.readFile(node.path)
     const title = node.name.replace(/\.md$/i, ``)
 
+    // Before addPost: text still in the editor belongs to the post that is current now.
+    void flushFileSync()
     postStore.addPost(title)
     postStore.updatePostContent(postStore.currentPostId, content)
 
-    setCurrentFilePath(node.path)
+    void setCurrentFilePath(node.path)
 
     toast.success(t('folder.fileLoaded', { name: node.name }))
   }

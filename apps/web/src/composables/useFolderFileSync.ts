@@ -1,9 +1,11 @@
+import { useEditorStore } from '@/stores/editor'
 import { useFolderSourceStore } from '@/stores/folderSource'
 import { usePostStore } from '@/stores/post'
 
 interface FileBinding {
   filePath: string
-  /** Content the file on disk is known to hold. */
+  postId: string
+  /** Content the file on disk is known to hold. Only a successful write advances it. */
   syncedContent: string
 }
 
@@ -11,6 +13,7 @@ interface FileBinding {
 export function useFolderFileSync() {
   const postStore = usePostStore()
   const folderStore = useFolderSourceStore()
+  const editorStore = useEditorStore()
 
   const currentFilePath = ref<string | null>(null)
   // The file mirrors the post it was opened into, not whichever post is
@@ -19,18 +22,37 @@ export function useFolderFileSync() {
   const boundPostId = ref<string | null>(null)
 
   let binding: FileBinding | null = null
-  let pendingContent: string | null = null
   let syncTimeoutId: ReturnType<typeof setTimeout> | null = null
+  let writing: Promise<void> | null = null
 
   const SYNC_DELAY = 1000
 
-  async function performSync(filePath: string, content: string) {
-    try {
-      await folderStore.writeFile(filePath, content)
+  function write(target: FileBinding, content: string): Promise<void> {
+    const run = async () => {
+      // Compared only once earlier writes have settled, so content whose
+      // write failed still counts as unsaved and is tried again.
+      if (content === target.syncedContent)
+        return
+
+      try {
+        await folderStore.writeFile(target.filePath, content)
+        target.syncedContent = content
+      }
+      catch (error: any) {
+        console.error('文件同步失败:', error)
+      }
     }
-    catch (error: any) {
-      console.error('文件同步失败:', error)
-    }
+
+    // One write at a time, so an older one cannot land after a newer one.
+    // Start at once when idle: closing the folder drops the handle a deferred
+    // write would need.
+    const next = writing ? writing.then(run) : run()
+    writing = next
+    void next.then(() => {
+      if (writing === next)
+        writing = null
+    })
+    return next
   }
 
   function clearSyncTimer() {
@@ -40,38 +62,44 @@ export function useFolderFileSync() {
     }
   }
 
-  function flushPendingSync() {
+  /**
+   * Write the bound post to its file now. Resolves once every outstanding
+   * write has settled. Call it before making another post current: text the
+   * editor has not committed yet can only be collected from the current post.
+   */
+  function flushFileSync(): Promise<void> {
     clearSyncTimer()
-    if (!binding || pendingContent === null)
-      return
+    const target = binding
+    if (!target)
+      return writing ?? Promise.resolve()
 
-    const content = pendingContent
-    pendingContent = null
-    binding.syncedContent = content
-    void performSync(binding.filePath, content)
+    // The editor commits to the current post, so this is only safe while the
+    // bound post is the current one.
+    if (postStore.currentPostId === target.postId)
+      editorStore.flushContentToPostStore()
+
+    const content = postStore.getPostById(target.postId)?.content
+    if (content == null)
+      return writing ?? Promise.resolve()
+
+    return write(target, content)
   }
 
-  function scheduleSync(content: string) {
-    if (!binding)
-      return
-
+  function scheduleSync() {
     clearSyncTimer()
-    if (content === binding.syncedContent) {
-      pendingContent = null
-      return
-    }
-
-    pendingContent = content
-    syncTimeoutId = setTimeout(flushPendingSync, SYNC_DELAY)
+    syncTimeoutId = setTimeout(flushFileSync, SYNC_DELAY)
   }
 
-  /** Bind `filePath` to the current post, or pass `null` to stop syncing. Pending edits of the previous file are written first. */
-  function setCurrentFilePath(filePath: string | null) {
-    flushPendingSync()
+  /**
+   * Bind `filePath` to the current post, or pass `null` to stop syncing.
+   * Resolves once the previous file's edits have been written.
+   */
+  function setCurrentFilePath(filePath: string | null): Promise<void> {
+    const flushed = flushFileSync()
 
     const post = filePath ? postStore.currentPost : undefined
     if (filePath && post) {
-      binding = { filePath, syncedContent: post.content }
+      binding = { filePath, postId: post.id, syncedContent: post.content }
       boundPostId.value = post.id
     }
     else {
@@ -79,20 +107,24 @@ export function useFolderFileSync() {
       boundPostId.value = null
     }
     currentFilePath.value = filePath
+    return flushed
   }
 
   watch(
     () => boundPostId.value ? postStore.getPostById(boundPostId.value)?.content : undefined,
     (content) => {
       if (content != null)
-        scheduleSync(content)
+        scheduleSync()
     },
   )
 
-  onBeforeUnmount(flushPendingSync)
+  onBeforeUnmount(() => {
+    void flushFileSync()
+  })
 
   return {
     currentFilePath,
     setCurrentFilePath,
+    flushFileSync,
   }
 }
