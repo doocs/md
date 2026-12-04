@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fileUpload } from './providers'
 
 const { fetchMock, config } = vi.hoisted(() => ({
-  fetchMock: vi.fn(async () => ({ secure_url: `https://res.cloudinary.com/demo/image/upload/v1/a.png` })),
+  fetchMock: vi.fn(async (_url: string, _options?: { data?: FormData }) => ({
+    secure_url: `https://res.cloudinary.com/demo/image/upload/v1/a.png`,
+  })),
   config: {
     cloudName: `demo`,
     apiKey: `key`,
@@ -14,7 +16,7 @@ const { fetchMock, config } = vi.hoisted(() => ({
 }))
 
 vi.mock(`@md/shared/utils/fetch`, () => ({
-  default: (...args: unknown[]) => fetchMock(...args),
+  default: fetchMock,
 }))
 
 vi.mock(`@/storage`, () => ({
@@ -32,7 +34,10 @@ vi.mock(`./crypto-js-compat`, () => ({
 }))
 
 function formData(): FormData {
-  return fetchMock.mock.calls[0][1].data as FormData
+  const data = fetchMock.mock.calls[0]?.[1]?.data
+  if (!data)
+    throw new Error(`expected upload form data`)
+  return data
 }
 
 describe(`cloudinary signed upload`, () => {
