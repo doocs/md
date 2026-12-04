@@ -43,7 +43,9 @@ export function markedFootnotes(): MarkedExtension {
               fnId,
               index,
               text,
-              tokens: this.lexer.inlineTokens(text),
+              // Queue inline parsing so a reference link defined later in the
+              // document is resolved. inlineTokens would run before that.
+              tokens: this.lexer.inline(text),
             }
           }
           return undefined

@@ -9,6 +9,25 @@ const BARE_AMPERSAND_REGEX = /&(?!#\d{1,7};|#x[0-9a-f]{1,6};|[a-z][a-z0-9]{1,31}
  * heading's formatting: `## Use **bold**` lists as "Use bold". Tokens from
  * custom extensions keep their source text.
  */
+/**
+ * Code spans and backslash escapes show their source characters. `&amp;` inside
+ * a code span is the five characters `& a m p ;`, so every `&` is escaped.
+ * Ordinary text keeps entities the author already wrote.
+ */
+function escapeLiteral(text: string): string {
+  return text
+    .replace(/&/g, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`)
+}
+
+function escapeText(text: string): string {
+  return text
+    .replace(BARE_AMPERSAND_REGEX, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`)
+}
+
 function headingPlainText(tokens: Token[]): string {
   return tokens.map((token) => {
     switch (token.type) {
@@ -17,20 +36,16 @@ function headingPlainText(tokens: Token[]): string {
       case `br`:
         return ` `
       case `text`:
+        return escapeText(token.text as string)
       case `escape`:
       case `codespan`:
-        return token.text as string
+        return escapeLiteral(token.text as string)
       default:
-        return `tokens` in token && token.tokens ? headingPlainText(token.tokens) : token.raw
+        return `tokens` in token && token.tokens
+          ? headingPlainText(token.tokens)
+          : escapeLiteral(token.raw)
     }
   }).join(``)
-}
-
-function escapeTocText(text: string): string {
-  return text
-    .replace(BARE_AMPERSAND_REGEX, `&amp;`)
-    .replace(/</g, `&lt;`)
-    .replace(/>/g, `&gt;`)
 }
 
 /** marked extension: [TOC] syntax for nested table of contents */
@@ -46,7 +61,10 @@ export function markedToc(): MarkedExtension {
     },
     walkTokens(token) {
       if (token.type === `heading`) {
-        const text = escapeTocText(token.tokens ? headingPlainText(token.tokens) : token.text || ``).trim()
+        const text = (token.tokens
+          ? headingPlainText(token.tokens)
+          : escapeText(token.text || ``)
+        ).trim()
         const depth = token.depth || 1
         const index = headings.length
         headings.push({ text, depth, index })
