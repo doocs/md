@@ -226,7 +226,16 @@ async function publishHandler(
   if (!user)
     return c.json({ error: `not_found` }, 404)
 
-  // Admins (e.g. marketplace reviewers) are not subject to daily publish caps.
+  const body = await c.req.json().catch(() => null)
+  const validated = type === `theme`
+    ? validatePublishTheme(body)
+    : validatePublishComponent(body)
+
+  if (!validated.ok)
+    return c.json({ error: validated.error }, 400)
+
+  // Count a publish only after the body is valid. An invalid request used to
+  // spend the daily cap and then return 400.
   if (!isAdmin(c.env, user.login)) {
     const plan = getEffectivePlan(user.plan ?? `free`, user.plan_expires_at ?? null)
     const limit = MARKETPLACE_PUBLISH_LIMIT[plan]
@@ -238,14 +247,6 @@ async function publishHandler(
       )
     }
   }
-
-  const body = await c.req.json().catch(() => null)
-  const validated = type === `theme`
-    ? validatePublishTheme(body)
-    : validatePublishComponent(body)
-
-  if (!validated.ok)
-    return c.json({ error: validated.error }, 400)
 
   const now = Date.now()
   const id = uuidv4()
