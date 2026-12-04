@@ -42,6 +42,29 @@ describe(`sanitizeHtml`, () => {
     expect(html).toContain(`<span data-md-protected="0"></span>`)
   })
 
+  it(`retires a protection token after it has been used once`, () => {
+    const wrapped = protectHtml(PAYLOAD)
+
+    expect(sanitizeHtml(`<p>${wrapped}</p>`)).toContain(`onerror`)
+    expect(sanitizeHtml(wrapped)).not.toContain(`onerror`)
+    expect(sanitizeHtml(wrapped)).toContain(`<img src="x">`)
+  })
+
+  it(`drops trusted markup that was captured by an attribute`, () => {
+    const html = sanitizeHtml(`<img src='${protectHtml(PAYLOAD)}'>`)
+
+    expect(html).not.toContain(`onerror`)
+    expect(html).not.toMatch(/md-protected:[0-9a-f]/)
+    expect(html).not.toContain(`data-md-protected`)
+  })
+
+  it(`drops trusted markup hidden in a textarea`, () => {
+    const html = sanitizeHtml(`<textarea>${protectHtml(PAYLOAD)}</textarea>`)
+
+    expect(html).not.toContain(`onerror`)
+    expect(html).not.toMatch(/md-protected:[0-9a-f]/)
+  })
+
   it(`still renders a mermaid block`, () => {
     const html = render(`\`\`\`mermaid\ngraph TD\n  A --> B\n\`\`\``)
 
