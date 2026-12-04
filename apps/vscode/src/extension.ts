@@ -2,6 +2,7 @@ import type { ThemeName } from '@md/shared/configs'
 import type { PreviewOptions } from './previewRenderer'
 import { createRequire } from 'node:module'
 import * as vscode from 'vscode'
+import { isCurrentPreviewRender } from './previewRevision'
 import { MarkdownTreeDataProvider } from './treeDataProvider'
 
 const requirePreview = createRequire(__filename)
@@ -100,17 +101,23 @@ export function activate(context: vscode.ExtensionContext) {
       }
     })
 
+    let renderRevision = 0
+
     async function updateWebview() {
       const previewEditor = activePreviewEditor
       if (!previewEditor || previewEditor.document.languageId !== `markdown`)
         return
 
-      try {
-        panel.title = `Markdown Preview - ${previewEditor.document.fileName}`
+      // PlantUML inlining awaits the network. A newer edit can finish first,
+      // and this render must not replace that HTML or its error toast.
+      const revision = ++renderRevision
+      const title = `Markdown Preview - ${previewEditor.document.fileName}`
+      const markdown = previewEditor.document.getText()
 
+      try {
         const { buildPreviewHtml } = loadPreviewRenderer()
-        panel.webview.html = await buildPreviewHtml({
-          markdown: previewEditor.document.getText(),
+        const html = await buildPreviewHtml({
+          markdown,
           primaryColor: treeDataProvider.getCurrentPrimaryColor(),
           fontFamily: treeDataProvider.getCurrentFontFamily(),
           fontSize: treeDataProvider.getCurrentFontSize(),
@@ -119,8 +126,14 @@ export function activate(context: vscode.ExtensionContext) {
           isMacCodeBlock: treeDataProvider.getCurrentMacCodeBlock(),
           citeStatus: treeDataProvider.getCurrentCiteStatus(),
         } satisfies PreviewOptions)
+        if (!isCurrentPreviewRender(revision, renderRevision, activePanel === panel))
+          return
+        panel.title = title
+        panel.webview.html = html
       }
       catch (error) {
+        if (!isCurrentPreviewRender(revision, renderRevision, activePanel === panel))
+          return
         const message = error instanceof Error ? error.message : String(error)
         vscode.window.showErrorMessage(`Markdown preview failed: ${message}`)
         console.error(`[doocs-md] preview error:`, error)
