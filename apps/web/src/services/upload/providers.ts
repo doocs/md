@@ -654,6 +654,10 @@ async function cloudinaryUpload(file: File): Promise<string> {
     const CryptoJS = await loadCryptoJS()
     const signature = CryptoJS.SHA1(signatureBase + apiSecret).toString()
     formData.append(`signature`, signature)
+    // The preset is part of the signed string, so Cloudinary rejects the
+    // request unless the same field is on the form.
+    if (uploadPreset)
+      formData.append(`upload_preset`, uploadPreset)
   }
   // ---------- 2) unsigned preset ----------
   else if (uploadPreset) {
