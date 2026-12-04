@@ -42,6 +42,20 @@ describe(`footnotes extension`, () => {
     expect(html).toContain(`https://example.com`)
   })
 
+  it(`resolves a reference link defined after the footnote`, () => {
+    const html = render([
+      `Text[^1].`,
+      ``,
+      `[^1]: see [docs][ref]`,
+      ``,
+      `[ref]: https://example.com/d`,
+    ].join(`\n`))
+
+    expect(html).toContain(`href="https://example.com/d"`)
+    expect(html).toContain(`>docs</a>`)
+    expect(html).not.toContain(`[docs][ref]`)
+  })
+
   it(`keeps unresolved footnote refs as plain text`, () => {
     const html = render(`Text[^missing] here`)
 
@@ -76,6 +90,12 @@ describe(`toc extension`, () => {
     ].join(`\n`))
 
     expect(tocLinks(html)).toEqual([`Use bold and code`, `A link here * done`])
+  })
+
+  it(`keeps an entity inside a code span as literal characters`, () => {
+    const html = rawRender(`[TOC]\n\n## Use \`&amp;\``)
+
+    expect(tocLinks(html)).toEqual([`Use &amp;amp;`])
   })
 
   it(`escapes heading text instead of emitting it as HTML`, () => {
