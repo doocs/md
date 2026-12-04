@@ -4,7 +4,7 @@ import { Compartment, EditorState, Prec } from '@codemirror/state'
 import { EditorView, keymap, placeholder } from '@codemirror/view'
 import { history, markdownSetup, replaceDocumentWithoutHistory, resetEditorHistory, theme } from '@md/shared/editor'
 import { toBase64 } from '@md/shared/utils/fileHelpers'
-import { fileItemsFromDrop } from '@/components/editor/dropped-files'
+import { captureDroppedFiles, droppedEntryKind } from '@/components/editor/dropped-files'
 import { createComponentCompletionExtension } from '@/composables/useComponentCompletion'
 import { useEditorRefresh } from '@/composables/useEditorRefresh'
 import { useImageUploader } from '@/composables/useImageUploader'
@@ -338,30 +338,26 @@ function mdLocalToRemote() {
   dom.ondragover = evt => evt.preventDefault()
   dom.ondrop = async (evt) => {
     evt.preventDefault()
-    for (const item of fileItemsFromDrop(evt.dataTransfer)) {
+    // Capture files and start handle requests before any await. A directory
+    // can also show up as a File, so the handle decides that case.
+    const captured = captureDroppedFiles(evt.dataTransfer)
+    for (const item of captured) {
       try {
-        // A plain file is available immediately. Directory drops have no file
-        // and are read through the filesystem handle instead.
-        const file = item.getAsFile()
-        if (file) {
-          if (await beforeImageUpload(file))
-            uploadImage(file)
-          continue
-        }
-        const handle = await item.getAsFileSystemHandle()
-        if (handle?.kind === `directory`) {
+        const handle = await item.handle
+        if (droppedEntryKind({ file: item.file, handle }) === `directory`) {
           const list = (await showFileStructure(handle)) as {
             path: string
             file: File
           }[]
           const md = await getMd({ list })
           uploadMdImg({ md, list })
+          continue
         }
-        else if (handle) {
-          const dropped = await handle.getFile()
-          if (await beforeImageUpload(dropped))
-            uploadImage(dropped)
-        }
+        const file = handle?.kind === `file`
+          ? await (handle as FileSystemFileHandle).getFile()
+          : item.file
+        if (file && await beforeImageUpload(file))
+          uploadImage(file)
       }
       catch (error) {
         console.error(`[EditorPanel] Failed to read dropped file`, error)
