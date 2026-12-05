@@ -6,6 +6,7 @@
  */
 import { initRenderer } from '@md/core/renderer'
 import { modifyHtmlContent } from '@md/core/utils'
+import { isCurrentPreviewRender } from '../src/previewRevision.ts'
 
 const markdown = `# Hello
 
@@ -50,5 +51,9 @@ runCase(`countStatus enabled`, { countStatus: true }, [
 runCase(`mac code block`, { isMacCodeBlock: true }, [
   [`enables mac-sign style`, html => html.includes(`.mac-sign`) && html.includes(`display: flex`)],
 ])
+
+assert(isCurrentPreviewRender(2, 2, true), `current preview render is applied`)
+assert(!isCurrentPreviewRender(1, 2, true), `stale preview render is dropped`)
+assert(!isCurrentPreviewRender(2, 2, false), `disposed preview panel is not written`)
 
 console.log(`\nAll VSCode extension smoke tests passed.`)
