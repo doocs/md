@@ -33,6 +33,29 @@ describe(`footnotes extension`, () => {
     expect(html).toContain(`second`)
   })
 
+  it(`renders inline Markdown in a definition`, () => {
+    const html = render(`Text[^1].\n\n[^1]: **bold**, \`code\` and https://example.com`)
+
+    expect(html).toMatch(/<strong[^>]*>bold<\/strong>/)
+    expect(html).toMatch(/<code[^>]*>code<\/code>/)
+    expect(html).not.toContain(`**bold**`)
+    expect(html).toContain(`https://example.com`)
+  })
+
+  it(`resolves a reference link defined after the footnote`, () => {
+    const html = render([
+      `Text[^1].`,
+      ``,
+      `[^1]: see [docs][ref]`,
+      ``,
+      `[ref]: https://example.com/d`,
+    ].join(`\n`))
+
+    expect(html).toContain(`href="https://example.com/d"`)
+    expect(html).toContain(`>docs</a>`)
+    expect(html).not.toContain(`[docs][ref]`)
+  })
+
   it(`keeps unresolved footnote refs as plain text`, () => {
     const html = render(`Text[^missing] here`)
 
@@ -53,6 +76,38 @@ describe(`footnotes extension`, () => {
 })
 
 describe(`toc extension`, () => {
+  function tocLinks(html: string): string[] {
+    const toc = html.slice(html.indexOf(`<nav`), html.indexOf(`</nav>`))
+    return [...toc.matchAll(/<a [^>]*>(.*?)<\/a>/g)].map(match => match[1])
+  }
+
+  it(`lists a heading by its text, without the inline Markdown syntax`, () => {
+    const html = rawRender([
+      `[TOC]`,
+      ``,
+      `## Use **bold** and \`code\``,
+      `## A [link *here*](https://example.com) \\* done`,
+    ].join(`\n`))
+
+    expect(tocLinks(html)).toEqual([`Use bold and code`, `A link here * done`])
+  })
+
+  it(`keeps an entity inside a code span as literal characters`, () => {
+    const html = rawRender(`[TOC]\n\n## Use \`&amp;\``)
+
+    expect(tocLinks(html)).toEqual([`Use &amp;amp;`])
+  })
+
+  it(`escapes heading text instead of emitting it as HTML`, () => {
+    const html = rawRender([
+      `[TOC]`,
+      ``,
+      `## Tom &amp; Jerry & \`<b>\` <em>x</em>`,
+    ].join(`\n`))
+
+    expect(tocLinks(html)).toEqual([`Tom &amp; Jerry &amp; &lt;b&gt; x`])
+  })
+
   it(`builds a nested toc from headings, skipping h1`, () => {
     const html = render([
       `# Title`,
