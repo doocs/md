@@ -46,6 +46,7 @@ export default {
       chat: `Chat AI`,
       clearImages: `Effacer les images`,
       description: `Génère des images à partir de descriptions textuelles avec l'AI`,
+      empty: `Aucune image pour le moment. Décrivez votre idée pour commencer.`,
       generating: `Génération de l'image...`,
       cancelGeneration: `Annuler`,
       previous: `Précédente`,

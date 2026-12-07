@@ -46,6 +46,7 @@ export default {
       chat: `AI 對話`,
       clearImages: `清空影像`,
       description: `使用 AI 根據文字描述生成影像`,
+      empty: `還沒有生成圖片，描述你的想法開始創作`,
       generating: `正在生成影像...`,
       cancelGeneration: `取消生成`,
       previous: `上一張`,

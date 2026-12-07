@@ -46,6 +46,7 @@ export default {
       chat: `AI チャット`,
       clearImages: `画像をクリア`,
       description: `テキストの説明から AI で画像を生成`,
+      empty: `まだ画像がありません。説明を入力して作成を始めましょう。`,
       generating: `画像を生成中...`,
       cancelGeneration: `キャンセル`,
       previous: `前へ`,

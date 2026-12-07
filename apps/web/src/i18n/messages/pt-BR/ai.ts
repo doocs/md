@@ -46,6 +46,7 @@ export default {
       chat: `Conversa com AI`,
       clearImages: `Limpar imagens`,
       description: `Gere imagens a partir de descrições de texto com AI`,
+      empty: `Ainda não há imagens. Descreva sua ideia para começar.`,
       generating: `Gerando imagem...`,
       cancelGeneration: `Cancelar`,
       previous: `Anterior`,

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Bot, Image as ImageIcon, Wand2 } from '@lucide/vue'
 import { defineAsyncComponent } from 'vue'
+import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { useEditorStore } from '@/stores/editor'
 import { useUIStore } from '@/stores/ui'
 import { AIPolishPopover } from './tool-box'
@@ -16,7 +17,32 @@ const SELECTION_HINT_TIMEOUT_MS = 3000
 
 const uiStore = useUIStore()
 const { aiDialogVisible, aiImageDialogVisible } = storeToRefs(uiStore)
-const { toggleAIDialog, toggleAIImageDialog } = uiStore
+const { toggleAIDialog, toggleAIImageDialog, closeAIPanel } = uiStore
+
+// Chat and image generation share one modal shell, so switching between them
+// swaps the panel inside instead of closing one dialog and opening another.
+const aiPanelOpen = computed({
+  get: () => aiDialogVisible.value || aiImageDialogVisible.value,
+  set: (open: boolean) => {
+    if (!open)
+      closeAIPanel()
+  },
+})
+const aiPanelMode = computed(() => aiImageDialogVisible.value ? `image` : `chat`)
+
+function focusAIPanelInput() {
+  nextTick(() => {
+    document.querySelector<HTMLTextAreaElement>(`[data-ai-panel-input]`)?.focus()
+  })
+}
+
+function onAIPanelAutoFocus(event: Event) {
+  // Focus the active panel's composer rather than the dialog's first button.
+  event.preventDefault()
+  focusAIPanelInput()
+}
+
+watch(aiPanelMode, focusAIPanelInput)
 
 const editorStore = useEditorStore()
 const { editor } = storeToRefs(editorStore)
@@ -268,8 +294,17 @@ onMounted(() => {
       </div>
     </div>
 
-    <AIAssistantPanel v-if="aiDialogVisible" v-model:open="aiDialogVisible" />
-    <AIImageGeneratorPanel v-if="aiImageDialogVisible" v-model:open="aiImageDialogVisible" />
+    <Dialog v-model:open="aiPanelOpen">
+      <DialogContent
+        class="bg-card text-card-foreground h-dvh max-h-dvh w-full flex flex-col rounded-none shadow-xl sm:h-[80vh] sm:max-h-[80vh] sm:max-w-2xl sm:rounded-xl"
+        @open-auto-focus="onAIPanelAutoFocus"
+      >
+        <Transition name="ai-panel-switch" mode="out-in">
+          <AIAssistantPanel v-if="aiPanelMode === 'chat'" key="chat" />
+          <AIImageGeneratorPanel v-else key="image" />
+        </Transition>
+      </DialogContent>
+    </Dialog>
 
     <AIPolishPopover
       v-model:open="toolBoxVisible"
@@ -290,6 +325,24 @@ onMounted(() => {
 .editor-ai-toolbar > div {
   height: auto;
   min-height: fit-content;
+}
+
+/* The shared AI shell stays open; only the panel inside cross-fades. */
+.ai-panel-switch-enter-active,
+.ai-panel-switch-leave-active {
+  transition: opacity 0.12s ease;
+}
+
+.ai-panel-switch-enter-from,
+.ai-panel-switch-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-panel-switch-enter-active,
+  .ai-panel-switch-leave-active {
+    transition: none;
+  }
 }
 
 .editor-ai-toolbar .absolute {

@@ -193,12 +193,24 @@ export const useUIStore = defineStore(`ui`, () => {
   const aiDialogVisible = ref(false)
   const aiImageDialogVisible = ref(false)
 
+  // Both panels share one dialog surface, so opening one always closes the other.
   function toggleAIDialog(value?: boolean) {
-    aiDialogVisible.value = value ?? !aiDialogVisible.value
+    const next = value ?? !aiDialogVisible.value
+    aiDialogVisible.value = next
+    if (next)
+      aiImageDialogVisible.value = false
   }
 
   function toggleAIImageDialog(value?: boolean) {
-    aiImageDialogVisible.value = value ?? !aiImageDialogVisible.value
+    const next = value ?? !aiImageDialogVisible.value
+    aiImageDialogVisible.value = next
+    if (next)
+      aiDialogVisible.value = false
+  }
+
+  function closeAIPanel() {
+    aiDialogVisible.value = false
+    aiImageDialogVisible.value = false
   }
 
   const searchTabRequest = ref<{ word: string, showReplace: boolean, findInSelection: boolean } | null>(null)
@@ -320,6 +332,7 @@ export const useUIStore = defineStore(`ui`, () => {
     toggleAIDialog,
     aiImageDialogVisible,
     toggleAIImageDialog,
+    closeAIPanel,
 
     searchTabRequest,
     openSearchTab,

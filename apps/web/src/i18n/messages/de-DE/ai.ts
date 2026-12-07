@@ -46,6 +46,7 @@ export default {
       chat: `AI-Chat`,
       clearImages: `Bilder leeren`,
       description: `Erzeuge Bilder aus Textbeschreibungen mit AI`,
+      empty: `Noch keine Bilder. Beschreibe deine Idee, um loszulegen.`,
       generating: `Bild wird erzeugt...`,
       cancelGeneration: `Abbrechen`,
       previous: `Zurück`,
