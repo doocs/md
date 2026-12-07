@@ -1,7 +1,7 @@
 import type { CreateShareRequest, CreateShareResponse, ListSharesResponse } from './types'
 import type { AccountUser } from '@/services/account/types'
 import { ApiError, MdApiClient } from '@/services/account/client'
-import { isAccountConfigured, MD_API_URL } from '@/services/account/config'
+import { isAccountConfigured, MD_API_ORIGIN } from '@/services/account/config'
 
 export function isShareConfigured(): boolean {
   return isAccountConfigured()
@@ -22,8 +22,9 @@ export function isShareUiEnabled(): boolean {
   return isShareConfigured()
 }
 
+/** Public share page URL; always absolute so it can be copied/shared. */
 export function getSharePageUrl(id: string): string {
-  return `${MD_API_URL}/s/${id}`
+  return `${MD_API_ORIGIN}/s/${id}`
 }
 
 export class ShareClient extends MdApiClient {

@@ -1,4 +1,4 @@
-import type { Plugin } from 'vite'
+import type { Plugin, ProxyOptions } from 'vite'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import process from 'node:process'
@@ -103,6 +103,33 @@ function manualChunks(id: string): string | undefined {
     return `vendor_vueuse`
 }
 
+/**
+ * Local dev requests reach md-api through this proxy, so they are same-origin
+ * and do not depend on md-api's CORS allowlist (which may not include every
+ * local host). `MD_API_URL` in `src/services/account/config.ts` targets the
+ * same prefix.
+ */
+function mdApiProxy(env: Record<string, string>): Record<string, ProxyOptions> | undefined {
+  const target = (env.VITE_MD_API_URL || env.VITE_SYNC_API_URL || ``).replace(/\/$/, ``)
+  if (!target)
+    return undefined
+  try {
+    const { protocol } = new URL(target)
+    if (protocol !== `http:` && protocol !== `https:`)
+      return undefined
+  }
+  catch {
+    return undefined
+  }
+  return {
+    '/md-api': {
+      target,
+      changeOrigin: true,
+      rewrite: path => path.replace(/^\/md-api/, ``),
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd())
 
@@ -147,6 +174,7 @@ export default defineConfig(({ mode }) => {
       include: [`diff-match-patch`, `pinyin-pro`],
     },
     dev: { sourcemap: { css: true } },
+    server: { proxy: mdApiProxy(env) },
     build: {
       rolldownOptions: {
         onwarn(warning, warn) {
