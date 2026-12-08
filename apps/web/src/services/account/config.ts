@@ -1,9 +1,27 @@
-/** md-api base URL (cloud sync, account login, etc.). */
-export const MD_API_URL = (
+/** Same-origin path served by the Vite dev proxy (see apps/web/vite.config.ts). */
+const DEV_API_PROXY_PREFIX = `/md-api`
+
+/** Configured md-api origin, without a trailing slash. */
+export const MD_API_ORIGIN = (
   import.meta.env.VITE_MD_API_URL
     ?? import.meta.env.VITE_SYNC_API_URL
     ?? ``
 ).replace(/\/$/, ``)
+
+const isExtensionPage
+  = typeof window !== `undefined`
+    && /^(?:chrome-extension|moz-extension|safari-web-extension):$/.test(window.location.protocol)
+
+/**
+ * md-api base URL for browser requests (cloud sync, account login, marketplace).
+ *
+ * In the web dev server requests go through the Vite proxy so local hosts do not
+ * depend on md-api's CORS allowlist. Extension pages and production builds call
+ * md-api directly.
+ */
+export const MD_API_URL = import.meta.env.DEV && MD_API_ORIGIN && !isExtensionPage
+  ? DEV_API_PROXY_PREFIX
+  : MD_API_ORIGIN
 
 /** OAuth redirect fragment parameter name. */
 export const OAUTH_TOKEN_HASH_KEY = `account_token`
