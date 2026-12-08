@@ -270,7 +270,7 @@ const isImgLoading = computed(() => unref(editorPanelCompRef.value?.isImgLoading
           >
             <FolderSourcePanel v-if="isOpenFolderPanel" />
           </ResizablePanel>
-          <ResizableHandle v-if="!isMobile && isOpenFolderPanel" class="hidden md:block" />
+          <ResizableHandle v-show="!isMobile && isOpenFolderPanel" class="hidden md:block" />
 
           <ResizablePanel :min-size="30">
             <ResizablePanelGroup direction="horizontal">
