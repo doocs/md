@@ -67,6 +67,6 @@
   },
   "devDependencies": {
     "jsdom": "^31.0.1",
-    "juice": "^12.2.6"
+    "juice": "^12.2.7"
   }
 }
