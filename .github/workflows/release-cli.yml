@@ -29,7 +29,7 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/setup@v3
         with:
-          version: 12.23.0
+          version: 12.28.0
           runtime: node@22
           cache: true
           install: false
@@ -57,7 +57,7 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/setup@v3
         with:
-          version: 12.23.0
+          version: 12.28.0
           runtime: node@22
           cache: true
           install: false
@@ -90,7 +90,7 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/setup@v3
         with:
-          version: 12.23.0
+          version: 12.28.0
           runtime: node@22
           cache: true
           install: false
@@ -125,7 +125,7 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/setup@v3
         with:
-          version: 12.23.0
+          version: 12.28.0
           runtime: node@22
           cache: true
           install: false

@@ -18,17 +18,17 @@ overrides:
   '@codemirror/state': 'catalog:'
   '@codemirror/view': 'catalog:'
   # Pin typescript-eslint to one exact patch (eslint-plugin-command otherwise pulls 8.60.x).
-  '@typescript-eslint/eslint-plugin': 8.74.0
-  '@typescript-eslint/parser': 8.74.0
-  '@typescript-eslint/project-service': 8.74.0
-  '@typescript-eslint/rule-tester': 8.74.0
-  '@typescript-eslint/scope-manager': 8.74.0
-  '@typescript-eslint/tsconfig-utils': 8.74.0
-  '@typescript-eslint/type-utils': 8.74.0
-  '@typescript-eslint/types': 8.74.0
-  '@typescript-eslint/typescript-estree': 8.74.0
-  '@typescript-eslint/utils': 8.74.0
-  '@typescript-eslint/visitor-keys': 8.74.0
+  '@typescript-eslint/eslint-plugin': 8.75.0
+  '@typescript-eslint/parser': 8.75.0
+  '@typescript-eslint/project-service': 8.75.0
+  '@typescript-eslint/rule-tester': 8.75.0
+  '@typescript-eslint/scope-manager': 8.75.0
+  '@typescript-eslint/tsconfig-utils': 8.75.0
+  '@typescript-eslint/type-utils': 8.75.0
+  '@typescript-eslint/types': 8.75.0
+  '@typescript-eslint/typescript-estree': 8.75.0
+  '@typescript-eslint/utils': 8.75.0
+  '@typescript-eslint/visitor-keys': 8.75.0
   '@webext-core/isolated-element': 3.0.1
   # CVE-2026-39244 / GHSA-xcpc-8h2w-3j85 (dependabot/311): firefox-profile pins ~0.5.x
   adm-zip: ^0.6.1
@@ -49,10 +49,10 @@ overrides:
   glob@<8: ^13.0.7
   glob@^10: ^13.0.7
   glob@^11: ^11.1.0
-  hono: ^4.13.23
+  hono: ^4.13.24
   ini: '>=7.0.0'
   js-yaml@^4: ^4.3.2
-  js-yaml@^5: ^5.5.0
+  js-yaml@^5: ^5.5.1
   jsdom>undici: ^7.25.0
   # GHSA-238p-pmpm-9mq7: micromark-extension-math pins katex 0.16; 0.18.11 matches mermaid
   katex@<0.18.2: 0.18.11
@@ -78,8 +78,8 @@ overrides:
   tmp: '>=0.2.7'
   underscore@<1.13.8: 1.13.8
   # undici 8.11.0 dropped content-encoding on HTTP/2; fixed in 8.11.1
-  undici@^6: 8.14.0
-  undici@^7: 8.14.0
+  undici@^6: 8.14.1
+  undici@^7: 8.14.1
   uuid: 'catalog:'
   # 3.2.2 was published without npm provenance; 3.2.3 restored it
   why-is-node-running@^3: 3.2.3
@@ -90,7 +90,7 @@ overrides:
 
 patchedDependencies:
   '@codemirror/view@6.44.2': patches/@codemirror__view@6.44.2.patch
-  mermaid@12.4.0: patches/mermaid@12.4.0.patch
+  mermaid@12.4.1: patches/mermaid@12.4.1.patch
 
 allowBuilds:
   '@vscode/vsce-sign': true
@@ -105,12 +105,12 @@ allowBuilds:
 
 # Shared direct-dep versions across the monorepo (reference with `catalog:`).
 catalog:
-  '@cloudflare/workers-types': ^5.20261129.1
+  '@cloudflare/workers-types': ^5.20261207.1
   '@codemirror/state': 6.7.6
   '@codemirror/view': 6.44.2
   '@types/node': ^26.6.11
-  isomorphic-dompurify: ^4.9.0
-  marked: ^18.3.0
+  isomorphic-dompurify: ^4.10.0
+  marked: ^18.4.1
   prettier: 2.8.8
   tsx: ^4.23.15
   typescript: ~6.0.3
@@ -118,5 +118,5 @@ catalog:
   vitest: ^5.1.2
   # Exact pin: 4.136.1 GETs /workers/services/:name before create and fails first-time PR preview deploys.
   # Prefer latest 4.x now that workerd 1.20261123.1 postinstall matches the published binary.
-  wrangler: 4.169.1
+  wrangler: 4.172.0
   zod: ^4.6.7
