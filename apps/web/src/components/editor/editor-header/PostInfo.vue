@@ -22,6 +22,13 @@ const { output } = storeToRefs(renderStore)
 const uiStore = useUIStore()
 const { isMobile } = storeToRefs(uiStore)
 
+// COSE has no Firefox listing yet, so only Chromium-based browsers can install it from a store.
+const EXTENSION_STORE_URLS = {
+  chrome: `https://chromewebstore.google.com/detail/ilhikcdphhpjofhlnbojifbihhfmmhfk`,
+  edge: `https://microsoftedge.microsoft.com/addons/detail/lgjcbaepfacbaelnojpbfehnifdhajfh`,
+} as const
+const isFirefox = /firefox|fxios/i.test(navigator.userAgent)
+
 const dialogVisible = ref(false)
 const thumbPreviewVisible = ref(false)
 const extensionInstalled = ref(false)
@@ -581,11 +588,14 @@ onBeforeMount(() => {
             <Info class="h-4 w-4" />
             <AlertTitle>{{ t('postInfo.extensionMissingTitle') }}</AlertTitle>
             <AlertDescription>
-              <i18n-t keypath="postInfo.extensionMissingDescription" tag="span">
-                <template #link>
-                  <a href="https://chromewebstore.google.com/detail/ilhikcdphhpjofhlnbojifbihhfmmhfk" target="_blank" rel="noopener noreferrer" class="underline text-primary">{{ t('postInfo.extensionLinkText') }}</a>
-                </template>
-              </i18n-t>
+              <p>{{ t('postInfo.extensionMissingDescription') }}</p>
+              <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <a :href="EXTENSION_STORE_URLS.chrome" target="_blank" rel="noopener noreferrer" class="underline text-primary">{{ t('postInfo.extensionChromeLinkText') }}</a>
+                <a :href="EXTENSION_STORE_URLS.edge" target="_blank" rel="noopener noreferrer" class="underline text-primary">{{ t('postInfo.extensionEdgeLinkText') }}</a>
+              </div>
+              <p v-if="isFirefox" class="mt-2 font-medium text-destructive">
+                {{ t('postInfo.extensionUnsupportedBrowser') }}
+              </p>
             </AlertDescription>
           </Alert>
 
