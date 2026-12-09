@@ -23,12 +23,12 @@
     "@antv/infographic": "^0.2.20",
     "@md/shared": "workspace:*",
     "entities": "^9.0.0",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "highlight.js": "^11.12.0",
     "isomorphic-dompurify": "catalog:",
-    "js-yaml": "^5.5.0",
+    "js-yaml": "^5.5.1",
     "marked": "catalog:",
-    "mermaid": "^12.4.0"
+    "mermaid": "^12.4.1"
   },
   "devDependencies": {
     "@md/config": "workspace:*",
