@@ -27,8 +27,8 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.1187.0",
-    "@aws-sdk/s3-request-presigner": "3.1187.0",
+    "@aws-sdk/client-s3": "3.1188.0",
+    "@aws-sdk/s3-request-presigner": "3.1188.0",
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "catalog:",
@@ -56,7 +56,7 @@
     "tailwind-merge": "^3.7.3",
     "vee-validate": "^4.15.1",
     "vue": "^3.5.47",
-    "vue-i18n": "^11.4.27",
+    "vue-i18n": "^11.4.28",
     "vue-pick-colors": "^1.8.0",
     "vue-sonner": "^2.0.9",
     "zod": "catalog:"

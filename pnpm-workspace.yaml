@@ -49,10 +49,10 @@ overrides:
   glob@<8: ^13.0.7
   glob@^10: ^13.0.7
   glob@^11: ^11.1.0
-  hono: ^4.13.24
+  hono: ^5.0.1
   ini: '>=7.0.0'
   js-yaml@^4: ^4.3.2
-  js-yaml@^5: ^5.5.1
+  js-yaml@^5: ^5.6.0
   jsdom>undici: ^7.25.0
   # GHSA-238p-pmpm-9mq7: micromark-extension-math pins katex 0.16; 0.18.11 matches mermaid
   katex@<0.18.2: 0.18.11
@@ -105,10 +105,10 @@ allowBuilds:
 
 # Shared direct-dep versions across the monorepo (reference with `catalog:`).
 catalog:
-  '@cloudflare/workers-types': ^5.20261207.1
+  '@cloudflare/workers-types': ^5.20261208.1
   '@codemirror/state': 6.7.6
   '@codemirror/view': 6.44.2
-  '@types/node': ^26.6.11
+  '@types/node': ^26.6.12
   isomorphic-dompurify: ^4.10.0
   marked: ^18.4.1
   prettier: 2.8.8
@@ -118,5 +118,5 @@ catalog:
   vitest: ^5.1.2
   # Exact pin: 4.136.1 GETs /workers/services/:name before create and fails first-time PR preview deploys.
   # Prefer latest 4.x now that workerd 1.20261123.1 postinstall matches the published binary.
-  wrangler: 4.172.0
+  wrangler: 4.172.1
   zod: ^4.6.7

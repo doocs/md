@@ -48,7 +48,7 @@
     "@antfu/eslint-config": "10.0.0",
     "@changesets/changelog-github": "2.0.1",
     "@changesets/cli": "3.1.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "archiver": "^8.0.0",
     "eslint": "^10.16.0",
     "eslint-plugin-format": "^2.0.1",
