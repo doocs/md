@@ -26,7 +26,7 @@
     "fflate": "^0.8.4",
     "highlight.js": "^11.12.0",
     "isomorphic-dompurify": "catalog:",
-    "js-yaml": "^5.5.1",
+    "js-yaml": "^5.6.0",
     "marked": "catalog:",
     "mermaid": "^12.4.1"
   },

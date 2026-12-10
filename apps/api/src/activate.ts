@@ -12,7 +12,7 @@ export async function activateHandler(c: ActivateContext) {
 
   let body: { orderNo?: string }
   try {
-    body = await c.req.json()
+    body = await c.req.json<{ orderNo?: string }>()
   }
   catch {
     return c.json({ error: `invalid_body` }, 400)
