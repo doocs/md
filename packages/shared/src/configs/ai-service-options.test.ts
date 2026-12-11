@@ -96,6 +96,23 @@ describe(`serviceOptions`, () => {
     ])
   })
 
+  it(`keeps the Atlas Cloud list on models that gateway still serves`, () => {
+    const atlas = serviceOptions.find(service => service.value === `atlascloud`)
+
+    expect(atlas?.endpoint).toBe(`https://api.atlascloud.ai/v1`)
+    expect(atlas?.models).toEqual([
+      `deepseek-ai/deepseek-v4-pro`,
+      `deepseek-ai/deepseek-v4-flash`,
+      `zai-org/glm-5.3`,
+      `zai-org/glm-5.3-flash`,
+      `moonshotai/kimi-k3`,
+      `moonshotai/kimi-k2.6`,
+      `qwen/qwen3.8-max`,
+      `qwen/qwen3.5-flash`,
+    ])
+    expect(atlas?.models).not.toContain(`minimaxai/minimax-m3`)
+  })
+
   it(`does not preset models that other providers have shut down`, () => {
     const preset = serviceOptions.flatMap(service => service.models)
 
