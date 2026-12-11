@@ -16,13 +16,7 @@ import {
 } from '@lucide/vue'
 import { uuidv4 } from '@md/shared/utils/uuid'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogHeader } from '@/components/ui/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,16 +25,13 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Textarea } from '@/components/ui/textarea'
 import { buildAIHeaders, resolveEndpointUrl, useAIFetch } from '@/composables/useAIFetch'
+import { clampChatMaxTokens } from '@/lib/ai-chat-request'
 import { copyPlain } from '@/lib/browser/clipboard'
 import { store } from '@/storage'
 import useAIConfigStore from '@/stores/aiConfig'
 import { useEditorStore } from '@/stores/editor'
 import { useQuickCommandsStore } from '@/stores/quickCommands'
 import { useUIStore } from '@/stores/ui'
-
-const props = defineProps<{ open: boolean }>()
-
-const emit = defineEmits([`update:open`])
 
 const FEEDBACK_INDICATOR_TIMEOUT_MS = 1500
 
@@ -49,13 +40,7 @@ const { editor } = storeToRefs(editorStore)
 const uiStore = useUIStore()
 const { toggleAIImageDialog } = uiStore
 
-const dialogVisible = ref(props.open)
-watch(() => props.open, val => (dialogVisible.value = val))
-watch(dialogVisible, (val) => {
-  emit(`update:open`, val)
-  if (val)
-    scrollToBottom(true)
-})
+onMounted(() => scrollToBottom(true))
 
 const input = ref<string>(``)
 const inputHistory = ref<string[]>([])
@@ -92,16 +77,6 @@ const chatInputRef = ref<{ $el: HTMLTextAreaElement } | null>(null)
 function getChatInputEl(): HTMLTextAreaElement | null {
   const el = chatInputRef.value?.$el
   return el instanceof HTMLTextAreaElement ? el : null
-}
-
-function focusChatInput() {
-  getChatInputEl()?.focus()
-}
-
-/** Prefer the composer over the first header icon (settings) when the dialog opens. */
-function onOpenAutoFocus(event: Event) {
-  event.preventDefault()
-  nextTick(focusChatInput)
 }
 
 function getSelectedText(): string {
@@ -220,10 +195,7 @@ function handleConfigSaved() {
 }
 
 function switchToImageGenerator() {
-  emit(`update:open`, false)
-  setTimeout(() => {
-    toggleAIImageDialog(true)
-  }, 100)
+  toggleAIImageDialog(true)
 }
 
 function handleKeydown(e: KeyboardEvent) {
@@ -377,7 +349,7 @@ async function streamResponse(replyMessageProxy: ChatMessage) {
     model: model.value,
     messages: payloadMessages,
     temperature: temperature.value,
-    max_tokens: maxToken.value,
+    max_tokens: clampChatMaxTokens(maxToken.value),
     stream: true,
   }
   const headers = buildAIHeaders(apiKey.value, type.value)
@@ -441,265 +413,263 @@ async function sendMessage() {
 </script>
 
 <template>
-  <Dialog v-model:open="dialogVisible">
-    <DialogContent
-      class="bg-card text-card-foreground h-dvh max-h-dvh w-full flex flex-col rounded-none shadow-xl sm:max-h-[80vh] sm:max-w-2xl sm:rounded-xl"
-      @open-auto-focus="onOpenAutoFocus"
-    >
-      <DialogHeader class="space-y-1 flex flex-col items-start">
-        <div class="space-x-1 flex items-center">
-          <DialogTitle>{{ t('ai.chat.title') }}</DialogTitle>
+  <div class="ai-panel-body flex flex-1 flex-col min-h-0">
+    <DialogHeader class="space-y-1 flex flex-col items-start">
+      <div class="space-x-1 flex items-center">
+        <p aria-hidden="true" class="text-lg font-semibold leading-none tracking-tight">
+          {{ t('ai.chat.title') }}
+        </p>
 
-          <Button
-            :title="configVisible ? t('ai.chat.title') : t('ai.chat.configParams')"
-            :aria-label="configVisible ? t('ai.chat.title') : t('ai.chat.configParams')"
-            variant="ghost"
-            size="icon"
-            @click="configVisible = !configVisible"
-          >
-            <MessageCircle v-if="configVisible" class="h-4 w-4" />
-            <Settings v-else class="h-4 w-4" />
-          </Button>
-
-          <Button
-            :title="t('ai.chat.imageGen')"
-            :aria-label="t('ai.chat.imageGen')"
-            variant="ghost"
-            size="icon"
-            @click="switchToImageGenerator()"
-          >
-            <ImageIcon class="h-4 w-4" />
-          </Button>
-
-          <Button
-            :title="t('ai.chat.newSession')"
-            :aria-label="t('ai.chat.newSession')"
-            variant="ghost"
-            size="icon"
-            @click="createNewConversation"
-          >
-            <Plus class="h-4 w-4" />
-          </Button>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger as-child>
-              <Button
-                :title="t('ai.chat.loadConversation')"
-                :aria-label="t('ai.chat.loadConversation')"
-                variant="ghost"
-                size="icon"
-              >
-                <FolderOpen class="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" class="max-h-64 overflow-y-auto w-64 z-[9999]">
-              <DropdownMenuItem
-                v-if="conversationList.length === 0"
-                disabled
-                class="text-muted-foreground text-sm"
-              >
-                {{ t('ai.chat.noSavedConversations') }}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                v-for="conv in conversationList"
-                :key="conv.id"
-                class="flex items-center justify-between gap-2 cursor-pointer"
-                @click="loadConversation(conv.id)"
-              >
-                <span class="flex-1 truncate">
-                  {{ conv.name }}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  class="h-6 w-6 flex-shrink-0"
-                  :aria-label="t('common.delete')"
-                  :title="t('common.delete')"
-                  @click.stop="deleteConversation(conv.id)"
-                >
-                  <Trash2 class="h-3 w-3" />
-                </Button>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <Button
-            :title="t('ai.chat.clearConversation')"
-            :aria-label="t('ai.chat.clearConversation')"
-            variant="ghost"
-            size="icon"
-            @click="resetMessages"
-          >
-            <Trash2 class="h-4 w-4" />
-          </Button>
-        </div>
-        <DialogDescription class="text-muted-foreground text-sm">
-          {{ t('ai.chat.description') }}
-        </DialogDescription>
-      </DialogHeader>
-
-      <div
-        v-if="!configVisible"
-        class="mb-3 flex flex-wrap gap-2 overflow-x-auto pb-1"
-      >
-        <template v-if="quickCmdStore.commands.length">
-          <Button
-            v-for="cmd in quickCmdStore.commands"
-            :key="cmd.id"
-            variant="secondary"
-            size="sm"
-            class="text-xs"
-            @click="applyQuickCommand(cmd)"
-          >
-            {{ cmd.label }}
-          </Button>
-        </template>
-        <template v-else>
-          <div
-            class="text-muted-foreground flex items-center gap-2 border rounded-md border-dashed px-3 py-1 text-xs"
-          >
-            {{ t('ai.chat.noQuickCommands') }}
-          </div>
-        </template>
         <Button
+          :title="configVisible ? t('ai.chat.title') : t('ai.chat.configParams')"
+          :aria-label="configVisible ? t('ai.chat.title') : t('ai.chat.configParams')"
           variant="ghost"
-          size="sm"
-          :title="t('ai.chat.manageCommands')"
-          :aria-label="t('ai.chat.manageCommands')"
-          @click="cmdMgrOpen = true"
+          size="icon"
+          @click="configVisible = !configVisible"
+        >
+          <MessageCircle v-if="configVisible" class="h-4 w-4" />
+          <Settings v-else class="h-4 w-4" />
+        </Button>
+
+        <Button
+          :title="t('ai.chat.imageGen')"
+          :aria-label="t('ai.chat.imageGen')"
+          variant="ghost"
+          size="icon"
+          @click="switchToImageGenerator()"
+        >
+          <ImageIcon class="h-4 w-4" />
+        </Button>
+
+        <Button
+          :title="t('ai.chat.newSession')"
+          :aria-label="t('ai.chat.newSession')"
+          variant="ghost"
+          size="icon"
+          @click="createNewConversation"
         >
           <Plus class="h-4 w-4" />
         </Button>
 
-        <QuickCommandManager v-model:open="cmdMgrOpen" />
+        <DropdownMenu>
+          <DropdownMenuTrigger as-child>
+            <Button
+              :title="t('ai.chat.loadConversation')"
+              :aria-label="t('ai.chat.loadConversation')"
+              variant="ghost"
+              size="icon"
+            >
+              <FolderOpen class="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" class="max-h-64 overflow-y-auto w-64 z-[9999]">
+            <DropdownMenuItem
+              v-if="conversationList.length === 0"
+              disabled
+              class="text-muted-foreground text-sm"
+            >
+              {{ t('ai.chat.noSavedConversations') }}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              v-for="conv in conversationList"
+              :key="conv.id"
+              class="flex items-center justify-between gap-2 cursor-pointer"
+              @click="loadConversation(conv.id)"
+            >
+              <span class="flex-1 truncate">
+                {{ conv.name }}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                class="h-6 w-6 flex-shrink-0"
+                :aria-label="t('common.delete')"
+                :title="t('common.delete')"
+                @click.stop="deleteConversation(conv.id)"
+              >
+                <Trash2 class="h-3 w-3" />
+              </Button>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <Button
+          :title="t('ai.chat.clearConversation')"
+          :aria-label="t('ai.chat.clearConversation')"
+          variant="ghost"
+          size="icon"
+          @click="resetMessages"
+        >
+          <Trash2 class="h-4 w-4" />
+        </Button>
       </div>
+      <p aria-hidden="true" class="text-sm text-muted-foreground">
+        {{ t('ai.chat.description') }}
+      </p>
+    </DialogHeader>
 
-      <AIConfig
-        v-if="configVisible"
-        class="mb-4 w-full border rounded-md p-4"
-        @saved="handleConfigSaved"
-      />
+    <div
+      v-if="!configVisible"
+      class="mb-3 flex flex-wrap gap-2 overflow-x-auto pb-1"
+    >
+      <template v-if="quickCmdStore.commands.length">
+        <Button
+          v-for="cmd in quickCmdStore.commands"
+          :key="cmd.id"
+          variant="secondary"
+          size="sm"
+          class="text-xs"
+          @click="applyQuickCommand(cmd)"
+        >
+          {{ cmd.label }}
+        </Button>
+      </template>
+      <template v-else>
+        <div
+          class="text-muted-foreground flex items-center gap-2 border rounded-md border-dashed px-3 py-1 text-xs"
+        >
+          {{ t('ai.chat.noQuickCommands') }}
+        </div>
+      </template>
+      <Button
+        variant="ghost"
+        size="sm"
+        :title="t('ai.chat.manageCommands')"
+        :aria-label="t('ai.chat.manageCommands')"
+        @click="cmdMgrOpen = true"
+      >
+        <Plus class="h-4 w-4" />
+      </Button>
 
+      <QuickCommandManager v-model:open="cmdMgrOpen" />
+    </div>
+
+    <AIConfig
+      v-if="configVisible"
+      class="mb-4 w-full border rounded-md p-4"
+      @saved="handleConfigSaved"
+    />
+
+    <div
+      v-if="!configVisible"
+      class="custom-scroll space-y-3 chat-container mb-4 flex-1 overflow-y-auto pr-2"
+    >
       <div
-        v-if="!configVisible"
-        class="custom-scroll space-y-3 chat-container mb-4 flex-1 overflow-y-auto pr-2"
+        v-for="(msg, index) in messages"
+        :key="msg.id || index"
+        class="flex flex-col"
+        :class="msg.role === 'user' ? 'items-end' : 'items-start'"
       >
         <div
-          v-for="(msg, index) in messages"
-          :key="msg.id || index"
-          class="flex flex-col"
-          :class="msg.role === 'user' ? 'items-end' : 'items-start'"
+          class="ring-border/20 max-w-[75%] rounded-2xl px-4 py-2 text-sm leading-relaxed shadow-xs ring-1"
+          :class="msg.role === 'user'
+            ? 'bg-black text-white dark:bg-primary dark:text-primary-foreground'
+            : 'bg-gray-100 text-gray-800 dark:bg-muted/60 dark:text-muted-foreground'"
         >
+          <div v-if="msg.reasoning" class="text-muted-foreground mb-1 italic">
+            {{ msg.reasoning }}
+          </div>
+
           <div
-            class="ring-border/20 max-w-[75%] rounded-2xl px-4 py-2 text-sm leading-relaxed shadow-xs ring-1"
-            :class="msg.role === 'user'
-              ? 'bg-black text-white dark:bg-primary dark:text-primary-foreground'
-              : 'bg-gray-100 text-gray-800 dark:bg-muted/60 dark:text-muted-foreground'"
+            class="whitespace-pre-wrap"
+            :class="msg.content ? '' : 'animate-pulse text-muted-foreground'"
           >
-            <div v-if="msg.reasoning" class="text-muted-foreground mb-1 italic">
-              {{ msg.reasoning }}
-            </div>
-
-            <div
-              class="whitespace-pre-wrap"
-              :class="msg.content ? '' : 'animate-pulse text-muted-foreground'"
-            >
-              {{
-                msg.content
-                  || (msg.role === 'assistant' && !msg.done ? t('ai.chat.thinking') : '')
-              }}
-            </div>
-          </div>
-
-          <div class="mt-1 flex gap-1">
-            <Button
-              v-if="index > 0 && !(msg.role === 'assistant' && index === messages.length - 1 && !msg.done)"
-              variant="ghost"
-              size="icon"
-              class="h-5 w-5 p-1"
-              :title="t('ai.chat.copyContent')"
-              :aria-label="t('ai.chat.copyContent')"
-              @click="copyToClipboard(msg.content, index)"
-            >
-              <Check
-                v-if="copiedIndex === index"
-                class="h-3 w-3 text-green-600"
-              />
-              <Copy v-else class="text-muted-foreground h-3 w-3" />
-            </Button>
-            <Button
-              v-if="msg.role === 'assistant' && (msg.done || index < messages.length - 1) && index > 0"
-              variant="ghost"
-              size="icon"
-              class="h-5 w-5 p-1"
-              :title="t('ai.chat.insertDoc')"
-              :aria-label="t('ai.chat.insertDoc')"
-              @click="insertToDocument(msg.content, index)"
-            >
-              <Check
-                v-if="insertedIndex === index"
-                class="h-3 w-3 text-green-600"
-              />
-              <FilePlus2 v-else class="text-muted-foreground h-3 w-3" />
-            </Button>
-            <Button
-              v-if="msg.role === 'assistant' && msg.done && index === messages.length - 1"
-              variant="ghost"
-              size="icon"
-              class="h-5 w-5 p-1"
-              :title="t('ai.chat.regenerate')"
-              :aria-label="t('ai.chat.regenerate')"
-              @click="regenerateLast"
-            >
-              <RefreshCcw class="text-muted-foreground h-3 w-3" />
-            </Button>
+            {{
+              msg.content
+                || (msg.role === 'assistant' && !msg.done ? t('ai.chat.thinking') : '')
+            }}
           </div>
         </div>
-      </div>
 
-      <div v-if="!configVisible" class="relative mt-2">
-        <div
-          class="bg-background border-border flex flex-col items-baseline gap-2 border rounded-xl px-3 py-2 pr-12 shadow-inner"
-        >
-          <Textarea
-            ref="chatInputRef"
-            v-model="input"
-            :placeholder="t('ai.chat.inputPlaceholder')"
-            rows="2"
-            class="custom-scroll min-h-16 w-full resize-none border-none bg-transparent p-0 focus-visible:outline-hidden focus:outline-hidden focus-visible:ring-0 focus:ring-0 focus-visible:ring-offset-0 focus:ring-offset-0 focus-visible:ring-transparent focus:ring-transparent"
-            @keydown="handleKeydown"
-          />
-
+        <div class="mt-1 flex gap-1">
           <Button
-            size="sm"
-            variant="outline"
-            class="h-8 flex items-center gap-1 rounded-md px-3 font-medium transition-colors duration-150"
-            :class="[
-              isQuoteAllContent
-                ? 'bg-primary text-white border-primary dark:bg-white dark:text-black dark:border-white'
-                : 'bg-background text-muted-foreground border-border hover:text-foreground hover:border-foreground dark:bg-muted dark:text-gray-400 dark:hover:text-white dark:hover:border-white/60',
-            ]"
-            :aria-label="t('ai.chat.quoteFullText')"
-            @click="quoteAllContent"
-          >
-            <component :is="isQuoteAllContent ? Check : Copy" class="h-4 w-4" />
-            <span class="text-xs">{{ t('ai.chat.quoteFullText') }}</span>
-          </Button>
-
-          <Button
-            :disabled="!input.trim() && !loading"
+            v-if="index > 0 && !(msg.role === 'assistant' && index === messages.length - 1 && !msg.done)"
+            variant="ghost"
             size="icon"
-            class="absolute bottom-3 right-3 rounded-full disabled:opacity-40 bg-primary hover:bg-primary/90 text-primary-foreground"
-            :aria-label="loading ? t('common.pause') : t('common.send')"
-            @click="loading ? pauseStreaming() : sendMessage()"
+            class="h-5 w-5 p-1"
+            :title="t('ai.chat.copyContent')"
+            :aria-label="t('ai.chat.copyContent')"
+            @click="copyToClipboard(msg.content, index)"
           >
-            <Pause v-if="loading" class="h-4 w-4" />
-            <Send v-else class="h-4 w-4" />
+            <Check
+              v-if="copiedIndex === index"
+              class="h-3 w-3 text-green-600"
+            />
+            <Copy v-else class="text-muted-foreground h-3 w-3" />
+          </Button>
+          <Button
+            v-if="msg.role === 'assistant' && (msg.done || index < messages.length - 1) && index > 0"
+            variant="ghost"
+            size="icon"
+            class="h-5 w-5 p-1"
+            :title="t('ai.chat.insertDoc')"
+            :aria-label="t('ai.chat.insertDoc')"
+            @click="insertToDocument(msg.content, index)"
+          >
+            <Check
+              v-if="insertedIndex === index"
+              class="h-3 w-3 text-green-600"
+            />
+            <FilePlus2 v-else class="text-muted-foreground h-3 w-3" />
+          </Button>
+          <Button
+            v-if="msg.role === 'assistant' && msg.done && index === messages.length - 1"
+            variant="ghost"
+            size="icon"
+            class="h-5 w-5 p-1"
+            :title="t('ai.chat.regenerate')"
+            :aria-label="t('ai.chat.regenerate')"
+            @click="regenerateLast"
+          >
+            <RefreshCcw class="text-muted-foreground h-3 w-3" />
           </Button>
         </div>
       </div>
-    </DialogContent>
-  </Dialog>
+    </div>
+
+    <div v-if="!configVisible" class="relative mt-2">
+      <div
+        class="bg-background border-border flex flex-col items-baseline gap-2 border rounded-xl px-3 py-2 pr-12 shadow-inner"
+      >
+        <Textarea
+          ref="chatInputRef"
+          v-model="input"
+          data-ai-panel-input
+          :placeholder="t('ai.chat.inputPlaceholder')"
+          rows="2"
+          class="custom-scroll min-h-16 w-full resize-none border-none bg-transparent p-0 focus-visible:outline-hidden focus:outline-hidden focus-visible:ring-0 focus:ring-0 focus-visible:ring-offset-0 focus:ring-offset-0 focus-visible:ring-transparent focus:ring-transparent"
+          @keydown="handleKeydown"
+        />
+
+        <Button
+          size="sm"
+          variant="outline"
+          class="h-8 flex items-center gap-1 rounded-md px-3 font-medium transition-colors duration-150"
+          :class="[
+            isQuoteAllContent
+              ? 'bg-primary text-white border-primary dark:bg-white dark:text-black dark:border-white'
+              : 'bg-background text-muted-foreground border-border hover:text-foreground hover:border-foreground dark:bg-muted dark:text-gray-400 dark:hover:text-white dark:hover:border-white/60',
+          ]"
+          :aria-label="t('ai.chat.quoteFullText')"
+          @click="quoteAllContent"
+        >
+          <component :is="isQuoteAllContent ? Check : Copy" class="h-4 w-4" />
+          <span class="text-xs">{{ t('ai.chat.quoteFullText') }}</span>
+        </Button>
+
+        <Button
+          :disabled="!input.trim() && !loading"
+          size="icon"
+          class="absolute bottom-3 right-3 rounded-full disabled:opacity-40 bg-primary hover:bg-primary/90 text-primary-foreground"
+          :aria-label="loading ? t('common.pause') : t('common.send')"
+          @click="loading ? pauseStreaming() : sendMessage()"
+        >
+          <Pause v-if="loading" class="h-4 w-4" />
+          <Send v-else class="h-4 w-4" />
+        </Button>
+      </div>
+    </div>
+  </div>
 </template>
 
 <style scoped>

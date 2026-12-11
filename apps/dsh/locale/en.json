@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "doocs/md",
+    "description": "Turns Markdown into WeChat Official Account HTML with the doocs/md engine, including KaTeX math, Mermaid diagrams, callout alerts and the editor's themes. Call md_wechat_render with an output path to get a ready-to-publish HTML file, and call md_wechat_options to list the available themes, colours and spacing presets. Formulas, Mermaid, PlantUML and infographics are rendered to SVG. Formulas load MathJax and PlantUML is fetched from its server, so those two need network access.",
+    "detail": "locale/en.md"
+  }
+}

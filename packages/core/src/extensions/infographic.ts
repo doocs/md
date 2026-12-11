@@ -10,7 +10,8 @@ import {
   MD_DIAGRAM_STATE_ATTR,
   resolveDiagramMessages,
 } from '../utils/asyncDiagramState'
-import { simpleHash } from '../utils/basicHelpers'
+import { escapeHtml, simpleHash } from '../utils/basicHelpers'
+import { protectHtml } from '../utils/protectedHtml'
 import { blockScanLimit, findAtLineStart } from '../utils/scan'
 import { createSVGCache } from '../utils/svgCache'
 import { DIAGRAM_DARK_COLORS, DIAGRAM_LIGHT_COLORS, resolveDiagramThemeMode } from './diagram-theme'
@@ -107,7 +108,8 @@ function showInfographicError(containerId: string, error: unknown, messages?: Di
 
   const detail = error instanceof Error ? error.message : String(error)
   const resolved = resolveDiagramMessages(messages)
-  container.innerHTML = `<div style="color: red; padding: 10px; border: 1px solid red;">${formatDiagramMessage(resolved.infographicError, detail)}</div>`
+  // Runs after sanitizing, and the detail may quote the diagram source.
+  container.innerHTML = `<div style="color: red; padding: 10px; border: 1px solid red;">${formatDiagramMessage(resolved.infographicError, escapeHtml(detail))}</div>`
   container.setAttribute(MD_DIAGRAM_STATE_ATTR, MD_DIAGRAM_STATE.error)
 }
 
@@ -256,14 +258,14 @@ export function markedInfographic(options?: InfographicOptionsSource): MarkedExt
 
           const cached = svgCache.get(cacheKey)
           if (cached) {
-            return `<!--infographic-start--><div class="${className}" style="width: 100%;">${cached}</div><!--infographic-end-->`
+            return protectHtml(`<div class="${className}" style="width: 100%;">${cached}</div>`)
           }
 
           const id = `${INFOGRAPHIC_ID_PREFIX}${cacheKey}`
           void renderInfographic(id, code, cacheKey, currentOptions)
 
           const messages = resolveDiagramMessages(currentOptions?.diagramMessages)
-          return `<!--infographic-start--><div id="${id}" class="${className}" style="width: 100%;" ${diagramStateAttr(MD_DIAGRAM_STATE.loading)}>${messages.infographicLoading}</div><!--infographic-end-->`
+          return protectHtml(`<div id="${id}" class="${className}" style="width: 100%;" ${diagramStateAttr(MD_DIAGRAM_STATE.loading)}>${messages.infographicLoading}</div>`)
         }),
       },
     ],

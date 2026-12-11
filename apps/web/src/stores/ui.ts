@@ -49,6 +49,13 @@ export const useUIStore = defineStore(`ui`, () => {
   const toggleScrollSync = useToggle(enableScrollSync)
 
   const copyMode = store.reactive(addPrefix(`copyMode`), `txt`)
+  const copyRequest = ref(0)
+  const copyRequestMode = ref(`txt`)
+
+  function requestCopy(mode: string) {
+    copyRequestMode.value = mode
+    copyRequest.value += 1
+  }
 
   const isShowCssEditor = store.reactive(`isShowCssEditor`, false)
   const toggleShowCssEditor = useToggle(isShowCssEditor)
@@ -186,18 +193,30 @@ export const useUIStore = defineStore(`ui`, () => {
   const aiDialogVisible = ref(false)
   const aiImageDialogVisible = ref(false)
 
+  // Both panels share one dialog surface, so opening one always closes the other.
   function toggleAIDialog(value?: boolean) {
-    aiDialogVisible.value = value ?? !aiDialogVisible.value
+    const next = value ?? !aiDialogVisible.value
+    aiDialogVisible.value = next
+    if (next)
+      aiImageDialogVisible.value = false
   }
 
   function toggleAIImageDialog(value?: boolean) {
-    aiImageDialogVisible.value = value ?? !aiImageDialogVisible.value
+    const next = value ?? !aiImageDialogVisible.value
+    aiImageDialogVisible.value = next
+    if (next)
+      aiDialogVisible.value = false
   }
 
-  const searchTabRequest = ref<{ word: string, showReplace: boolean } | null>(null)
+  function closeAIPanel() {
+    aiDialogVisible.value = false
+    aiImageDialogVisible.value = false
+  }
 
-  function openSearchTab(searchWord: string = '', showReplace: boolean = false) {
-    searchTabRequest.value = { word: searchWord, showReplace }
+  const searchTabRequest = ref<{ word: string, showReplace: boolean, findInSelection: boolean } | null>(null)
+
+  function openSearchTab(searchWord: string = '', showReplace: boolean = false, findInSelection: boolean = false) {
+    searchTabRequest.value = { word: searchWord, showReplace, findInSelection }
   }
 
   function clearSearchTabRequest() {
@@ -252,6 +271,9 @@ export const useUIStore = defineStore(`ui`, () => {
     enableImageReupload,
     enableScrollSync,
     copyMode,
+    copyRequest,
+    copyRequestMode,
+    requestCopy,
 
     isShowCssEditor,
     toggleShowCssEditor,
@@ -310,6 +332,7 @@ export const useUIStore = defineStore(`ui`, () => {
     toggleAIDialog,
     aiImageDialogVisible,
     toggleAIImageDialog,
+    closeAIPanel,
 
     searchTabRequest,
     openSearchTab,

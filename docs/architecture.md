@@ -14,6 +14,7 @@
 | `@md/shared`     | `packages/shared`     | 配置、类型、CodeMirror 编辑器封装、主题 CSS                                                     |
 | `@md/config`     | `packages/config`     | 共享 TypeScript 配置                                                                            |
 | `@doocs/md-cli`  | `packages/md-cli`     | 已发布 npm CLI（Express 静态服务）                                                              |
+| `@doocs/dsh-md`  | `apps/dsh`            | DeepSeek Harness 插件，发布 `apps/dsh/dist`（侧边栏 doocs/md）                                  |
 | `@md/mcp-server` | `packages/mcp-server` | MCP 服务（`render_markdown` 等工具）                                                            |
 
 独立示例（不在 pnpm workspace 内）：
@@ -60,7 +61,7 @@ Web 端入口：
 | `i18n/`              | vue-i18n 配置、locale 检测、按领域拆分的 message 模块                   |
 | `stores/`            | Pinia 全局状态，按领域划分                                              |
 | `composables/`       | 跨组件复用的响应式逻辑                                                  |
-| `services/`          | 外部 API 与领域服务（account / sync / share / upload / export）         |
+| `services/`          | 外部 API 与领域服务（account / sync / share / upload / export 等）      |
 | `storage/`           | IndexedDB 抽象层、键前缀与安全读写                                      |
 | `lib/`               | 纯函数与浏览器辅助（bootstrap / browser / format / markdown / preview） |
 | `components/ui/`     | Shadcn-Vue 设计系统（无业务逻辑）                                       |
@@ -77,7 +78,7 @@ Pinia stores 按领域划分：
 - `useThemeStore` — 主题与样式（含 per-theme 配置持久化）
 - `useRenderStore` — 渲染结果与目录标题
 - `useUIStore` — 布局、对话框、视图模式
-- `useLocaleStore` — 界面语言（zh-CN / zh-TW / en-US / ja-JP），同步 `document.title` 与 i18n 实例
+- `useLocaleStore` — 界面语言（zh-CN / zh-TW / en-US / ja-JP / es-ES / fr-FR / de-DE / ru-RU / pt-BR），同步 `document.title` 与 i18n 实例
 - `useSyncStore` / `useAuthStore` — 云同步与账户
 - `useMarketplaceStore` — 主题/组件市场目录、安装与发布
 - `useConfirmStore` — 全局确认对话框（`components/shared/confirm-dialog/`）
@@ -124,7 +125,7 @@ Pinia stores 按领域划分：
 
 ## 构建
 
-- Web：Vite 8，`manualChunks` 拆分 codemirror、katex、highlight 等
+- Web：Vite 8，`manualChunks` 拆分 codemirror、prettier、highlight；mermaid、infographic 等由动态 `import()` 自行分包。公式引擎 MathJax 不在打包产物内，运行时以 `<script>` 从 CDN 加载（uTools 与 DeepSeek Harness 插件改为随包附带的本地文件）
 - VSCode 扩展：webpack，预览渲染复用 `@md/core`（见 `apps/vscode/src/previewRenderer.ts`）
 - 浏览器扩展：WXT，`src/entrypoints/` 为入口
 - Core / Shared：**直接导出 TypeScript 源码**，由消费方构建工具编译

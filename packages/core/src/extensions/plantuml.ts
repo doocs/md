@@ -17,6 +17,40 @@ import { diagramCacheThemeSuffix, injectPlantUmlTheme } from './diagram-theme'
 
 const svgCache = createSVGCache(50)
 
+/**
+ * Node has no document to patch after the fetch. These promises resolve to the
+ * finished diagram HTML; `inlinePendingPlantUml` swaps them into the markup
+ * before the article is returned.
+ */
+const pendingInlines = new Map<string, Promise<string>>()
+
+/** Plain enough to come out of the sanitizer byte for byte, so it can be found again. */
+function pendingPlaceholder(id: string): string {
+  return `<div data-plantuml-pending="${id}"></div>`
+}
+
+/** Replace PlantUML placeholders with the SVG fetched for this render. */
+export async function inlinePendingPlantUml(html: string): Promise<string> {
+  const ids = [...html.matchAll(/<div data-plantuml-pending="([0-9a-z]+)"><\/div>/g)].map(match => match[1])
+  if (ids.length === 0)
+    return html
+
+  const rendered = new Map<string, string>()
+  await Promise.all([...new Set(ids)].map(async (id) => {
+    const task = pendingInlines.get(id)
+    if (!task)
+      return
+    rendered.set(id, await task)
+  }))
+
+  let result = html
+  for (const [id, svgHtml] of rendered) {
+    pendingInlines.delete(id)
+    result = result.split(pendingPlaceholder(id)).join(svgHtml)
+  }
+  return result
+}
+
 export interface PlantUMLOptions {
   /** @default 'https://www.plantuml.com/plantuml' */
   serverUrl?: string
@@ -166,9 +200,28 @@ function renderPlantUMLDiagram(
   const imageUrl = generatePlantUMLUrl(finalCode, options)
 
   if (options.inlineSvg && options.format === `svg`) {
+    // Node, CLI, and agent tools have no document. Fetch the SVG and let the
+    // caller inline it, instead of writing the source or touching `document`.
+    if (typeof document === `undefined`) {
+      let task = pendingInlines.get(cacheKey)
+      if (!task) {
+        task = fetchSvgContent(imageUrl, messages.plantumlError).then((svgContent) => {
+          const isError = !isSvgMarkup(svgContent)
+          if (!isError)
+            svgCache.set(cacheKey, svgContent)
+          return wrapPlantUmlSvgHtml(svgContent, options, isError)
+        })
+        pendingInlines.set(cacheKey, task)
+      }
+      return pendingPlaceholder(cacheKey)
+    }
+
     const placeholder = `plantuml-${cacheKey}`
 
     fetchSvgContent(imageUrl, messages.plantumlError).then((svgContent) => {
+      if (typeof document === `undefined`)
+        return
+
       const placeholderElement = document.querySelector(`[data-placeholder="${placeholder}"]`) as HTMLElement
       if (placeholderElement) {
         const isError = !isSvgMarkup(svgContent)
@@ -176,6 +229,8 @@ function renderPlantUMLDiagram(
           svgCache.set(cacheKey, svgContent)
         placeholderElement.outerHTML = wrapPlantUmlSvgHtml(svgContent, options, isError)
       }
+    }).catch((error: unknown) => {
+      console.warn(`Failed to inline PlantUML SVG:`, error)
     })
 
     const containerStyles = options.styles.container
@@ -246,6 +301,7 @@ export function markedPlantUML(options: PlantUMLOptions = {}): MarkedExtension {
     className: options.className || `plantuml-diagram`,
     inlineSvg: options.inlineSvg || false,
     getDiagramMessages: options.getDiagramMessages,
+    getThemeMode: options.getThemeMode,
     styles: {
       container: {
         textAlign: `center`,

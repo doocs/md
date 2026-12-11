@@ -3,6 +3,7 @@ import {
   DEFAULT_SERVICE_KEY,
   DEFAULT_SERVICE_TYPE,
 } from '@md/shared/constants'
+import { alignImageControls } from '@/lib/ai-image-request'
 import { store } from '@/storage'
 
 /** AI image generation configuration: provider, size, quality, API keys. */
@@ -72,6 +73,11 @@ export const useAIImageConfigStore = defineStore(`AIImageConfig`, () => {
 
   watch(model, async (val) => {
     await store.set(`openai_image_model_${type.value}`, val)
+    const aligned = alignImageControls(val, size.value, quality.value)
+    if (aligned.size !== size.value)
+      size.value = aligned.size
+    if (aligned.quality !== quality.value)
+      quality.value = aligned.quality
   })
 
   watch(apiKey, async (val) => {

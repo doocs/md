@@ -15,6 +15,7 @@ import {
 import { buildAIHeaders, resolveEndpointUrl, useAIFetch } from '@/composables/useAIFetch'
 import { useDiscoverAIModels } from '@/composables/useDiscoverAIModels'
 import { useLocalizedAIServiceOptions } from '@/composables/useLocalizedAIServices'
+import { buildImageGenerationBody, imageQualityOptions, imageSizeOptions, supportsImageStyle } from '@/lib/ai-image-request'
 import useAIImageConfigStore from '@/stores/aiImageConfig'
 
 const emit = defineEmits([`saved`])
@@ -94,14 +95,13 @@ async function testConnection() {
   try {
     const url = resolveEndpointUrl(endpoint.value, `image`)
 
-    const payload = {
+    const payload = buildImageGenerationBody({
       model: model.value,
       prompt: `test connection`,
       size: size.value,
       quality: quality.value,
       style: style.value,
-      n: 1,
-    }
+    })
 
     const res = await fetchJSON(url, headers, payload)
 
@@ -127,16 +127,17 @@ async function discoverModels() {
     testResult.value = message
 }
 
-const sizeOptions = computed(() => [
-  { label: t('ai.imageConfig.sizeSquare'), value: `1024x1024` },
-  { label: t('ai.imageConfig.sizeLandscape'), value: `1792x1024` },
-  { label: t('ai.imageConfig.sizePortrait'), value: `1024x1792` },
-])
+const sizeOptions = computed(() => imageSizeOptions(model.value).map(option => ({
+  value: option.value,
+  label: option.labelKey ? t(option.labelKey) : option.value,
+})))
 
-const qualityOptions = computed(() => [
-  { label: t('ai.imageConfig.qualityStandard'), value: `standard` },
-  { label: t('ai.imageConfig.qualityHd'), value: `hd` },
-])
+const qualityOptions = computed(() => imageQualityOptions(model.value).map(option => ({
+  value: option.value,
+  label: t(option.labelKey),
+})))
+
+const showImageStyle = computed(() => supportsImageStyle(model.value))
 
 const styleOptions = computed(() => [
   { label: t('ai.imageConfig.styleNatural'), value: `natural` },
@@ -228,7 +229,7 @@ const styleOptions = computed(() => [
       </Select>
     </div>
 
-    <div v-if="model.includes('dall-e')">
+    <div v-if="qualityOptions.length > 0">
       <Label class="mb-1 block text-sm font-medium">{{ t('ai.imageConfig.imageQuality') }}</Label>
       <Select v-model="quality">
         <SelectTrigger class="w-full">
@@ -248,7 +249,7 @@ const styleOptions = computed(() => [
       </Select>
     </div>
 
-    <div v-if="model.includes('dall-e')">
+    <div v-if="showImageStyle">
       <Label class="mb-1 block text-sm font-medium">{{ t('ai.imageConfig.imageStyle') }}</Label>
       <Select v-model="style">
         <SelectTrigger class="w-full">

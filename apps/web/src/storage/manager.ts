@@ -1,6 +1,6 @@
 import type { Ref } from 'vue'
 import type { StorageEngine } from '@/storage/engine'
-import { customRef, ref, toRaw, watch } from 'vue'
+import { ref, toRaw, watch } from 'vue'
 import { IndexedDBEngine, LocalStorageEngine, RestfulStorageEngine } from '@/storage/engines/indexed-db'
 import { isCacheKey } from '@/storage/keys'
 import { isStorageQuotaError, warnStorageQuota } from '@/storage/quota'
@@ -261,40 +261,6 @@ class StorageManager {
     })
 
     return data
-  }
-
-  customReactive<T>(
-    key: string,
-    defaultValue: T,
-    options?: {
-      get?: (stored: T | null) => T
-      set?: (value: T) => T
-    },
-  ): Ref<T> {
-    let cachedValue: T = defaultValue
-
-    this.getJSON<T>(key, defaultValue).then((value) => {
-      const stored = value ?? defaultValue
-      cachedValue = options?.get ? options.get(stored) : stored
-    })
-
-    return customRef<T>((track, trigger) => ({
-      get() {
-        track()
-        return cachedValue
-      },
-      set: (newValue: T) => {
-        const valueToStore = options?.set ? options.set(newValue) : newValue
-        cachedValue = valueToStore
-        trigger()
-
-        this.setJSON(key, valueToStore).catch((error: unknown) => {
-          if (isStorageQuotaError(error))
-            warnStorageQuota()
-          console.error(`[Storage] Failed to save custom reactive data:`, key, error)
-        })
-      },
-    }))
   }
 
   private parseJSON<T>(value: string, fallback: T): T {

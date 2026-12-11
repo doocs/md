@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "doocs/md",
+    "description": "使用 doocs/md 渲染引擎把 Markdown 轉換成微信公眾號可用的 HTML，支援 KaTeX 公式、Mermaid 圖表、callout 提示區塊以及編輯器內建主題。呼叫 md_wechat_render 並傳入輸出路徑即可得到可直接發布的 HTML 檔案，呼叫 md_wechat_options 可查看主題、配色與排版預設。公式、Mermaid、PlantUML 和資訊圖都會渲染成 SVG。公式要載入 MathJax，PlantUML 要向伺服器拉圖，這兩步需要連網。",
+    "detail": "locale/zh-tw.md"
+  }
+}

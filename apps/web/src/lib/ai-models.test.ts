@@ -4,6 +4,7 @@ import {
   formatDiscoverErrorDetail,
   mergeModelOptions,
   parseOpenAIModelIds,
+  resolveModelSelection,
 } from './ai-models'
 
 describe(`parseOpenAIModelIds`, () => {
@@ -35,13 +36,23 @@ describe(`parseOpenAIModelIds`, () => {
   })
 })
 
+describe(`resolveModelSelection`, () => {
+  it(`keeps a saved model and otherwise uses the first catalog id`, () => {
+    expect(resolveModelSelection(`Qwen/Qwen2.5-7B-Instruct`, [`nvidia/nemotron-3-ultra-550b-a55b:free`])).toBe(`Qwen/Qwen2.5-7B-Instruct`)
+    expect(resolveModelSelection(``, [`nvidia/nemotron-3-ultra-550b-a55b:free`, `google/gemma-4-31b-it:free`])).toBe(`nvidia/nemotron-3-ultra-550b-a55b:free`)
+    expect(resolveModelSelection(`  `, [])).toBe(``)
+  })
+})
+
 describe(`filterDiscoveredModels`, () => {
   const catalog = [
     `gpt-4.1`,
     `gpt-4o`,
     `dall-e-3`,
     `gpt-image-1`,
+    `gpt-image-2.6-sunburst`,
     `gemini-2.5-flash-image`,
+    `gemini-nano-banana-2.1`,
     `Kwai-Kolors/Kolors`,
     `whisper-1`,
     `text-embedding-3-small`,
@@ -52,7 +63,9 @@ describe(`filterDiscoveredModels`, () => {
     expect(filterDiscoveredModels(catalog, `image`)).toEqual([
       `dall-e-3`,
       `gpt-image-1`,
+      `gpt-image-2.6-sunburst`,
       `gemini-2.5-flash-image`,
+      `gemini-nano-banana-2.1`,
       `Kwai-Kolors/Kolors`,
     ])
   })

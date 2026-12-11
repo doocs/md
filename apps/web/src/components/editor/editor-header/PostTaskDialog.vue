@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Post } from '@md/shared/types'
 import type { CoseTaskStatus } from '@/types/cose'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { accountHandle } from '@/lib/post/account-label'
 
 const props = defineProps<{
   post: Post
@@ -63,6 +64,9 @@ watch(() => props.open, (newVal) => {
     <DialogContent class="!max-w-[95vw] !w-[min(560px,95vw)] max-h-[85vh] flex flex-col overflow-hidden">
       <DialogHeader>
         <DialogTitle>{{ t('postTask.title') }}</DialogTitle>
+        <DialogDescription class="sr-only">
+          {{ t('postTask.description') }}
+        </DialogDescription>
       </DialogHeader>
 
       <div class="mt-4">
@@ -82,7 +86,7 @@ watch(() => props.open, (newVal) => {
                 class="object-cover h-5 w-5"
                 alt=""
               >
-              <span>{{ account.title }} - {{ account.displayName || account.home }}</span>
+              <span>{{ account.title }}<template v-if="accountHandle(account)"> - @{{ accountHandle(account) }}</template></span>
             </div>
             <div
               class="w-full flex-1 gap-2 overflow-auto pl-7 text-sm" :class="{
@@ -102,7 +106,7 @@ watch(() => props.open, (newVal) => {
               <template v-if="account.status === 'done' && account.editResp">
                 {{ t('postTask.syncSuccess') }}
                 <a
-                  v-if="account.type !== 'wordpress' && account.editResp"
+                  v-if="account.editResp.draftLink"
                   :href="account.editResp.draftLink"
                   class="ml-2 text-blue-500 hover:underline"
                   referrerPolicy="no-referrer"

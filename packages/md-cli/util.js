@@ -1,4 +1,3 @@
-import FormData from 'form-data'
 import process from 'node:process'
 import util from 'node:util'
 import crypto from 'node:crypto'
@@ -116,7 +115,7 @@ function dcloud(spaceInfo) {
     return res
   }
 
-  async function upload({ data, file }) {
+  async function upload({ data, file, name }) {
     const formdata = new FormData()
     Object.entries({
       'Cache-Control': `max-age=2592000`,
@@ -128,22 +127,28 @@ function dcloud(spaceInfo) {
       'key': data.ossPath,
       'policy': data.policy,
       'success_action_status': 200,
-      file,
     }).forEach(([key, val]) => formdata.append(key, val))
+    // OSS ignores every form field that follows the file.
+    formdata.append(`file`, file, name)
 
-    return await fetch(`https://${data.host}`, {
+    const res = await fetch(`https://${data.host}`, {
       headers: {
         'X-OSS-server-side-encrpytion': `AES256`,
       },
       body: formdata,
       method: `POST`,
     })
+    if (!res.ok) {
+      throw new Error(`OSS upload failed: ${res.status} ${res.statusText}`)
+    }
+    return res
   }
 
+  /** @param {{ name?: string, file: Blob }} options */
   async function uploadFile({ name = `unnamed.file`, file }) {
     const token = (await anonymousAuthorize()).data.accessToken
     const res = await generateProximalSign({ name, token })
-    await upload({ data: res.data, file })
+    await upload({ data: res.data, file, name })
     await report({ id: res.data.id, token })
     const fileUrl = `https://${res.data.cdnDomain}/${res.data.ossPath}`
     return fileUrl

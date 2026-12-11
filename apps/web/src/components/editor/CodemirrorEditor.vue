@@ -143,6 +143,50 @@ const hasMountedEmojiManager = ref(uiStore.isOpenEmojiManager)
 type ResizablePanelRef = Ref<InstanceType<typeof ResizablePanel> | null>
 
 /**
+ * Closing a panel on `collapse` unmounts its content and zeroes its constraints
+ * while the pointer is still down. Reka keeps dispatching moves after that, so
+ * dragging back widens an empty placeholder with no panel content. Defer the
+ * close to the end of the drag and only close if the panel stayed collapsed.
+ */
+function createDragAwareCollapse(panelRef: ResizablePanelRef, close: () => void) {
+  const dragging = ref(false)
+
+  function handleDragging(value: boolean) {
+    dragging.value = value
+    if (value)
+      return
+    let size = 0
+    try {
+      size = panelRef.value?.getSize() ?? 0
+    }
+    catch {
+      // Panel not registered in the group layout yet; treat as collapsed.
+      size = 0
+    }
+    if (size < 0.01)
+      close()
+  }
+
+  function handleCollapse() {
+    if (!dragging.value)
+      close()
+  }
+
+  return { dragging, handleDragging, handleCollapse }
+}
+
+const {
+  dragging: isDraggingRightSlider,
+  handleDragging: handleRightSliderDragging,
+  handleCollapse: handleRightSliderCollapse,
+} = createDragAwareCollapse(rightSliderPanelRef, () => { isOpenRightSlider.value = false })
+
+const {
+  handleDragging: handleEmojiManagerDragging,
+  handleCollapse: handleEmojiManagerCollapse,
+} = createDragAwareCollapse(emojiManagerPanelRef, () => { uiStore.isOpenEmojiManager = false })
+
+/**
  * reka-ui's imperative resize() throws when the group layout does not include
  * the panel yet (mount / HMR remount / constraint-change race). Defer past the
  * whole Vue flush with rAF — nextTick still runs inside the flush, where
@@ -270,7 +314,7 @@ const isImgLoading = computed(() => unref(editorPanelCompRef.value?.isImgLoading
           >
             <FolderSourcePanel v-if="isOpenFolderPanel" />
           </ResizablePanel>
-          <ResizableHandle v-if="!isMobile && isOpenFolderPanel" class="hidden md:block" />
+          <ResizableHandle v-show="!isMobile && isOpenFolderPanel" class="hidden md:block" />
 
           <ResizablePanel :min-size="30">
             <ResizablePanelGroup direction="horizontal">
@@ -317,22 +361,31 @@ const isImgLoading = computed(() => unref(editorPanelCompRef.value?.isImgLoading
                 <CssEditor v-if="!isMobile && uiStore.isShowCssEditor" />
               </ResizablePanel>
 
-              <ResizableHandle v-show="!isMobile && isOpenRightSlider" class="hidden md:block right-slider-handle" />
+              <ResizableHandle
+                v-show="!isMobile && isOpenRightSlider"
+                class="hidden md:block right-slider-handle"
+                @dragging="handleRightSliderDragging"
+              />
               <ResizablePanel
                 ref="rightSliderPanelRef"
                 class="right-slider-panel"
+                :class="{ 'is-resizing': isDraggingRightSlider }"
                 :order="4"
                 :default-size="0"
                 :min-size="!isMobile && isOpenRightSlider ? 25 : 0"
                 :max-size="!isMobile && isOpenRightSlider ? 60 : 0"
                 collapsible
                 :collapsed-size="0"
-                @collapse="isOpenRightSlider = false"
+                @collapse="handleRightSliderCollapse"
               >
                 <RightSlider v-if="!isMobile && isOpenRightSlider" />
               </ResizablePanel>
 
-              <ResizableHandle v-show="!isMobile && uiStore.isOpenEmojiManager" class="hidden md:block right-slider-handle" />
+              <ResizableHandle
+                v-show="!isMobile && uiStore.isOpenEmojiManager"
+                class="hidden md:block right-slider-handle"
+                @dragging="handleEmojiManagerDragging"
+              />
               <!-- Stable constraints avoid re-deriving defaults on every toggle. -->
               <ResizablePanel
                 ref="emojiManagerPanelRef"
@@ -343,7 +396,7 @@ const isImgLoading = computed(() => unref(editorPanelCompRef.value?.isImgLoading
                 :max-size="EMOJI_PANEL_MAX_SIZE"
                 collapsible
                 :collapsed-size="0"
-                @collapse="uiStore.isOpenEmojiManager = false"
+                @collapse="handleEmojiManagerCollapse"
               >
                 <EmojiManagerPanel v-if="!isMobile && hasMountedEmojiManager" />
               </ResizablePanel>
@@ -394,6 +447,12 @@ const isImgLoading = computed(() => unref(editorPanelCompRef.value?.isImgLoading
 
 .right-slider-panel {
   transition: flex-grow 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Dragging must follow the pointer directly; the open/close easing only applies
+   to imperative resizes, otherwise the panel lags behind the cursor. */
+.right-slider-panel.is-resizing {
+  transition: none;
 }
 
 .post-slider-panel {

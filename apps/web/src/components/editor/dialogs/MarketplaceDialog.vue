@@ -203,6 +203,10 @@ watch(
 )
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null
+onUnmounted(() => {
+  if (searchTimer)
+    clearTimeout(searchTimer)
+})
 watch([searchQuery, sort], () => {
   if (marketplaceDialogView.value !== `discover`)
     return

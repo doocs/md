@@ -4,7 +4,7 @@
 
 ## 项目概览
 
-**doocs/md** — 一款微信 Markdown 编辑器，将 Markdown 渲染为微信公众号文章格式。支持自定义主题样式、多图床、AI 助手、浏览器扩展、**zh-CN / zh-TW / en-US / ja-JP 界面**等特性。
+**doocs/md** — 一款微信 Markdown 编辑器，将 Markdown 渲染为微信公众号文章格式。支持自定义主题样式、多图床、AI 助手、浏览器扩展、**zh-CN / zh-TW / en-US / ja-JP / es-ES / fr-FR / de-DE / ru-RU / pt-BR 界面**等特性。
 
 - **在线地址:** https://md.doocs.org
 - **Node 版本:** >= 22.22.2（`.nvmrc`: v22.22.2）
@@ -22,6 +22,7 @@
 | `@md/shared`     | `packages/shared`     | 共享工具函数、配置、类型、编辑器配置                                                                  |
 | `@md/config`     | `packages/config`     | TypeScript 配置基础文件                                                                               |
 | `@doocs/md-cli`  | `packages/md-cli`     | CLI 工具（Express 服务托管构建产物）                                                                  |
+| `@doocs/dsh-md`  | `apps/dsh`            | DeepSeek Harness 插件（侧边栏 doocs/md + `md_wechat_render`），发布 `dist/`                           |
 | `@md/mcp-server` | `packages/mcp-server` | MCP 服务，为 AI Agent 暴露接口                                                                        |
 | `@md/api`        | `apps/api`            | 后端 API：账户、云同步、计费、上传代理、分享、主题/组件市场、表情包（Cloudflare Workers + Hono + D1） |
 
@@ -35,9 +36,12 @@
 pnpm install          # 安装所有依赖
 pnpm start            # 等同于 `pnpm web dev`
 pnpm run lint         # ESLint --fix 全项目检查
-pnpm run type-check   # vue-tsc 类型检查
-pnpm run build:cli    # 构建 web + 复制到 md-cli + npm pack
-pnpm run release:cli  # 通过 scripts/release.js 发布 CLI
+pnpm run type-check   # 类型检查（web 用 vue-tsc，其余包用 tsc）
+pnpm run test         # 单元测试（@md/shared、@md/core、@md/web、@md/api）
+pnpm run build:cli    # 构建 web + 复制产物到 md-cli
+pnpm run build:dsh    # 构建 DeepSeek Harness 插件到 apps/dsh/dist
+pnpm run pack:cli     # 构建并生成 CLI npm tarball
+pnpm changeset        # 记录下一次 npm 发布（@doocs/md-cli、@doocs/dsh-md）
 pnpm utools:package   # 打包 uTools 插件
 pnpm run inspector    # node-modules-inspector 查看依赖树
 ```
@@ -81,9 +85,9 @@ pnpm mcp dev          # MCP Server 监听模式
 ### 渲染管线
 
 1. `@md/core` 封装 `marked`，实现自定义扩展（Mermaid、PlantUML、Ruby、KaTeX、TOC、alert 块、infographic、slider、markup、emoji、脚注）
-2. `juice` 内联 CSS 以兼容微信
-3. `isomorphic-dompurify` 净化输出
-4. 主题系统（`@md/core/src/theme/`）注入 CSS 变量
+2. `isomorphic-dompurify` 净化输出（`@md/core` 的 `sanitizeHtml`）
+3. 主题系统（`@md/core/src/theme/`）注入 CSS 变量
+4. 复制到微信时由 `juice` 内联 CSS（在 `@md/web` 与 `@doocs/dsh-md` 中，不在 `@md/core` 内）
 
 ### 构建系统
 
@@ -98,22 +102,22 @@ pnpm mcp dev          # MCP Server 监听模式
 
 ### 状态管理
 
-- Pinia store 位于 `apps/web/src/stores/`（按领域划分：`useEditorStore`、`useThemeStore`、`useUiStore`、`useLocaleStore` 等）
+- Pinia store 位于 `apps/web/src/stores/`（按领域划分：`useEditorStore`、`useThemeStore`、`useUIStore`、`useLocaleStore` 等）
 - UI 组件遵循 Shadcn-Vue 模式，位于 `apps/web/src/components/ui`
 - 跨 feature 通用组件位于 `apps/web/src/components/shared`
 - 架构详情见 [docs/architecture.md](./docs/architecture.md)
 
 ### 国际化（i18n，`@md/web`）
 
-Web 主应用与部分浏览器扩展 UI 支持 **zh-CN**、**zh-TW**、**en-US**、**ja-JP**；VS Code 扩展、uTools、CLI、MCP **未**国际化。
+Web 主应用与部分浏览器扩展 UI 支持 **zh-CN**、**zh-TW**、**en-US**、**ja-JP**、**es-ES**、**fr-FR**、**de-DE**、**ru-RU**、**pt-BR**；VS Code 扩展、uTools、CLI、MCP **未**国际化。
 
 - **库**：`vue-i18n`（composition API，`legacy: false`），在 `apps/web/vite.config.ts` 中通过 `unplugin-auto-import` 自动导入 `useI18n`
-- **文案**：`apps/web/src/i18n/messages/{zh-CN,zh-TW,en-US,ja-JP}/`（`common`、`editor`、`dialog`、`store`、`ai`、`upload`、`chrome`、`marketplace`、`notifications`）
+- **文案**：`apps/web/src/i18n/messages/{zh-CN,zh-TW,en-US,ja-JP,es-ES,fr-FR,de-DE,ru-RU,pt-BR}/`（`common`、`editor`、`dialog`、`store`、`ai`、`upload`、`chrome`、`marketplace`、`notifications`）
 - **组件内**：`useI18n()` + `t('key')`；**Store / 工具函数**：`@/i18n/translate` 的 `t()` / `getLocale()` / `formatLocalDateTime()`
 - **语言状态**：`useLocaleStore`（持久化 key：`locale`）；用户可在 **偏好设置**（`Ctrl+,`）→ General 切换
 - **启动**：`await initStorage()` → `setupI18n(detectInitialLocale())` → Pinia → `useLocaleStore()`（见 `apps/web/src/bootstrap.ts`）；`index.html` 启动屏从 `localStorage` 读取 locale
 - **云同步**：`locale` 在 `SYNC_SETTING_KEYS` 中，远端应用后由 `hydrateSyncedSettings` 热更新
-- **约定**：新增用户可见文案须同时维护 zh-CN、zh-TW、en-US 与 ja-JP；在 computed 中调用 `t()` 且需随语言切换更新时，应依赖 `locale`（例如 `void locale.value`）
+- **约定**：新增用户可见文案须同时维护 zh-CN、zh-TW、en-US、ja-JP、es-ES、fr-FR、de-DE、ru-RU 与 pt-BR；在 computed 中调用 `t()` 且需随语言切换更新时，应依赖 `locale`（例如 `void locale.value`）
 
 ## Lint 与格式化
 
@@ -132,7 +136,8 @@ Web 主应用与部分浏览器扩展 UI 支持 **zh-CN**、**zh-TW**、**en-US*
 1. **共享版本用 catalog** — 跨包共用的工具链版本集中在 `pnpm-workspace.yaml` 的 `catalog`（`typescript`、`vitest`、`wrangler`、`@types/node`、`marked`、`@codemirror/state|view` 等）；workspace 内各 `package.json` 用 `"catalog:"` 引用。**仓库根 `package.json` 因 `private: false` 可被 npm 消费，须写普通 semver，勿用 `catalog:`。**包专属依赖可继续写版本号（`pnpm/json-enforce-catalog` 已关闭）
 2. **Prettier 必须固定在 `2.8.8`** — 通过 catalog + `overrides.prettier` 强制（根 package 直接写 `2.8.8`）
 3. **Patch 文件：** 如果打了 patch 的依赖升级了，必须同步更新 `patches/` 中对应的 patch 文件：
-   - `@codemirror/view` → `patches/@codemirror__view@6.43.14.patch`（导出 `MeasureRequest` 接口，修复 macOS 上 Alt+Shift 快捷键处理）
+   - `@codemirror/view` → `patches/@codemirror__view@6.44.2.patch`（导出 `MeasureRequest` 接口，修复 macOS 上 Alt+Shift 快捷键处理）
+   - `mermaid` → `patches/mermaid@12.4.1.patch`（流程图 HTML 标签在非整数 DPR 下按宽度换行，避免文字被裁切）
    - `juice` 12.2.0 已在上游处理 `parseCSS` 空返回值，不再需要本地 patch
 4. 更新 `pnpm-workspace.yaml` 中的 `patchedDependencies` 以匹配新版本
 5. 运行 `pnpm install` 重新生成 `pnpm-lock.yaml`；可用 `pnpm dedupe` 收敛可合并的间接依赖

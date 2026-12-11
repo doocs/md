@@ -167,6 +167,32 @@ export async function pullChanges(
 }
 
 /**
+ * A check-then-write loses when a newer row is committed after the SELECT.
+ * The conflict WHERE is the write that actually runs, and it refuses an
+ * equal or older client clock.
+ */
+export const UPSERT_DOCUMENT_SQL = `INSERT INTO documents
+           (user_id, id, title, content, parent_id, history, create_datetime, update_datetime, deleted, server_updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(user_id, id) DO UPDATE SET
+           title = excluded.title,
+           content = excluded.content,
+           parent_id = excluded.parent_id,
+           history = excluded.history,
+           update_datetime = excluded.update_datetime,
+           deleted = excluded.deleted,
+           server_updated_at = excluded.server_updated_at
+         WHERE documents.update_datetime < excluded.update_datetime`
+
+export const UPSERT_SETTING_SQL = `INSERT INTO settings (user_id, key, value, updated_at, server_updated_at)
+         VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(user_id, key) DO UPDATE SET
+           value = excluded.value,
+           updated_at = excluded.updated_at,
+           server_updated_at = excluded.server_updated_at
+         WHERE settings.updated_at < excluded.updated_at`
+
+/**
  * Push client changes with last-write-wins on update_datetime.
  * Returns records accepted by the server and the new cursor.
  */
@@ -184,24 +210,13 @@ export async function pushChanges(
       .bind(userId, doc.id)
       .first<{ update_datetime: number }>()
 
-    // LWW: write only when the client version is newer (or the row does not exist)
+    // Skip the write when we already know it would lose. The WHERE on the
+    // upsert is what makes this safe if a newer row lands after this read.
     if (existing && existing.update_datetime >= doc.updateDatetime)
       continue
 
     await env.DB
-      .prepare(
-        `INSERT INTO documents
-           (user_id, id, title, content, parent_id, history, create_datetime, update_datetime, deleted, server_updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON CONFLICT(user_id, id) DO UPDATE SET
-           title = excluded.title,
-           content = excluded.content,
-           parent_id = excluded.parent_id,
-           history = excluded.history,
-           update_datetime = excluded.update_datetime,
-           deleted = excluded.deleted,
-           server_updated_at = excluded.server_updated_at`,
-      )
+      .prepare(UPSERT_DOCUMENT_SQL)
       .bind(
         userId,
         doc.id,
@@ -227,14 +242,7 @@ export async function pushChanges(
       continue
 
     await env.DB
-      .prepare(
-        `INSERT INTO settings (user_id, key, value, updated_at, server_updated_at)
-         VALUES (?, ?, ?, ?, ?)
-         ON CONFLICT(user_id, key) DO UPDATE SET
-           value = excluded.value,
-           updated_at = excluded.updated_at,
-           server_updated_at = excluded.server_updated_at`,
-      )
+      .prepare(UPSERT_SETTING_SQL)
       .bind(userId, setting.key, JSON.stringify(setting.value ?? null), setting.updatedAt, now)
       .run()
   }

@@ -4,6 +4,7 @@ import { Compartment, EditorState, Prec } from '@codemirror/state'
 import { EditorView, keymap, placeholder } from '@codemirror/view'
 import { history, markdownSetup, replaceDocumentWithoutHistory, resetEditorHistory, theme } from '@md/shared/editor'
 import { toBase64 } from '@md/shared/utils/fileHelpers'
+import { captureDroppedFiles, droppedEntryKind } from '@/components/editor/dropped-files'
 import { createComponentCompletionExtension } from '@/composables/useComponentCompletion'
 import { useEditorRefresh } from '@/composables/useEditorRefresh'
 import { useImageUploader } from '@/composables/useImageUploader'
@@ -12,6 +13,7 @@ import { useLocalizedAllComponents } from '@/composables/useLocalizedBuiltinComp
 import { useLocalizedUploadHostOptions } from '@/composables/useLocalizedUploadHosts'
 import { useSlashCommand } from '@/composables/useSlashCommand'
 import { CONTENT_FONT_LANG } from '@/i18n/constants'
+import { readSearchSeed } from '@/lib/editor/searchSeed'
 import { toStoredDateTime } from '@/lib/format/datetime'
 import { jumpToAdjacentHeading } from '@/lib/markdown/headingNavigation'
 import { contentHasMath, loadMathJax, MATHJAX_READY_EVENT } from '@/lib/preview/mathjax'
@@ -95,17 +97,18 @@ const isImgLoading = ref(false)
 // --- Search tab integration ---
 const searchTabRef = useTemplateRef<InstanceType<typeof SearchTabType>>(`searchTabRef`)
 const searchTabMounted = ref(false)
-const pendingSearchRequest = ref<{ selected: string } | null>(null)
+const pendingSearchRequest = ref<{ word: string, showReplace: boolean, findInSelection: boolean } | null>(null)
 
 function applySearchRequest(
   target: InstanceType<typeof SearchTabType>,
   word: string,
   showReplace = false,
+  findInSelection = false,
 ) {
   if (showReplace)
-    target.setSearchWithReplace(word)
-  else if (word)
-    target.setSearchWord(word)
+    target.setSearchWithReplace(word, findInSelection)
+  else if (word || findInSelection)
+    target.setSearchWord(word, findInSelection)
   else
     target.showSearchTab = true
 }
@@ -118,24 +121,22 @@ const { searchTabRequest } = storeToRefs(uiStore)
 
 function openSearchWithSelection(view: EditorView) {
   mountSearchTab()
-  const selection = view.state.selection.main
-  const selected = view.state.doc.sliceString(selection.from, selection.to).trim()
+  const seed = readSearchSeed(view)
 
   if (searchTabRef.value)
-    applySearchRequest(searchTabRef.value, selected)
+    applySearchRequest(searchTabRef.value, seed.word, false, seed.findInSelection)
   else
-    pendingSearchRequest.value = { selected }
+    pendingSearchRequest.value = { word: seed.word, showReplace: false, findInSelection: seed.findInSelection }
 }
 
 function openReplaceWithSelection(view: EditorView) {
   mountSearchTab()
-  const selection = view.state.selection.main
-  const selected = view.state.doc.sliceString(selection.from, selection.to).trim()
+  const seed = readSearchSeed(view)
 
   if (searchTabRef.value)
-    searchTabRef.value.setSearchWithReplace(selected)
+    searchTabRef.value.setSearchWithReplace(seed.word, seed.findInSelection)
   else
-    uiStore.openSearchTab(selected, true)
+    uiStore.openSearchTab(seed.word, true, seed.findInSelection)
 }
 
 watch(searchTabRef, (newRef) => {
@@ -143,13 +144,14 @@ watch(searchTabRef, (newRef) => {
     return
 
   if (pendingSearchRequest.value) {
-    applySearchRequest(newRef, pendingSearchRequest.value.selected)
+    const pending = pendingSearchRequest.value
+    applySearchRequest(newRef, pending.word, pending.showReplace, pending.findInSelection)
     pendingSearchRequest.value = null
   }
 
   if (searchTabRequest.value) {
-    const { word, showReplace } = searchTabRequest.value
-    applySearchRequest(newRef, word, showReplace)
+    const { word, showReplace, findInSelection } = searchTabRequest.value
+    applySearchRequest(newRef, word, showReplace, findInSelection)
     uiStore.clearSearchTabRequest()
   }
 })
@@ -159,7 +161,7 @@ watch(searchTabRequest, (request) => {
     return
   mountSearchTab()
   if (searchTabRef.value) {
-    applySearchRequest(searchTabRef.value, request.word, request.showReplace)
+    applySearchRequest(searchTabRef.value, request.word, request.showReplace, request.findInSelection)
     uiStore.clearSearchTabRequest()
   }
 })
@@ -336,29 +338,30 @@ function mdLocalToRemote() {
   dom.ondragover = evt => evt.preventDefault()
   dom.ondrop = async (evt) => {
     evt.preventDefault()
-    if (evt.dataTransfer == null || !Array.isArray(evt.dataTransfer.items)) {
-      return
-    }
-
-    for (const item of evt.dataTransfer.items.filter(item => item.kind === `file`)) {
-      item
-        .getAsFileSystemHandle()
-        .then(async (handle: { kind: string, getFile: () => any }) => {
-          if (handle.kind === `directory`) {
-            const list = (await showFileStructure(handle)) as {
-              path: string
-              file: File
-            }[]
-            const md = await getMd({ list })
-            uploadMdImg({ md, list })
-          }
-          else {
-            const file = await handle.getFile()
-            if (await beforeImageUpload(file)) {
-              uploadImage(file)
-            }
-          }
-        })
+    // Capture files and start handle requests before any await. A directory
+    // can also show up as a File, so the handle decides that case.
+    const captured = captureDroppedFiles(evt.dataTransfer)
+    for (const item of captured) {
+      try {
+        const handle = await item.handle
+        if (droppedEntryKind({ file: item.file, handle }) === `directory`) {
+          const list = (await showFileStructure(handle)) as {
+            path: string
+            file: File
+          }[]
+          const md = await getMd({ list })
+          uploadMdImg({ md, list })
+          continue
+        }
+        const file = handle?.kind === `file`
+          ? await (handle as FileSystemFileHandle).getFile()
+          : item.file
+        if (file && await beforeImageUpload(file))
+          uploadImage(file)
+      }
+      catch (error) {
+        console.error(`[EditorPanel] Failed to read dropped file`, error)
+      }
     }
   }
 }
@@ -634,6 +637,9 @@ const historyTimer = ref<ReturnType<typeof setTimeout>>()
 onMounted(() => {
   historyTimer.value = setInterval(() => {
     const currentPost = posts.value[currentPostIndex.value]
+    // currentPostId can name a post that is gone, e.g. after cloud sync applied a remote deletion.
+    if (!currentPost)
+      return
 
     const pre = (currentPost.history || [])[0]?.content
     if (pre === currentPost.content) {

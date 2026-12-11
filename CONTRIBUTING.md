@@ -21,7 +21,7 @@
 ## 前置条件
 
 - **Node.js ≥ 22.22.2**（见 `.nvmrc`）
-- **pnpm ≥ 10**
+- **pnpm 12**（版本由根目录 `package.json` 的 `packageManager` 固定，可用 `corepack enable` 自动启用）
 
 ## 快速开始
 
@@ -39,6 +39,7 @@
 | `@md/shared`     | `packages/shared`     | 共享配置、类型与工具                                 |
 | `@md/config`     | `packages/config`     | 共享 TypeScript 配置                                 |
 | `@doocs/md-cli`  | `packages/md-cli`     | CLI（托管构建产物）                                  |
+| `@doocs/dsh-md`  | `apps/dsh`            | DeepSeek Harness 插件                                |
 | `@md/mcp-server` | `packages/mcp-server` | MCP 服务                                             |
 
 独立示例（不在 pnpm workspace 内）：`docs/examples/wechat-openapi-worker/`。
@@ -76,15 +77,17 @@ pnpm web dev
    ```
 
 3. 编码 & 编写/更新测试。
-4. 运行检查：
+4. 如果变更需要随 npm 包发布，运行 `pnpm changeset`，选择 `@doocs/md-cli` 或 `@doocs/dsh-md`、版本变更级别，并填写面向用户的更新说明。将生成的 `.changeset/*.md` 文件一并提交。`@doocs/dsh-md` 的版本在 `apps/dsh/package.json`，发布前 workflow 会先跑 `pnpm run build:dsh`。
+5. 运行检查：
 
    ```bash
    pnpm run lint        # ESLint + Prettier
    pnpm run type-check  # TypeScript 类型检查
+   pnpm run test        # 单元测试
    pnpm web build       # 产物验证
    ```
 
-5. 提交并推送：
+6. 提交并推送：
 
    ```bash
    git add .
@@ -92,7 +95,7 @@ pnpm web dev
    git push origin feat/awesome-feature
    ```
 
-6. 在 GitHub 页面发起 **Pull Request**，并按 [`.github/pull_request_template.md`](./.github/pull_request_template.md) 填写说明。
+7. 在 GitHub 页面发起 **Pull Request**，并按 [`.github/pull_request_template.md`](./.github/pull_request_template.md) 填写说明。
 
 > [!TIP]
 > 开发时可在 `apps/web` 目录下新建 `.env.local` 文件，配置 `VITE_LAUNCH_EDITOR` 为 `code` （默认值）或其他 [支持的编辑器](https://github.com/yyx990803/launch-editor?tab=readme-ov-file#supported-editors)，方便调试。
@@ -109,7 +112,7 @@ pnpm web dev
 - 所有提交必须通过 `pnpm run lint` 检查，无警告、无错误。
 - 推荐在 IDE 中启用 **ESLint** 与 **Prettier** 自动修复。
 - **代码注释统一使用英文。** 只写非显而易见的 why / 约束 / 坑；删除复述代码的噪音注释。用户可见文案（i18n）不受此限制。
-- Web 主应用新增用户可见文案须同时维护 **zh-CN**、**zh-TW**、**en-US**、**ja-JP**。
+- Web 主应用新增用户可见文案须同时维护 **zh-CN**、**zh-TW**、**en-US**、**ja-JP**、**es-ES**、**fr-FR**、**de-DE**、**ru-RU**、**pt-BR**。
 
 ## 提交规范
 
@@ -151,7 +154,7 @@ feat(editor): add custom keyboard shortcuts
 2. **保持小而聚焦**：一个 PR 只做一件事，方便审阅。
 3. **确保测试**：新增/变更功能需自测，确保没问题。
 4. **更新文档**：公共 API 或行为变更必须同步更新文档。
-5. **CI 通过**：PR 必须通过所有 CI 检查（类型、lint、单测、构建）。
+5. **CI 通过**：PR 必须通过所有 CI 检查（lint、类型检查、单元测试）。
 6. **等待审核**：维护者会在 1 ～ 3 个工作日内回复。请耐心等待并根据建议进行修订。
 
 ## Issue 报告

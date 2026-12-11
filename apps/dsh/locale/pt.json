@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "doocs/md",
+    "description": "Converte Markdown em HTML para contas oficiais do WeChat com o motor doocs/md, incluindo fórmulas KaTeX, diagramas Mermaid, avisos callout e os temas do editor. Chame md_wechat_render com um caminho de saída para obter o HTML pronto a publicar, e md_wechat_options para ver temas, cores e opções de composição. Fórmulas, Mermaid, PlantUML e infográficos são renderizados como SVG. Fórmulas carregam o MathJax e o PlantUML é baixado do servidor, então esses dois passos precisam de rede.",
+    "detail": "locale/pt.md"
+  }
+}

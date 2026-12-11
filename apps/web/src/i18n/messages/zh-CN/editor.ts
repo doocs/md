@@ -383,6 +383,7 @@ export default {
   mpAccount: {
     editTitle: `编辑公众号`,
     addTitle: `新增公众号`,
+    description: `填写公众号的 ID、名称和展示信息`,
     idLabel: `ID`,
     idPlaceholder: `例：MzIxNjA5ODQ0OQ==`,
     idHelp: `如何获取公众号 ID？`,

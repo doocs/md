@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Textarea } from '@/components/ui/textarea'
@@ -62,6 +62,9 @@ function saveEdit() {
     >
       <DialogHeader>
         <DialogTitle>{{ t('ai.quickCommand.title') }}</DialogTitle>
+        <DialogDescription class="sr-only">
+          {{ t('ai.quickCommand.description') }}
+        </DialogDescription>
       </DialogHeader>
 
       <div class="space-y-4 flex-1 overflow-y-auto pr-1">
@@ -78,11 +81,11 @@ function saveEdit() {
               :placeholder="t('ai.quickCommand.templatePlaceholder')"
             />
             <div class="flex justify-end gap-2">
+              <Button variant="outline" size="xs" @click="cancelEdit">
+                {{ t('common.cancel') }}
+              </Button>
               <Button size="xs" @click="saveEdit">
                 {{ t('common.save') }}
-              </Button>
-              <Button variant="ghost" size="xs" @click="cancelEdit">
-                {{ t('common.cancel') }}
               </Button>
             </div>
           </template>
@@ -120,7 +123,7 @@ function saveEdit() {
                         <Button size="xs" variant="outline" @click="confirmDeleteId = null">
                           {{ t('common.cancel') }}
                         </Button>
-                        <Button size="xs" @click="store.remove(cmd.id); confirmDeleteId = null">
+                        <Button size="xs" variant="destructive" @click="store.remove(cmd.id); confirmDeleteId = null">
                           {{ t('common.confirm') }}
                         </Button>
                       </div>

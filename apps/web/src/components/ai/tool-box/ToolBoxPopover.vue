@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
@@ -16,6 +17,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { buildAIHeaders, resolveEndpointUrl, useAIFetch } from '@/composables/useAIFetch'
+import { clampChatMaxTokens } from '@/lib/ai-chat-request'
 import useAIConfigStore from '@/stores/aiConfig'
 import { useEditorStore } from '@/stores/editor'
 
@@ -48,7 +50,15 @@ watch(() => props.open, (val) => {
     resetState()
   }
 })
-watch(dialogVisible, val => emit(`update:open`, val))
+watch(dialogVisible, (val) => {
+  emit(`update:open`, val)
+  // Esc and the overlay set the dialog open state without calling close().
+  if (!val) {
+    customPrompts.value = []
+    selectedAction.value = `optimize`
+    resetState()
+  }
+})
 
 const AIConfigStore = useAIConfigStore()
 const { apiKey, endpoint, model, temperature, maxToken, type }
@@ -171,7 +181,7 @@ async function runAIAction() {
     model: model.value,
     messages,
     temperature: temperature.value,
-    max_tokens: maxToken.value,
+    max_tokens: clampChatMaxTokens(maxToken.value),
     stream: true,
   }
 
@@ -237,6 +247,9 @@ defineExpose({ dialogVisible, runAIAction, replaceText, show, close, stopAI })
       <DialogHeader class="space-y-1 flex flex-col items-start px-6 pt-6 pb-4">
         <div class="space-x-1 flex items-center">
           <DialogTitle>{{ t('ai.toolbox.title') }}</DialogTitle>
+          <DialogDescription class="sr-only">
+            {{ t('ai.toolbox.description') }}
+          </DialogDescription>
 
           <Button
             :title="configVisible ? t('ai.toolbox.title') : t('ai.chat.configParams')"
@@ -340,23 +353,22 @@ defineExpose({ dialogVisible, runAIAction, replaceText, show, close, stopAI })
       </div>
 
       <div v-if="!configVisible" class="flex justify-end gap-2 px-6 py-3.5 mt-auto">
-        <Button v-if="loading" variant="secondary" @click="stopAI">
+        <Button v-if="loading" variant="outline" @click="stopAI">
           <Pause class="mr-1 h-4 w-4" /> {{ t('ai.toolbox.stop') }}
         </Button>
         <Button
           v-if="hasResult && !loading"
-          variant="default"
-          @click="replaceText"
+          variant="outline"
+          @click="runAIAction"
         >
-          {{ t('ai.toolbox.accept') }}
+          {{ t('ai.toolbox.retry') }}
         </Button>
         <Button
           v-if="!loading"
-          variant="outline"
           :disabled="!hasResult && !!message"
-          @click="runAIAction"
+          @click="hasResult ? replaceText() : runAIAction()"
         >
-          {{ hasResult ? t('ai.toolbox.retry') : t('ai.toolbox.process') }}
+          {{ hasResult ? t('ai.toolbox.accept') : t('ai.toolbox.process') }}
         </Button>
       </div>
     </DialogContent>
