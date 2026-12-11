@@ -111,7 +111,8 @@ export function extractProtectedHtml(html: string): { html: string, restore: (sa
   const blocks: string[] = []
   const blockRegex = new RegExp(`<!--md-protected:${current}-->([\\s\\S]*?)<!--/md-protected:${current}-->`, `g`)
   const placeholderRegex = new RegExp(`<span data-md-protected="${current}-(\\d+)"></span>`, `g`)
-  const extracted = html.replace(blockRegex, (match, inner: string, offset: number) => {
+  const extracted = html.replace(blockRegex, (...args: [string, string, number]) => {
+    const [, inner, offset] = args
     if (!isElementContent(html, offset))
       return ``
     blocks.push(inner)
@@ -121,7 +122,8 @@ export function extractProtectedHtml(html: string): { html: string, restore: (sa
   return {
     html: extracted,
     restore: (sanitized) => {
-      return sanitized.replace(placeholderRegex, (match, index: string, offset: number) => {
+      return sanitized.replace(placeholderRegex, (...args: [string, string, number]) => {
+        const [, index, offset] = args
         if (!isElementContent(sanitized, offset))
           return ``
         return blocks[Number(index)] ?? ``
