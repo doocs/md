@@ -24,9 +24,14 @@ const svgCache = createSVGCache(50)
  */
 const pendingInlines = new Map<string, Promise<string>>()
 
+/** Plain enough to come out of the sanitizer byte for byte, so it can be found again. */
+function pendingPlaceholder(id: string): string {
+  return `<div data-plantuml-pending="${id}"></div>`
+}
+
 /** Replace PlantUML placeholders with the SVG fetched for this render. */
 export async function inlinePendingPlantUml(html: string): Promise<string> {
-  const ids = [...html.matchAll(/<!--plantuml-start:([0-9a-z]+)-->/g)].map(match => match[1])
+  const ids = [...html.matchAll(/<div data-plantuml-pending="([0-9a-z]+)"><\/div>/g)].map(match => match[1])
   if (ids.length === 0)
     return html
 
@@ -41,8 +46,7 @@ export async function inlinePendingPlantUml(html: string): Promise<string> {
   let result = html
   for (const [id, svgHtml] of rendered) {
     pendingInlines.delete(id)
-    const marker = `<!--plantuml-start:${id}--><div data-plantuml-pending="${id}"></div><!--plantuml-end:${id}-->`
-    result = result.split(marker).join(svgHtml)
+    result = result.split(pendingPlaceholder(id)).join(svgHtml)
   }
   return result
 }
@@ -209,7 +213,7 @@ function renderPlantUMLDiagram(
         })
         pendingInlines.set(cacheKey, task)
       }
-      return `<!--plantuml-start:${cacheKey}--><div data-plantuml-pending="${cacheKey}"></div><!--plantuml-end:${cacheKey}-->`
+      return pendingPlaceholder(cacheKey)
     }
 
     const placeholder = `plantuml-${cacheKey}`

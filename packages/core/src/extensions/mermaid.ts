@@ -11,6 +11,7 @@ import {
   resolveDiagramMessages,
 } from '../utils/asyncDiagramState'
 import { escapeHtml, simpleHash } from '../utils/basicHelpers'
+import { protectHtml } from '../utils/protectedHtml'
 import { blockScanLimit, findAtLineStart } from '../utils/scan'
 import { createSVGCache } from '../utils/svgCache'
 import { diagramCacheThemeSuffix, getMermaidThemeConfig } from './diagram-theme'
@@ -140,7 +141,7 @@ export function markedMermaid(options?: MermaidOptionsSource): MarkedExtension {
 
           const cached = svgCache.get(cacheKey)
           if (cached) {
-            return `<!--mermaid-start--><div class="${className}">${cached}</div><!--mermaid-end-->`
+            return protectHtml(`<div class="${className}">${cached}</div>`)
           }
 
           // Without a DOM there is no hydration step to fill the placeholder (Node,
@@ -148,14 +149,14 @@ export function markedMermaid(options?: MermaidOptionsSource): MarkedExtension {
           // can still render it, and a plain-text copy reads as code instead of
           // "Loading Mermaid…".
           if (typeof window === `undefined`) {
-            return `<!--mermaid-start--><pre class="mermaid" ${diagramStateAttr(MD_DIAGRAM_STATE.loading)}>${escapeHtml(code)}</pre><!--mermaid-end-->`
+            return protectHtml(`<pre class="mermaid" ${diagramStateAttr(MD_DIAGRAM_STATE.loading)}>${escapeHtml(code)}</pre>`)
           }
 
           const id = `mermaid-${cacheKey}`
           renderMermaid(id, code, cacheKey, themeMode)
 
           const messages = getDiagramMessages()
-          return `<!--mermaid-start--><div id="${id}" class="${className}" ${diagramStateAttr(MD_DIAGRAM_STATE.loading)}>${messages.mermaidLoading}</div><!--mermaid-end-->`
+          return protectHtml(`<div id="${id}" class="${className}" ${diagramStateAttr(MD_DIAGRAM_STATE.loading)}>${messages.mermaidLoading}</div>`)
         }),
       },
     ],
