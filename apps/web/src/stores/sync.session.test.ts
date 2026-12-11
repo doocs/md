@@ -89,7 +89,7 @@ describe(`sync session`, () => {
     vi.stubGlobal(`watch`, vi.fn())
     vi.stubGlobal(`defineStore`, (_name: string, setup: () => unknown) => () => setup())
     const mod = await import(`./sync`)
-    useSyncStore = mod.useSyncStore as typeof useSyncStore
+    useSyncStore = mod.useSyncStore as unknown as typeof useSyncStore
   })
 
   it(`does not commit or restore status after logout during a push`, async () => {
