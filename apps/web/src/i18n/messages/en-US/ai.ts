@@ -82,6 +82,7 @@ export default {
     },
     toolbox: {
       title: `AI Toolbox`,
+      description: `Polish, translate, summarize, or otherwise process the selected text`,
       configParams: `Settings`,
       selectAction: `Select action`,
       selectActionPlaceholder: `Choose an action`,
@@ -111,6 +112,7 @@ export default {
     },
     quickCommand: {
       title: `Manage quick commands`,
+      description: `Add, edit, or delete quick commands used in chat`,
       namePlaceholder: `Command name`,
       templatePlaceholder: `Template with {'{'}{'{'}sel{'}'}{'}'} placeholder`,
       nameExamplePlaceholder: `Command name (e.g. Rewrite as SEO copy)`,

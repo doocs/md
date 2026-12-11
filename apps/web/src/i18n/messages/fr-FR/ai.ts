@@ -82,6 +82,7 @@ export default {
     },
     toolbox: {
       title: `Boîte à outils AI`,
+      description: `Relisez, traduisez, résumez ou transformez le texte sélectionné`,
       configParams: `Réglages`,
       selectAction: `Choisir une action`,
       selectActionPlaceholder: `Choisis une action`,
@@ -111,6 +112,7 @@ export default {
     },
     quickCommand: {
       title: `Gérer les commandes rapides`,
+      description: `Ajoutez, modifiez ou supprimez les commandes rapides du chat`,
       namePlaceholder: `Nom de la commande`,
       templatePlaceholder: `Modèle avec le marqueur {'{'}{'{'}sel{'}'}{'}'}`,
       nameExamplePlaceholder: `Nom de la commande (p. ex. Réécrire en texte SEO)`,

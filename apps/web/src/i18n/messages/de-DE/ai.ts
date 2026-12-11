@@ -82,6 +82,7 @@ export default {
     },
     toolbox: {
       title: `AI-Werkzeugkiste`,
+      description: `Ausgewählten Text überarbeiten, übersetzen, zusammenfassen oder anderweitig bearbeiten`,
       configParams: `Einstellungen`,
       selectAction: `Aktion wählen`,
       selectActionPlaceholder: `Aktion auswählen`,
@@ -111,6 +112,7 @@ export default {
     },
     quickCommand: {
       title: `Kurzbefehle verwalten`,
+      description: `Kurzbefehle für den Chat hinzufügen, bearbeiten oder löschen`,
       namePlaceholder: `Befehlsname`,
       templatePlaceholder: `Vorlage mit Platzhalter {'{'}{'{'}sel{'}'}{'}'}`,
       nameExamplePlaceholder: `Befehlsname (z. B. Als SEO-Text umschreiben)`,

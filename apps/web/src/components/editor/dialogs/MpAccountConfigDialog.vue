@@ -96,6 +96,9 @@ function submit(formValues: GenericObject) {
     <DialogContent class="!w-[750px] !max-w-[95vw] max-h-[85vh] flex flex-col overflow-hidden">
       <DialogHeader>
         <DialogTitle>{{ isEditing ? t('mpAccount.editTitle') : t('mpAccount.addTitle') }}</DialogTitle>
+        <DialogDescription class="sr-only">
+          {{ t('mpAccount.description') }}
+        </DialogDescription>
       </DialogHeader>
 
       <Form

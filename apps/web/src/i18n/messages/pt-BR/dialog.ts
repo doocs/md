@@ -217,6 +217,7 @@ export default {
   },
   postTask: {
     title: `Enviar tarefa de publicação`,
+    description: `Acompanhe o progresso da publicação enquanto o artigo é sincronizado com cada plataforma`,
     waiting: `Aguardando publicação…`,
     publishing: `Publicando`,
     syncFailed: `Falha na sincronização: {error}`,

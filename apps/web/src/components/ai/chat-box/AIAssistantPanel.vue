@@ -16,11 +16,7 @@ import {
 } from '@lucide/vue'
 import { uuidv4 } from '@md/shared/utils/uuid'
 import { Button } from '@/components/ui/button'
-import {
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogHeader } from '@/components/ui/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -420,7 +416,9 @@ async function sendMessage() {
   <div class="ai-panel-body flex flex-1 flex-col min-h-0">
     <DialogHeader class="space-y-1 flex flex-col items-start">
       <div class="space-x-1 flex items-center">
-        <DialogTitle>{{ t('ai.chat.title') }}</DialogTitle>
+        <p aria-hidden="true" class="text-lg font-semibold leading-none tracking-tight">
+          {{ t('ai.chat.title') }}
+        </p>
 
         <Button
           :title="configVisible ? t('ai.chat.title') : t('ai.chat.configParams')"
@@ -505,9 +503,9 @@ async function sendMessage() {
           <Trash2 class="h-4 w-4" />
         </Button>
       </div>
-      <DialogDescription class="text-muted-foreground text-sm">
+      <p aria-hidden="true" class="text-sm text-muted-foreground">
         {{ t('ai.chat.description') }}
-      </DialogDescription>
+      </p>
     </DialogHeader>
 
     <div

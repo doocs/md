@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Bot, Image as ImageIcon, Wand2 } from '@lucide/vue'
 import { defineAsyncComponent } from 'vue'
-import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { useEditorStore } from '@/stores/editor'
 import { useUIStore } from '@/stores/ui'
 import { AIPolishPopover } from './tool-box'
@@ -299,6 +299,13 @@ onMounted(() => {
         class="bg-card text-card-foreground flex h-dvh max-h-dvh w-full min-h-0 flex-col overflow-hidden rounded-none shadow-xl sm:h-[80vh] sm:max-h-[80vh] sm:max-w-2xl sm:rounded-xl"
         @open-auto-focus="onAIPanelAutoFocus"
       >
+        <!-- Present before the async panel mounts, or reka-ui warns that the dialog has no name. -->
+        <DialogTitle class="sr-only">
+          {{ t(aiPanelMode === 'image' ? 'ai.image.title' : 'ai.chat.title') }}
+        </DialogTitle>
+        <DialogDescription class="sr-only">
+          {{ t(aiPanelMode === 'image' ? 'ai.image.description' : 'ai.chat.description') }}
+        </DialogDescription>
         <Transition name="ai-panel-switch" mode="out-in">
           <AIAssistantPanel v-if="aiPanelMode === 'chat'" key="chat" />
           <AIImageGeneratorPanel v-else key="image" />

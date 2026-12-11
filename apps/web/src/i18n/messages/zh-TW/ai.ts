@@ -82,6 +82,7 @@ export default {
     },
     toolbox: {
       title: `AI 工具箱`,
+      description: `對選取文字進行潤色、翻譯、總結或其他處理`,
       configParams: `配置引數`,
       selectAction: `選擇操作`,
       selectActionPlaceholder: `請選擇要執行的操作`,
@@ -111,6 +112,7 @@ export default {
     },
     quickCommand: {
       title: `管理快捷指令`,
+      description: `新增、編輯或刪除對話中的快捷指令`,
       namePlaceholder: `指令名稱`,
       templatePlaceholder: `模板內容，支援 {'{'}{'{'}sel{'}'}{'}'} 佔位`,
       nameExamplePlaceholder: `指令名稱 (如：改寫為 SEO 文案)`,

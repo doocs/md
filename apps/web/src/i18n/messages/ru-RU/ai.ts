@@ -82,6 +82,7 @@ export default {
     },
     toolbox: {
       title: `Панель инструментов AI`,
+      description: `Отредактируйте, переведите, кратко изложите или иначе обработайте выделенный текст`,
       configParams: `Настройки`,
       selectAction: `Выберите действие`,
       selectActionPlaceholder: `Выберите действие`,
@@ -111,6 +112,7 @@ export default {
     },
     quickCommand: {
       title: `Быстрые команды`,
+      description: `Добавляйте, изменяйте или удаляйте быстрые команды чата`,
       namePlaceholder: `Название команды`,
       templatePlaceholder: `Шаблон с заполнителем {'{'}{'{'}sel{'}'}{'}'}`,
       nameExamplePlaceholder: `Название команды (например, Переписать как SEO-текст)`,

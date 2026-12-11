@@ -12,11 +12,7 @@ import {
 } from '@lucide/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
-import {
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogHeader } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { buildAIHeaders, resolveEndpointUrl } from '@/composables/useAIFetch'
 import { prepareModalOverlayFocus } from '@/lib/a11y/dialog-focus'
@@ -439,7 +435,9 @@ function getTimeRemainingClass(index: number): string {
   <div class="ai-panel-body flex h-full min-h-0 flex-1 flex-col overflow-hidden">
     <DialogHeader class="shrink-0 space-y-1 flex flex-col items-start pr-8">
       <div class="space-x-1 flex items-center">
-        <DialogTitle>{{ t('ai.image.title') }}</DialogTitle>
+        <p aria-hidden="true" class="text-lg font-semibold leading-none tracking-tight">
+          {{ t('ai.image.title') }}
+        </p>
 
         <Button
           :title="configVisible ? t('ai.image.title') : t('ai.image.configParams')"
@@ -472,9 +470,9 @@ function getTimeRemainingClass(index: number): string {
           <Trash2 class="h-4 w-4" />
         </Button>
       </div>
-      <DialogDescription class="text-muted-foreground text-sm">
+      <p aria-hidden="true" class="text-sm text-muted-foreground">
         {{ t('ai.image.description') }}
-      </DialogDescription>
+      </p>
     </DialogHeader>
 
     <div

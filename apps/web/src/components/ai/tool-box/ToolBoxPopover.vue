@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
@@ -246,6 +247,9 @@ defineExpose({ dialogVisible, runAIAction, replaceText, show, close, stopAI })
       <DialogHeader class="space-y-1 flex flex-col items-start px-6 pt-6 pb-4">
         <div class="space-x-1 flex items-center">
           <DialogTitle>{{ t('ai.toolbox.title') }}</DialogTitle>
+          <DialogDescription class="sr-only">
+            {{ t('ai.toolbox.description') }}
+          </DialogDescription>
 
           <Button
             :title="configVisible ? t('ai.toolbox.title') : t('ai.chat.configParams')"
