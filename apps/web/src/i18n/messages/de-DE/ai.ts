@@ -46,6 +46,7 @@ export default {
       chat: `AI-Chat`,
       clearImages: `Bilder leeren`,
       description: `Erzeuge Bilder aus Textbeschreibungen mit AI`,
+      empty: `Noch keine Bilder. Beschreibe deine Idee, um loszulegen.`,
       generating: `Bild wird erzeugt...`,
       cancelGeneration: `Abbrechen`,
       previous: `Zurück`,
@@ -81,6 +82,7 @@ export default {
     },
     toolbox: {
       title: `AI-Werkzeugkiste`,
+      description: `Ausgewählten Text überarbeiten, übersetzen, zusammenfassen oder anderweitig bearbeiten`,
       configParams: `Einstellungen`,
       selectAction: `Aktion wählen`,
       selectActionPlaceholder: `Aktion auswählen`,
@@ -110,6 +112,7 @@ export default {
     },
     quickCommand: {
       title: `Kurzbefehle verwalten`,
+      description: `Kurzbefehle für den Chat hinzufügen, bearbeiten oder löschen`,
       namePlaceholder: `Befehlsname`,
       templatePlaceholder: `Vorlage mit Platzhalter {'{'}{'{'}sel{'}'}{'}'}`,
       nameExamplePlaceholder: `Befehlsname (z. B. Als SEO-Text umschreiben)`,

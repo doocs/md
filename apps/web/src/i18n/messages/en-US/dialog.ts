@@ -217,6 +217,7 @@ export default {
   },
   postTask: {
     title: `Submit publish task`,
+    description: `Track publish progress as the article syncs to each platform`,
     waiting: `Waiting to publish…`,
     publishing: `Publishing`,
     syncFailed: `Sync failed: {error}`,

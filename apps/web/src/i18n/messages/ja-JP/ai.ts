@@ -46,6 +46,7 @@ export default {
       chat: `AI チャット`,
       clearImages: `画像をクリア`,
       description: `テキストの説明から AI で画像を生成`,
+      empty: `まだ画像がありません。説明を入力して作成を始めましょう。`,
       generating: `画像を生成中...`,
       cancelGeneration: `キャンセル`,
       previous: `前へ`,
@@ -81,6 +82,7 @@ export default {
     },
     toolbox: {
       title: `AI ツールボックス`,
+      description: `選択したテキストを推敲、翻訳、要約、またはその他の方法で処理します`,
       configParams: `設定`,
       selectAction: `操作を選択`,
       selectActionPlaceholder: `操作を選んでください`,
@@ -110,6 +112,7 @@ export default {
     },
     quickCommand: {
       title: `クイックコマンドを管理`,
+      description: `チャットで使うクイックコマンドを追加、編集、削除します`,
       namePlaceholder: `コマンド名`,
       templatePlaceholder: `{'{'}{'{'}sel{'}'}{'}'} プレースホルダー付きテンプレート`,
       nameExamplePlaceholder: `コマンド名（例: SEO コピーに書き換え）`,

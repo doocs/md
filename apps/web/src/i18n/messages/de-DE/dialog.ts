@@ -217,6 +217,7 @@ export default {
   },
   postTask: {
     title: `Veröffentlichungsauftrag senden`,
+    description: `Veröffentlichungsfortschritt anzeigen, während der Artikel mit jeder Plattform synchronisiert wird`,
     waiting: `Warte auf die Veröffentlichung…`,
     publishing: `Wird veröffentlicht`,
     syncFailed: `Abgleich fehlgeschlagen: {error}`,
