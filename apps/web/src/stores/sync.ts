@@ -1,4 +1,4 @@
-import type { SyncDocument } from '@/services/sync/types'
+import type { SyncDocument, SyncSetting } from '@/services/sync/types'
 import { t } from '@/i18n/translate'
 import { postSignature } from '@/lib/post-signature'
 import { ApiError } from '@/services/account/client'
@@ -7,11 +7,12 @@ import { hydrateSyncedSettings } from '@/services/sync/hydrate'
 import { mergeRemoteIntoLocal, postToDoc, toMs } from '@/services/sync/merge'
 import { isProPlan, SYNC_DEBOUNCE_MS_PRO, SYNC_PRO_ENABLED } from '@/services/sync/plan'
 import { buildPushBatches } from '@/services/sync/push-batch'
-import { applyRemoteSettings, collectChangedSettings } from '@/services/sync/settings'
+import { applyRemoteSettings, clearSettingsSyncState, collectChangedSettings } from '@/services/sync/settings'
 import { store } from '@/storage'
 import { addPrefix } from '@/storage/prefix'
 import { safeGetItem, safeRemoveItem, safeSetItem } from '@/storage/safe-access'
 import { useAuthStore } from '@/stores/auth'
+import { useEditorStore } from '@/stores/editor'
 import { usePostStore } from '@/stores/post'
 
 export type SyncStatus = 'idle' | 'syncing' | 'error'
@@ -38,6 +39,7 @@ function writeSyncedIds(ids: string[]): void {
 export const useSyncStore = defineStore(`sync`, () => {
   const authStore = useAuthStore()
   const postStore = usePostStore()
+  const editorStore = useEditorStore()
 
   const status = ref<SyncStatus>(`idle`)
   const lastError = ref<string>(``)
@@ -46,6 +48,9 @@ export const useSyncStore = defineStore(`sync`, () => {
 
   let cursor = 0
   let debounceTimer: ReturnType<typeof setTimeout> | null = null
+  // Bumped on logout so a sync that is already awaiting a request cannot
+  // write the previous account's cursor, status, or settings snapshot.
+  let syncGeneration = 0
 
   const isAvailable = computed(() => isSyncConfigured() && authStore.isLoggedIn)
   const isSyncing = computed(() => status.value === `syncing`)
@@ -114,7 +119,7 @@ export const useSyncStore = defineStore(`sync`, () => {
 
   async function pushInBatches(
     documents: SyncDocument[],
-    settings: ReturnType<typeof collectChangedSettings>,
+    settings: SyncSetting[],
   ): Promise<number> {
     let nextCursor = 0
     for (const batch of buildPushBatches(documents, settings)) {
@@ -124,45 +129,79 @@ export const useSyncStore = defineStore(`sync`, () => {
     return nextCursor
   }
 
+  function syncWasReset(session: number): boolean {
+    return session !== syncGeneration
+  }
+
   async function sync(): Promise<void> {
     if (!isAvailable.value || status.value === `syncing`)
       return
 
+    const session = syncGeneration
     status.value = `syncing`
     lastError.value = ``
 
     try {
+      // The editor commits text after a debounce. Flush first so this sync
+      // pushes what is on screen.
+      editorStore.flushContentToPostStore()
+
       const tombstones = collectLocalDocuments().filter(doc => doc.deleted)
-      if (tombstones.length)
-        cursor = Math.max(cursor, await pushInBatches(tombstones, []))
+      if (tombstones.length) {
+        const pushed = await pushInBatches(tombstones, [])
+        if (syncWasReset(session))
+          return
+        cursor = Math.max(cursor, pushed)
+      }
 
       const pulled = await authStore.syncClient.pull(cursor)
+      if (syncWasReset(session))
+        return
 
       if (pulled.documents.length) {
         const { posts, changed } = mergeRemoteIntoLocal(postStore.posts, pulled.documents)
         if (changed)
           await postStore.replacePostsAndPersist(posts)
+        if (syncWasReset(session))
+          return
       }
 
       if (pulled.settings.length) {
         const { keys } = await applyRemoteSettings(pulled.settings)
+        if (syncWasReset(session))
+          return
         if (keys.length)
           await hydrateSyncedSettings(keys)
+        if (syncWasReset(session))
+          return
       }
 
       cursor = Math.max(cursor, pulled.cursor)
 
       const documents = collectLocalDocuments()
-      const settings = collectChangedSettings()
-      if (documents.length || settings.length)
-        cursor = Math.max(cursor, await pushInBatches(documents, settings))
+      const collected = collectChangedSettings()
+      const settings = collected.settings
+      if (documents.length || settings.length) {
+        const pushed = await pushInBatches(documents, settings)
+        if (syncWasReset(session))
+          return
+        cursor = Math.max(cursor, pushed)
+      }
+      if (settings.length)
+        await collected.commit(() => !syncWasReset(session))
+      if (syncWasReset(session))
+        return
 
       writeSyncedIds(postStore.posts.map(p => p.id))
       await postStore.persistImmediately()
+      if (syncWasReset(session))
+        return
       lastSyncAt.value = Date.now()
       status.value = `idle`
     }
     catch (e) {
+      if (syncWasReset(session))
+        return
       status.value = `error`
       lastError.value = formatSyncError(e)
     }
@@ -199,12 +238,23 @@ export const useSyncStore = defineStore(`sync`, () => {
   }
 
   function reset(): void {
+    syncGeneration++
     cursor = 0
     lastSyncAt.value = 0
     status.value = `idle`
     safeRemoveItem(SYNCED_IDS_KEY)
-    safeRemoveItem(addPrefix(`sync_settings_meta`))
+    clearSettingsSyncState()
   }
+
+  // Manual logout and a 401 both clear the token. Drop the previous account's
+  // cursor and settings snapshot so the next login does not resume it.
+  watch(
+    () => authStore.isLoggedIn,
+    (loggedIn, wasLoggedIn) => {
+      if (wasLoggedIn && !loggedIn)
+        reset()
+    },
+  )
 
   return {
     status,

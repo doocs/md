@@ -9,6 +9,7 @@ import { documentRepo, getLoadedDocuments, store } from '@/storage'
 import { addPrefix } from '@/storage/prefix'
 import { clearDocumentsPagehideBackup, writeDocumentsPagehideBackup } from '@/storage/repositories/documents-backup'
 import { useEditorStore } from '@/stores/editor'
+import { resolveCurrentPostId } from '@/stores/post-current'
 
 export type { Post } from '@/types/post'
 
@@ -120,8 +121,7 @@ export const usePostStore = defineStore(`post`, () => {
   onBeforeMount(() => {
     posts.value = normalizePosts(posts.value)
 
-    if (!currentPostId.value || !posts.value.some(p => p.id === currentPostId.value))
-      currentPostId.value = posts.value[0]?.id ?? ``
+    currentPostId.value = resolveCurrentPostId(currentPostId.value, posts.value)
 
     if (!loaded?.length)
       void documentRepo.saveAll(posts.value)
@@ -159,6 +159,7 @@ export const usePostStore = defineStore(`post`, () => {
     persistDirty.cancel()
     dirtyPostIds.clear()
     posts.value = normalizePosts(nextPosts)
+    currentPostId.value = resolveCurrentPostId(currentPostId.value, posts.value)
     void documentRepo.saveAll(posts.value)
   }
 
@@ -167,6 +168,7 @@ export const usePostStore = defineStore(`post`, () => {
     persistDirty.cancel()
     dirtyPostIds.clear()
     posts.value = normalizePosts(nextPosts)
+    currentPostId.value = resolveCurrentPostId(currentPostId.value, posts.value)
     await documentRepo.saveAll(posts.value)
   }
 
