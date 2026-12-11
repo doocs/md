@@ -37,7 +37,7 @@
 - 支持标准 Markdown 语法及数学公式（KaTeX）
 - 支持 Mermaid 图表、PlantUML、[GFM 警告块](https://github.com/orgs/community/discussions/16925)
 - 支持 Ruby 注音扩展，格式兼容 `[文字]{注音}` 与 `[文字]^(注音)`
-- 代码块提供多种高亮主题，可自定义主题色与 CSS 样式
+- 代码块提供多种高亮主题，可自定义主题色与 CSS 样式（[自定义列表样式](/docs/custom-css.md)）
 - 内置本地草稿管理，支持内容自动保存
 - 登录账户后可同步编辑器偏好（[云同步说明](/docs/cloud-sync.md)）
 - 支持多种图床（GitHub、阿里云、腾讯云、七牛云、MinIO、S3、Cloudflare R2 等）
