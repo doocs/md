@@ -1,0 +1,1 @@
+import{St as e,_ as t}from"./md-vendor_vue-Jic9SSaG.js";import{h as n}from"./md-vendor_vueuse-BtemCLy4.js";function r(r){return t(()=>!e(r)||!!n(r)?.closest(`form`))}export{r as t};
