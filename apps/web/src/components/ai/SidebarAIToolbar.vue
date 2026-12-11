@@ -296,7 +296,7 @@ onMounted(() => {
 
     <Dialog v-model:open="aiPanelOpen">
       <DialogContent
-        class="bg-card text-card-foreground h-dvh max-h-dvh w-full flex flex-col rounded-none shadow-xl sm:h-[80vh] sm:max-h-[80vh] sm:max-w-2xl sm:rounded-xl"
+        class="bg-card text-card-foreground flex h-dvh max-h-dvh w-full min-h-0 flex-col overflow-hidden rounded-none shadow-xl sm:h-[80vh] sm:max-h-[80vh] sm:max-w-2xl sm:rounded-xl"
         @open-auto-focus="onAIPanelAutoFocus"
       >
         <Transition name="ai-panel-switch" mode="out-in">
