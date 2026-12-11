@@ -10,15 +10,9 @@ import {
   Trash2,
   X,
 } from '@lucide/vue'
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogHeader } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { buildAIHeaders, resolveEndpointUrl } from '@/composables/useAIFetch'
 import { prepareModalOverlayFocus } from '@/lib/a11y/dialog-focus'
@@ -30,10 +24,6 @@ import { useEditorStore } from '@/stores/editor'
 import { useUIStore } from '@/stores/ui'
 import AIImageConfig from './AIImageConfig.vue'
 
-const props = defineProps<{ open: boolean }>()
-
-const emit = defineEmits([`update:open`])
-
 const { t } = useI18n()
 
 /** Image URL expiry: 1 hour (ms) */
@@ -42,16 +32,7 @@ const EXPIRY_TIME = 60 * 60 * 1000
 const editorStore = useEditorStore()
 const { editor } = storeToRefs(editorStore)
 const uiStore = useUIStore()
-const { toggleAIDialog } = uiStore
-
-const dialogVisible = ref(props.open)
-watch(() => props.open, (val) => {
-  dialogVisible.value = val
-  if (val) {
-    cleanExpiredImages()
-  }
-})
-watch(dialogVisible, val => emit(`update:open`, val))
+const { toggleAIDialog, closeAIPanel } = uiStore
 
 const configVisible = ref(false)
 const loading = ref(false)
@@ -171,10 +152,7 @@ function handleConfigSaved() {
 }
 
 function switchToChat() {
-  emit(`update:open`, false)
-  setTimeout(() => {
-    toggleAIDialog(true)
-  }, 100)
+  toggleAIDialog(true)
 }
 
 function handleKeydown(e: KeyboardEvent) {
@@ -374,7 +352,7 @@ function insertImageToCursor(imageUrl: string) {
 
     toast.success(t(`ai.image.insertedToEditor`))
 
-    dialogVisible.value = false
+    closeAIPanel()
   }
   catch {
     toast.error(t(`ai.image.insertFailed`))
@@ -427,6 +405,8 @@ function getTimeRemaining(index: number): string {
   }
 }
 
+const showImageStage = computed(() => loading.value || generatedImages.value.length > 0)
+
 function getTimeRemainingClass(index: number): string {
   if (!imageTimestamps.value[index]) {
     return `text-muted-foreground`
@@ -452,188 +432,204 @@ function getTimeRemainingClass(index: number): string {
 </script>
 
 <template>
-  <Dialog v-model:open="dialogVisible">
-    <DialogContent
-      class="bg-card text-card-foreground flex flex-col w-[95vw] max-h-[90vh] sm:max-h-[85vh] sm:max-w-4xl overflow-y-auto"
-    >
-      <DialogHeader class="space-y-1 flex flex-col items-start">
-        <div class="space-x-1 flex items-center">
-          <DialogTitle>{{ t('ai.image.title') }}</DialogTitle>
+  <div class="ai-panel-body flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+    <DialogHeader class="shrink-0 space-y-1 flex flex-col items-start pr-8">
+      <div class="space-x-1 flex items-center">
+        <p aria-hidden="true" class="text-lg font-semibold leading-none tracking-tight">
+          {{ t('ai.image.title') }}
+        </p>
 
-          <Button
-            :title="configVisible ? t('ai.image.title') : t('ai.image.configParams')"
-            :aria-label="configVisible ? t('ai.image.title') : t('ai.image.configParams')"
-            variant="ghost"
-            size="icon"
-            @click="configVisible = !configVisible"
-          >
-            <ImageIcon v-if="configVisible" class="h-4 w-4" />
-            <Settings v-else class="h-4 w-4" />
-          </Button>
+        <Button
+          :title="configVisible ? t('ai.image.title') : t('ai.image.configParams')"
+          :aria-label="configVisible ? t('ai.image.title') : t('ai.image.configParams')"
+          variant="ghost"
+          size="icon"
+          @click="configVisible = !configVisible"
+        >
+          <ImageIcon v-if="configVisible" class="h-4 w-4" />
+          <Settings v-else class="h-4 w-4" />
+        </Button>
 
-          <Button
-            :title="t('ai.image.chat')"
-            :aria-label="t('ai.image.chat')"
-            variant="ghost"
-            size="icon"
-            @click="switchToChat()"
-          >
-            <MessageCircle class="h-4 w-4" />
-          </Button>
+        <Button
+          :title="t('ai.image.chat')"
+          :aria-label="t('ai.image.chat')"
+          variant="ghost"
+          size="icon"
+          @click="switchToChat()"
+        >
+          <MessageCircle class="h-4 w-4" />
+        </Button>
 
-          <Button
-            :title="t('ai.image.clearImages')"
-            :aria-label="t('ai.image.clearImages')"
-            variant="ghost"
-            size="icon"
-            @click="clearImages"
-          >
-            <Trash2 class="h-4 w-4" />
-          </Button>
-        </div>
-        <DialogDescription class="text-muted-foreground text-sm">
-          {{ t('ai.image.description') }}
-        </DialogDescription>
-      </DialogHeader>
-
-      <div
-        v-if="configVisible"
-        class="mb-4 w-full border rounded-md p-4 max-h-[60vh] overflow-y-auto flex-shrink-0"
-      >
-        <AIImageConfig @saved="handleConfigSaved" />
+        <Button
+          :title="t('ai.image.clearImages')"
+          :aria-label="t('ai.image.clearImages')"
+          variant="ghost"
+          size="icon"
+          @click="clearImages"
+        >
+          <Trash2 class="h-4 w-4" />
+        </Button>
       </div>
+      <p aria-hidden="true" class="text-sm text-muted-foreground">
+        {{ t('ai.image.description') }}
+      </p>
+    </DialogHeader>
 
+    <div
+      v-if="configVisible"
+      class="mt-4 w-full min-h-0 flex-1 overflow-y-auto rounded-xl border p-4"
+    >
+      <AIImageConfig @saved="handleConfigSaved" />
+    </div>
+
+    <div v-else class="mt-4 flex min-h-0 flex-1 flex-col gap-4">
       <div
-        v-if="!configVisible && (loading || generatedImages.length > 0)"
-        class="flex flex-col space-y-4 flex-shrink-0"
+        class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-muted/30"
+        :class="showImageStage ? 'border-border' : 'border-dashed'"
       >
-        <div class="flex items-center justify-center bg-gray-50 dark:bg-gray-800 rounded-lg min-h-[250px] sm:min-h-[300px]">
-          <div v-if="loading" class="flex flex-col items-center gap-4">
-            <Loader2 class="h-8 w-8 animate-spin text-primary" />
-            <p class="text-sm text-muted-foreground">
-              {{ t('ai.image.generating') }}
-            </p>
+        <div
+          v-if="!showImageStage"
+          class="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-8 text-center"
+        >
+          <ImageIcon class="h-10 w-10 text-muted-foreground/50" />
+          <p class="text-sm text-muted-foreground">
+            {{ t('ai.image.empty') }}
+          </p>
+        </div>
+
+        <template v-else>
+          <div
+            v-if="!loading && generatedImages.length > 1"
+            class="flex shrink-0 items-center justify-between gap-2 border-b border-border px-3 py-2"
+          >
             <Button
               variant="outline"
               size="sm"
-              @click="cancelGeneration"
+              :disabled="currentImageIndex <= 0"
+              @click="previousImage"
             >
-              {{ t('ai.image.cancelGeneration') }}
+              {{ t('ai.image.previous') }}
+            </Button>
+            <span class="text-sm text-muted-foreground">
+              {{ currentImageIndex + 1 }} / {{ generatedImages.length }}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="currentImageIndex >= generatedImages.length - 1"
+              @click="nextImage"
+            >
+              {{ t('ai.image.next') }}
             </Button>
           </div>
 
-          <div v-else-if="generatedImages.length > 0" class="w-full flex flex-col space-y-3">
-            <div v-if="generatedImages.length > 1" class="flex items-center justify-between p-2 bg-muted/20 rounded">
+          <div class="relative min-h-0 flex-1">
+            <div v-if="loading" class="absolute inset-0 flex flex-col items-center justify-center gap-4">
+              <Loader2 class="h-8 w-8 animate-spin text-primary" />
+              <p class="text-sm text-muted-foreground">
+                {{ t('ai.image.generating') }}
+              </p>
               <Button
                 variant="outline"
                 size="sm"
-                :disabled="currentImageIndex <= 0"
-                @click="previousImage"
+                @click="cancelGeneration"
               >
-                {{ t('ai.image.previous') }}
-              </Button>
-              <span class="text-sm text-muted-foreground">
-                {{ currentImageIndex + 1 }} / {{ generatedImages.length }}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                :disabled="currentImageIndex >= generatedImages.length - 1"
-                @click="nextImage"
-              >
-                {{ t('ai.image.next') }}
+                {{ t('ai.image.cancelGeneration') }}
               </Button>
             </div>
 
-            <div class="flex items-center justify-center p-2 sm:p-4">
-              <div
-                role="button"
-                tabindex="0"
-                class="relative group cursor-pointer max-w-lg inline-flex justify-center"
-                :aria-label="t('ai.image.clickToViewLarge')"
-                @click="viewFullImage(generatedImages[currentImageIndex])"
-                @keydown.enter.prevent="viewFullImage(generatedImages[currentImageIndex])"
-                @keydown.space.prevent="viewFullImage(generatedImages[currentImageIndex])"
+            <div
+              v-else
+              role="button"
+              tabindex="0"
+              class="image-well group"
+              :aria-label="t('ai.image.clickToViewLarge')"
+              @click="viewFullImage(generatedImages[currentImageIndex])"
+              @keydown.enter.prevent="viewFullImage(generatedImages[currentImageIndex])"
+              @keydown.space.prevent="viewFullImage(generatedImages[currentImageIndex])"
+            >
+              <img
+                :src="generatedImages[currentImageIndex]"
+                alt=""
+                aria-hidden="true"
+                class="image-well__img"
               >
-                <img
-                  :src="generatedImages[currentImageIndex]"
-                  alt=""
-                  aria-hidden="true"
-                  class="max-w-full h-[300px] object-contain rounded-lg shadow-lg border border-border transition-transform hover:scale-105"
-                >
-                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                  <div class="bg-black/70 text-white px-3 py-1 rounded-md text-sm">
-                    {{ t('ai.image.clickToViewLarge') }}
-                  </div>
+              <div class="image-well__hint">
+                <div class="bg-black/70 text-white px-3 py-1 rounded-md text-sm">
+                  {{ t('ai.image.clickToViewLarge') }}
                 </div>
               </div>
             </div>
-
-            <div class="px-2 sm:px-4 py-2 bg-muted/10 rounded space-y-1">
-              <p class="text-xs text-muted-foreground text-center">
-                {{ t('ai.image.size') }}: {{ size }}
-              </p>
-              <div class="text-xs text-muted-foreground break-words text-center">
-                <span class="font-medium">{{ t('ai.image.prompt') }}:</span>
-                <span class="ml-1">{{ imagePrompts[currentImageIndex] || t('ai.image.noPrompt') }}</span>
-              </div>
-              <div class="text-xs text-muted-foreground text-center">
-                <span class="font-medium">{{ t('ai.image.remainingValidity') }}:</span>
-                <span class="ml-1" :class="getTimeRemainingClass(currentImageIndex)">
-                  {{ getTimeRemaining(currentImageIndex) }}
-                </span>
-                <span class="font-medium">{{ t('ai.image.downloadReminder') }}</span>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap justify-center gap-2 p-2 sm:p-4 bg-muted/20 border-t border-border rounded-b-lg">
-              <Button
-                variant="outline"
-                size="sm"
-                class="flex-shrink-0 bg-background text-xs sm:text-sm"
-                @click="insertImageToCursor(generatedImages[currentImageIndex])"
-              >
-                <ImageIcon class="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                {{ t('common.insert') }}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                class="flex-shrink-0 bg-background text-xs sm:text-sm"
-                @click="downloadImage(generatedImages[currentImageIndex], currentImageIndex)"
-              >
-                <Download class="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                {{ t('common.download') }}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                class="flex-shrink-0 bg-background text-xs sm:text-sm"
-                @click="copyImageUrl(generatedImages[currentImageIndex])"
-              >
-                <Copy class="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                {{ t('common.copy') }}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                class="flex-shrink-0 bg-background text-xs sm:text-sm"
-                @click="regenerateImage"
-              >
-                <RefreshCcw class="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                {{ t('ai.image.regenerate') }}
-              </Button>
-            </div>
           </div>
-        </div>
+
+          <div v-if="!loading" class="shrink-0 space-y-1 border-t border-border px-4 py-2.5 text-center">
+            <p class="text-xs text-muted-foreground">
+              {{ t('ai.image.size') }}: {{ size }}
+            </p>
+            <p class="line-clamp-2 break-words text-xs text-muted-foreground">
+              <span class="font-medium">{{ t('ai.image.prompt') }}:</span>
+              <span class="ml-1">{{ imagePrompts[currentImageIndex] || t('ai.image.noPrompt') }}</span>
+            </p>
+            <p class="text-xs text-muted-foreground">
+              <span class="font-medium">{{ t('ai.image.remainingValidity') }}:</span>
+              <span class="ml-1" :class="getTimeRemainingClass(currentImageIndex)">
+                {{ getTimeRemaining(currentImageIndex) }}
+              </span>
+              <span class="font-medium">{{ t('ai.image.downloadReminder') }}</span>
+            </p>
+          </div>
+
+          <div
+            v-if="!loading"
+            class="flex shrink-0 flex-wrap justify-center gap-2 border-t border-border bg-background/70 px-3 py-2.5"
+          >
+            <Button
+              variant="outline"
+              size="sm"
+              class="flex-shrink-0 bg-background text-xs sm:text-sm"
+              @click="insertImageToCursor(generatedImages[currentImageIndex])"
+            >
+              <ImageIcon class="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+              {{ t('common.insert') }}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              class="flex-shrink-0 bg-background text-xs sm:text-sm"
+              @click="downloadImage(generatedImages[currentImageIndex], currentImageIndex)"
+            >
+              <Download class="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+              {{ t('common.download') }}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              class="flex-shrink-0 bg-background text-xs sm:text-sm"
+              @click="copyImageUrl(generatedImages[currentImageIndex])"
+            >
+              <Copy class="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+              {{ t('common.copy') }}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              class="flex-shrink-0 bg-background text-xs sm:text-sm"
+              @click="regenerateImage"
+            >
+              <RefreshCcw class="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+              {{ t('ai.image.regenerate') }}
+            </Button>
+          </div>
+        </template>
       </div>
 
-      <div v-if="!configVisible" class="relative flex-shrink-0 mt-auto">
+      <div class="relative shrink-0">
         <div
           class="bg-background border-border flex flex-col items-baseline gap-2 border rounded-xl px-3 py-2 pr-12 shadow-inner"
         >
           <Textarea
             v-model="prompt"
+            data-ai-panel-input
             :placeholder="t('ai.image.inputPlaceholder')"
             rows="2"
             class="custom-scroll min-h-16 w-full resize-none border-none bg-transparent p-0 focus-visible:outline-hidden focus:outline-hidden focus-visible:ring-0 focus:ring-0 focus-visible:ring-offset-0 focus:ring-offset-0 focus-visible:ring-transparent focus:ring-transparent"
@@ -652,41 +648,41 @@ function getTimeRemainingClass(index: number): string {
           </Button>
         </div>
       </div>
-    </DialogContent>
-  </Dialog>
 
-  <Teleport to="body">
-    <div
-      v-if="previewImageUrl"
-      ref="previewOverlayRef"
-      tabindex="-1"
-      role="dialog"
-      aria-modal="true"
-      :aria-label="t('ai.image.preview')"
-      class="fixed inset-0 z-[1000] bg-black/90 flex items-center justify-center"
-      @click.self="closePreview"
-      @click.stop
-      @pointerdown.stop
-      @keydown.escape.stop="closePreview"
-    >
-      <Button
-        variant="ghost"
-        size="icon"
-        :aria-label="t('ai.image.closePreview')"
-        :title="t('ai.image.closePreview')"
-        class="absolute top-4 right-4 text-white hover:bg-white/20 z-10"
-        @click.stop="closePreview"
-      >
-        <X class="h-6 w-6" />
-      </Button>
-      <img
-        :src="previewImageUrl"
-        :alt="t('ai.image.previewLarge')"
-        class="max-w-[95vw] max-h-[95vh] object-contain"
-        @click.stop="closePreview"
-      >
+      <Teleport to="body">
+        <div
+          v-if="previewImageUrl"
+          ref="previewOverlayRef"
+          tabindex="-1"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="t('ai.image.preview')"
+          class="fixed inset-0 z-[1000] bg-black/90 flex items-center justify-center"
+          @click.self="closePreview"
+          @click.stop
+          @pointerdown.stop
+          @keydown.escape.stop="closePreview"
+        >
+          <Button
+            variant="ghost"
+            size="icon"
+            :aria-label="t('ai.image.closePreview')"
+            :title="t('ai.image.closePreview')"
+            class="absolute top-4 right-4 text-white hover:bg-white/20 z-10"
+            @click.stop="closePreview"
+          >
+            <X class="h-6 w-6" />
+          </Button>
+          <img
+            :src="previewImageUrl"
+            :alt="t('ai.image.previewLarge')"
+            class="max-w-[95vw] max-h-[95vh] object-contain"
+            @click.stop="closePreview"
+          >
+        </div>
+      </Teleport>
     </div>
-  </Teleport>
+  </div>
 </template>
 
 <style scoped>
@@ -718,5 +714,46 @@ html.dark .custom-scroll::-webkit-scrollbar-thumb:hover {
 
 .custom-scroll {
   scrollbar-width: thin;
+}
+
+/* Stage height is leftover dialog space. Pin the image to that box so a fixed
+   height cannot overflow upward and hide the top of the picture. */
+.image-well {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.image-well:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -2px;
+}
+
+.image-well__img {
+  position: absolute;
+  inset: 0.75rem;
+  width: calc(100% - 1.5rem);
+  height: calc(100% - 1.5rem);
+  object-fit: contain;
+  object-position: center;
+  border-radius: 0.5rem;
+}
+
+.image-well__hint {
+  position: absolute;
+  inset: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.image-well:hover .image-well__hint,
+.image-well:focus-visible .image-well__hint {
+  opacity: 1;
+  background-color: rgb(0 0 0 / 0.08);
 }
 </style>

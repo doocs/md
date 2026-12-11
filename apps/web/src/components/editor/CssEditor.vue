@@ -660,10 +660,10 @@ function exportCurrentTheme() {
       <DialogContent class="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>{{ t('cssEditor.tipsTitle') }}</DialogTitle>
+          <DialogDescription class="leading-relaxed">
+            {{ t('cssEditor.editorHint') }}
+          </DialogDescription>
         </DialogHeader>
-        <div class="space-y-3 text-sm text-muted-foreground leading-relaxed">
-          <p>{{ t('cssEditor.editorHint') }}</p>
-        </div>
         <DialogFooter>
           <Button variant="outline" @click="isOpenTipsDialog = false">
             {{ t('common.close') }}

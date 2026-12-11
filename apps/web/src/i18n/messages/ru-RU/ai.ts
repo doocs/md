@@ -46,6 +46,7 @@ export default {
       chat: `Чат AI`,
       clearImages: `Очистить изображения`,
       description: `Создавайте изображения по текстовому описанию с помощью AI`,
+      empty: `Изображений пока нет. Опишите идею, чтобы начать.`,
       generating: `Генерация изображения...`,
       cancelGeneration: `Отмена`,
       previous: `Назад`,
@@ -81,6 +82,7 @@ export default {
     },
     toolbox: {
       title: `Панель инструментов AI`,
+      description: `Отредактируйте, переведите, кратко изложите или иначе обработайте выделенный текст`,
       configParams: `Настройки`,
       selectAction: `Выберите действие`,
       selectActionPlaceholder: `Выберите действие`,
@@ -110,6 +112,7 @@ export default {
     },
     quickCommand: {
       title: `Быстрые команды`,
+      description: `Добавляйте, изменяйте или удаляйте быстрые команды чата`,
       namePlaceholder: `Название команды`,
       templatePlaceholder: `Шаблон с заполнителем {'{'}{'{'}sel{'}'}{'}'}`,
       nameExamplePlaceholder: `Название команды (например, Переписать как SEO-текст)`,

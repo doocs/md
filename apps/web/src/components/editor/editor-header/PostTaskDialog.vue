@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Post } from '@md/shared/types'
 import type { CoseTaskStatus } from '@/types/cose'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { accountHandle } from '@/lib/post/account-label'
 
 const props = defineProps<{
@@ -64,6 +64,9 @@ watch(() => props.open, (newVal) => {
     <DialogContent class="!max-w-[95vw] !w-[min(560px,95vw)] max-h-[85vh] flex flex-col overflow-hidden">
       <DialogHeader>
         <DialogTitle>{{ t('postTask.title') }}</DialogTitle>
+        <DialogDescription class="sr-only">
+          {{ t('postTask.description') }}
+        </DialogDescription>
       </DialogHeader>
 
       <div class="mt-4">

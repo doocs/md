@@ -383,6 +383,7 @@ export default {
   mpAccount: {
     editTitle: `アカウントを編集`,
     addTitle: `アカウントを追加`,
+    description: `アカウントの ID、名前、表示情報を設定します`,
     idLabel: `ID`,
     idPlaceholder: `例: MzIxNjA5ODQ0OQ==`,
     idHelp: `アカウント ID の取得方法は？`,

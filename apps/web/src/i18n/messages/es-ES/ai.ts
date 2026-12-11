@@ -46,6 +46,7 @@ export default {
       chat: `Chat de AI`,
       clearImages: `Limpiar imágenes`,
       description: `Genera imágenes a partir de descripciones de texto con AI`,
+      empty: `Aún no hay imágenes. Describe tu idea para empezar a crear.`,
       generating: `Generando imagen...`,
       cancelGeneration: `Cancelar`,
       previous: `Anterior`,
@@ -81,6 +82,7 @@ export default {
     },
     toolbox: {
       title: `Caja de herramientas de AI`,
+      description: `Pule, traduce, resume o procesa el texto seleccionado`,
       configParams: `Ajustes`,
       selectAction: `Seleccionar acción`,
       selectActionPlaceholder: `Elige una acción`,
@@ -110,6 +112,7 @@ export default {
     },
     quickCommand: {
       title: `Administrar comandos rápidos`,
+      description: `Añada, edite o elimine los comandos rápidos del chat`,
       namePlaceholder: `Nombre del comando`,
       templatePlaceholder: `Plantilla con el marcador {'{'}{'{'}sel{'}'}{'}'}`,
       nameExamplePlaceholder: `Nombre del comando (p. ej. Reescribir como texto SEO)`,

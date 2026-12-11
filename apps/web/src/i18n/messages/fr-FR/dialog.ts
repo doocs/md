@@ -217,6 +217,7 @@ export default {
   },
   postTask: {
     title: `Envoyer la tâche de publication`,
+    description: `Suivez la progression de la publication vers chaque plateforme`,
     waiting: `En attente de publication…`,
     publishing: `Publication`,
     syncFailed: `Échec de la synchro : {error}`,

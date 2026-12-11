@@ -217,6 +217,7 @@ export default {
   },
   postTask: {
     title: `公開タスクを送信`,
+    description: `記事を各プラットフォームへ同期する公開の進行状況を表示します`,
     waiting: `公開待機中…`,
     publishing: `公開中`,
     syncFailed: `同期に失敗しました: {error}`,

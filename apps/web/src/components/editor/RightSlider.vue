@@ -288,8 +288,7 @@ const isThemeCompact = computed(() => themeGridWidth.value > 0 && themeGridWidth
         </h2>
         <div
           ref="themeGridRef"
-          class="grid gap-2"
-          :class="isThemeCompact ? 'grid-cols-4 sm:grid-cols-5' : 'grid-cols-3'"
+          class="grid grid-cols-3 gap-2"
         >
           <Button
             v-for="{ label, value } in localizedStyleOptions.themeOptions"

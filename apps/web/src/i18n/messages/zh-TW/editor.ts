@@ -383,6 +383,7 @@ export default {
   mpAccount: {
     editTitle: `編輯公眾號`,
     addTitle: `新增公眾號`,
+    description: `填寫公眾號的 ID、名稱和展示資訊`,
     idLabel: `ID`,
     idPlaceholder: `例：MzIxNjA5ODQ0OQ==`,
     idHelp: `如何獲取公眾號 ID？`,

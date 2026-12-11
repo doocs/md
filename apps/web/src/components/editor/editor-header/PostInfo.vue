@@ -867,6 +867,9 @@ onBeforeMount(() => {
       <DialogContent class="!max-w-[80vw] !w-fit">
         <DialogHeader>
           <DialogTitle>{{ t('postInfo.coverPreview') }}</DialogTitle>
+          <DialogDescription class="sr-only">
+            {{ t('postInfo.coverPreviewAlt') }}
+          </DialogDescription>
         </DialogHeader>
         <div class="flex items-center justify-center p-2">
           <img

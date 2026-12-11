@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Textarea } from '@/components/ui/textarea'
@@ -62,6 +62,9 @@ function saveEdit() {
     >
       <DialogHeader>
         <DialogTitle>{{ t('ai.quickCommand.title') }}</DialogTitle>
+        <DialogDescription class="sr-only">
+          {{ t('ai.quickCommand.description') }}
+        </DialogDescription>
       </DialogHeader>
 
       <div class="space-y-4 flex-1 overflow-y-auto pr-1">

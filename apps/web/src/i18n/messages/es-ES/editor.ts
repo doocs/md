@@ -383,6 +383,7 @@ export default {
   mpAccount: {
     editTitle: `Editar cuenta`,
     addTitle: `Añadir cuenta`,
+    description: `Indique el ID, el nombre y los datos visibles de la cuenta`,
     idLabel: `ID`,
     idPlaceholder: `p. ej. MzIxNjA5ODQ0OQ==`,
     idHelp: `¿Cómo obtener el ID de la cuenta?`,

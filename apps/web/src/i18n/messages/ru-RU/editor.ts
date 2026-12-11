@@ -383,6 +383,7 @@ export default {
   mpAccount: {
     editTitle: `Изменить аккаунт`,
     addTitle: `Добавить аккаунт`,
+    description: `Укажите ID, название и данные для отображения аккаунта`,
     idLabel: `ID`,
     idPlaceholder: `например MzIxNjA5ODQ0OQ==`,
     idHelp: `Как получить ID аккаунта?`,

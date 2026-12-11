@@ -217,6 +217,7 @@ export default {
   },
   postTask: {
     title: `提交發布任務`,
+    description: `查看文章同步到各平台的發布進度`,
     waiting: `等待發布..`,
     publishing: `釋出中`,
     syncFailed: `同步失敗，錯誤內容：{error}`,
