@@ -27,13 +27,13 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.1188.0",
-    "@aws-sdk/s3-request-presigner": "3.1188.0",
+    "@aws-sdk/client-s3": "3.1189.0",
+    "@aws-sdk/s3-request-presigner": "3.1189.0",
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "catalog:",
     "@codemirror/view": "catalog:",
-    "@lucide/vue": "^1.89.0",
+    "@lucide/vue": "^1.91.0",
     "@md/core": "workspace:*",
     "@md/shared": "workspace:*",
     "@vue/devtools-api": "^8.2.1",
@@ -56,13 +56,13 @@
     "tailwind-merge": "^3.7.3",
     "vee-validate": "^4.15.1",
     "vue": "^3.5.47",
-    "vue-i18n": "^11.4.28",
+    "vue-i18n": "^11.4.29",
     "vue-pick-colors": "^1.8.0",
-    "vue-sonner": "^2.0.9",
+    "vue-sonner": "^2.1.0",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.72.1",
+    "@cloudflare/vite-plugin": "1.72.2",
     "@cloudflare/workers-types": "catalog:",
     "@md/config": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
