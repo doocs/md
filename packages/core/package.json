@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@md/config": "workspace:*",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.2.0",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

@@ -52,7 +52,7 @@ overrides:
   glob@<8: ^13.0.7
   glob@^10: ^13.0.7
   glob@^11: ^11.1.0
-  hono: ^5.0.1
+  hono: ^5.0.2
   ini: '>=7.0.0'
   js-yaml@^4: ^4.3.2
   js-yaml@^5: ^5.6.0
@@ -75,7 +75,7 @@ overrides:
   sharp: ^0.35.5
   shell-quote: ^1.12.0
   source-map@0.8.0-beta.0: 0.7.4
-  tinyexec: 1.4.0
+  tinyexec: 1.5.1
   # GHSA-85c8-ppgw-ccpr / GHSA-5gmw-xhrv-c9v3: oxfmt 0.35 pins tinypool 2.1.0
   tinypool: 2.2.0
   tmp: '>=0.2.7'
@@ -92,7 +92,7 @@ overrides:
   yauzl: ^3.4.0
 
 patchedDependencies:
-  '@codemirror/view@6.44.2': patches/@codemirror__view@6.44.2.patch
+  '@codemirror/view@6.44.3': patches/@codemirror__view@6.44.3.patch
   mermaid@12.4.1: patches/mermaid@12.4.1.patch
 
 allowBuilds:
@@ -108,9 +108,9 @@ allowBuilds:
 
 # Shared direct-dep versions across the monorepo (reference with `catalog:`).
 catalog:
-  '@cloudflare/workers-types': ^5.20261208.1
+  '@cloudflare/workers-types': ^5.20261210.1
   '@codemirror/state': 6.7.6
-  '@codemirror/view': 6.44.2
+  '@codemirror/view': 6.44.3
   '@types/node': ^26.6.12
   isomorphic-dompurify: ^4.10.0
   marked: ^18.4.1
@@ -121,5 +121,5 @@ catalog:
   vitest: ^5.1.2
   # Exact pin: 4.136.1 GETs /workers/services/:name before create and fails first-time PR preview deploys.
   # Prefer latest 4.x now that workerd 1.20261123.1 postinstall matches the published binary.
-  wrangler: 4.172.1
+  wrangler: 4.173.1
   zod: ^4.6.7
