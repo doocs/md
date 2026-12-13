@@ -8,6 +8,7 @@ import {
   diagramStateAttr,
   isSvgMarkup,
   MD_DIAGRAM_STATE,
+  MD_DIAGRAM_STATE_ATTR,
   resolveDiagramMessages,
 } from '../utils/asyncDiagramState'
 import { simpleHash } from '../utils/basicHelpers'
@@ -17,12 +18,24 @@ import { diagramCacheThemeSuffix, injectPlantUmlTheme } from './diagram-theme'
 
 const svgCache = createSVGCache(50)
 
+const PLANTUML_ID_PREFIX = `plantuml-`
+
 /**
  * Node has no document to patch after the fetch. These promises resolve to the
  * finished diagram HTML; `inlinePendingPlantUml` swaps them into the markup
  * before the article is returned.
  */
 const pendingInlines = new Map<string, Promise<string>>()
+
+/**
+ * Browser preview re-parses the whole article while a diagram is still loading.
+ * One fetch per cache key; a later pass writes the SVG into the current node.
+ */
+const pendingBrowserInlines = new Map<string, Promise<void>>()
+
+function plantUmlElementId(cacheKey: string): string {
+  return `${PLANTUML_ID_PREFIX}${cacheKey}`
+}
 
 /** Plain enough to come out of the sanitizer byte for byte, so it can be found again. */
 function pendingPlaceholder(id: string): string {
@@ -188,6 +201,76 @@ function readPlantUmlCachedHtml(cacheKey: string, options: ResolvedPlantUMLOptio
   return cached
 }
 
+function rememberPlantUmlSvg(cacheKey: string, svgContent: string) {
+  if (isSvgMarkup(svgContent))
+    svgCache.set(cacheKey, svgContent)
+}
+
+function writePlantUmlElement(el: HTMLElement, svgContent: string) {
+  const isError = !isSvgMarkup(svgContent)
+  el.innerHTML = svgContent
+  el.setAttribute(MD_DIAGRAM_STATE_ATTR, isError ? MD_DIAGRAM_STATE.error : MD_DIAGRAM_STATE.ready)
+}
+
+function loadPlantUmlSvg(
+  code: string,
+  options: ResolvedPlantUMLOptions,
+  themeMode: DiagramThemeMode | undefined,
+  errorMessage: string,
+): Promise<string> {
+  const imageUrl = generatePlantUMLUrl(resolvePlantUmlCode(code, themeMode), options)
+  return fetchSvgContent(imageUrl, errorMessage)
+}
+
+/**
+ * After a preview DOM replace, write a finished SVG into the placeholder that
+ * the in-flight fetch could not see yet.
+ */
+export function hydratePendingPlantUmlDiagrams(root: ParentNode) {
+  root.querySelectorAll<HTMLElement>(`.plantuml-diagram`).forEach((el) => {
+    if (el.querySelector(`svg, img`))
+      return
+    if (el.getAttribute(MD_DIAGRAM_STATE_ATTR) === MD_DIAGRAM_STATE.error)
+      return
+    const id = el.id
+    if (!id?.startsWith(PLANTUML_ID_PREFIX))
+      return
+    const cached = svgCache.get(id.slice(PLANTUML_ID_PREFIX.length))
+    if (!cached)
+      return
+    writePlantUmlElement(el, cached)
+  })
+}
+
+function scheduleBrowserPlantUml(
+  cacheKey: string,
+  options: ResolvedPlantUMLOptions,
+  code: string,
+  themeMode: DiagramThemeMode | undefined,
+  errorMessage: string,
+) {
+  if (pendingBrowserInlines.has(cacheKey))
+    return
+
+  const task = loadPlantUmlSvg(code, options, themeMode, errorMessage)
+    .then((svgContent) => {
+      rememberPlantUmlSvg(cacheKey, svgContent)
+      if (typeof document === `undefined`)
+        return
+      const el = document.getElementById(plantUmlElementId(cacheKey))
+      if (el)
+        writePlantUmlElement(el, svgContent)
+    })
+    .catch((error: unknown) => {
+      console.warn(`Failed to inline PlantUML SVG:`, error)
+    })
+    .finally(() => {
+      pendingBrowserInlines.delete(cacheKey)
+    })
+
+  pendingBrowserInlines.set(cacheKey, task)
+}
+
 function renderPlantUMLDiagram(
   token: Pick<PlantUMLToken, 'text'>,
   options: ResolvedPlantUMLOptions,
@@ -196,42 +279,24 @@ function renderPlantUMLDiagram(
   const { text: code } = token
   const messages = resolveDiagramMessages(options.getDiagramMessages?.())
   const themeMode = options.getThemeMode?.()
-  const finalCode = resolvePlantUmlCode(code, themeMode)
-  const imageUrl = generatePlantUMLUrl(finalCode, options)
 
   if (options.inlineSvg && options.format === `svg`) {
     // Node, CLI, and agent tools have no document. Fetch the SVG and let the
     // caller inline it, instead of writing the source or touching `document`.
+    // Encode only when starting the fetch so a refresh during load skips deflate.
     if (typeof document === `undefined`) {
       let task = pendingInlines.get(cacheKey)
       if (!task) {
-        task = fetchSvgContent(imageUrl, messages.plantumlError).then((svgContent) => {
-          const isError = !isSvgMarkup(svgContent)
-          if (!isError)
-            svgCache.set(cacheKey, svgContent)
-          return wrapPlantUmlSvgHtml(svgContent, options, isError)
+        task = loadPlantUmlSvg(code, options, themeMode, messages.plantumlError).then((svgContent) => {
+          rememberPlantUmlSvg(cacheKey, svgContent)
+          return wrapPlantUmlSvgHtml(svgContent, options, !isSvgMarkup(svgContent))
         })
         pendingInlines.set(cacheKey, task)
       }
       return pendingPlaceholder(cacheKey)
     }
 
-    const placeholder = `plantuml-${cacheKey}`
-
-    fetchSvgContent(imageUrl, messages.plantumlError).then((svgContent) => {
-      if (typeof document === `undefined`)
-        return
-
-      const placeholderElement = document.querySelector(`[data-placeholder="${placeholder}"]`) as HTMLElement
-      if (placeholderElement) {
-        const isError = !isSvgMarkup(svgContent)
-        if (!isError)
-          svgCache.set(cacheKey, svgContent)
-        placeholderElement.outerHTML = wrapPlantUmlSvgHtml(svgContent, options, isError)
-      }
-    }).catch((error: unknown) => {
-      console.warn(`Failed to inline PlantUML SVG:`, error)
-    })
+    scheduleBrowserPlantUml(cacheKey, options, code, themeMode, messages.plantumlError)
 
     const containerStyles = options.styles.container
       ? Object.entries(options.styles.container)
@@ -239,11 +304,12 @@ function renderPlantUMLDiagram(
           .join(`; `)
       : ``
 
-    return `<div class="${options.className}" style="${containerStyles}" data-placeholder="${placeholder}" ${diagramStateAttr(MD_DIAGRAM_STATE.loading)}>
+    return `<div id="${plantUmlElementId(cacheKey)}" class="${options.className}" style="${containerStyles}" ${diagramStateAttr(MD_DIAGRAM_STATE.loading)}>
       <div style="color: #666; font-style: italic;">${messages.plantumlLoading}</div>
     </div>`
   }
 
+  const imageUrl = generatePlantUMLUrl(resolvePlantUmlCode(code, themeMode), options)
   return createPlantUMLHTML(imageUrl, options)
 }
 
