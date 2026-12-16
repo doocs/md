@@ -32,7 +32,7 @@ async function hydratePreviewDiagrams() {
   if (!outputElement)
     return
 
-  const [{ hljs }, { highlightPendingBlocks }, { hydratePendingInfographicDiagrams }] = await Promise.all([
+  const [{ hljs }, { highlightPendingBlocks }, { hydratePendingInfographicDiagrams, hydratePendingPlantUmlDiagrams }] = await Promise.all([
     import(`@md/core/renderer`),
     import(`@md/core/utils`),
     import(`@md/core/extensions`),
@@ -42,6 +42,7 @@ async function hydratePreviewDiagrams() {
   hydratePendingInfographicDiagrams(outputElement, {
     themeMode: isDark.value ? `dark` : `light`,
   })
+  hydratePendingPlantUmlDiagrams(outputElement)
 }
 
 function scheduleHydratePreviewDiagrams() {
