@@ -60,8 +60,11 @@ export async function processClipboardContent(primaryColor: string) {
   const wechatThemeMode = `light` as const
   const rerenderForLight = uiStore.isDark
 
-  if (rerenderForLight)
-    renderStore.render(content, { themeMode: wechatThemeMode, force: true })
+  if (rerenderForLight) {
+    // Light and dark PlantUML URLs differ. A second fetch is what fails with
+    // ERR_CONNECTION_CLOSED and replaces a diagram the preview already has.
+    renderStore.render(content, { themeMode: wechatThemeMode, force: true, reusePlantUmlSvg: true })
+  }
 
   const previewReady = await waitForPreviewReady(undefined, { themeMode: wechatThemeMode })
 

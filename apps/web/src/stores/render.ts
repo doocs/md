@@ -10,6 +10,8 @@ export interface RenderOptions {
   themeMode?: 'light' | 'dark'
   /** Bypass fingerprint skip (export / clipboard / forced refresh) */
   force?: boolean
+  /** Reuse a PlantUML SVG already fetched for the other theme. */
+  reusePlantUmlSvg?: boolean
 }
 
 /** Markdown rendering, HTML output, and heading extraction. */
@@ -138,6 +140,7 @@ export const useRenderStore = defineStore(`render`, () => {
       isMacCodeBlock: themeStore.isMacCodeBlock,
       isShowLineNumber: themeStore.isShowLineNumber,
       themeMode,
+      reusePlantUmlSvg: options?.reusePlantUmlSvg === true,
       components: componentStore.registry,
       diagramMessages: buildDiagramMessages(),
       countMessages: buildCountMessages(),
