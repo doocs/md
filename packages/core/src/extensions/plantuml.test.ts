@@ -102,4 +102,50 @@ describe(`plantuml extension`, () => {
       expect(el.attrs[MD_DIAGRAM_STATE_ATTR]).toBe(MD_DIAGRAM_STATE.ready)
     })
   })
+
+  it(`reuses the other theme's SVG instead of fetching again`, async () => {
+    vi.stubGlobal(`document`, undefined)
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      text: async () => SAMPLE_SVG,
+    }))
+    vi.stubGlobal(`fetch`, fetchMock)
+
+    const markdown = `\`\`\`plantuml\nAlice -> Bob: reuse-theme\n\`\`\``
+    const renderer = initRenderer({ themeMode: `dark` })
+    const dark = await inlinePendingPlantUml(renderMarkdown(markdown, renderer).html)
+
+    expect(dark).toContain(`<svg`)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    renderer.reset({ themeMode: `light`, reusePlantUmlSvg: true })
+    const light = renderMarkdown(markdown, renderer).html
+
+    expect(light).toContain(`<svg`)
+    expect(light).not.toContain(`data-plantuml-pending`)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    renderer.reset({ themeMode: `light`, reusePlantUmlSvg: false })
+    const pending = renderMarkdown(markdown, renderer).html
+
+    expect(pending).toContain(`data-plantuml-pending`)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it(`deflate-encodes a large diagram instead of putting the source in the URL`, () => {
+    vi.stubGlobal(`document`, undefined)
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      text: async () => SAMPLE_SVG,
+    }))
+    vi.stubGlobal(`fetch`, fetchMock)
+
+    const body = `Alice -> Bob: ${`x`.repeat(8000)}`
+    render(`\`\`\`plantuml\n${body}\n\`\`\``)
+
+    const url = String(fetchMock.mock.calls[0]?.[0] ?? ``)
+    expect(url.startsWith(`https://www.plantuml.com/plantuml/svg/`)).toBe(true)
+    expect(url.includes(`~1`)).toBe(false)
+    expect(url.length).toBeLessThan(body.length)
+  })
 })

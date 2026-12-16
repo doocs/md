@@ -37,6 +37,12 @@ export interface IOpts {
   isMacCodeBlock?: boolean
   isShowLineNumber?: boolean
   themeMode?: 'light' | 'dark'
+  /**
+   * Reuse a PlantUML SVG already fetched for the other theme instead of
+   * calling the server again. Copy and share set this so a dropped connection
+   * does not replace a diagram the preview already rendered.
+   */
+  reusePlantUmlSvg?: boolean
   /** Custom component registry */
   components?: ComponentRegistry
   /** Async diagram load/error copy (injected by locale on Web) */

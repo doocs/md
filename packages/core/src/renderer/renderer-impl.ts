@@ -507,6 +507,7 @@ export function initRenderer(opts: IOpts = {}): RendererAPI {
     inlineSvg: true, // Inline SVG for WeChat (no external images)
     getDiagramMessages: () => opts.diagramMessages,
     getThemeMode: () => opts.themeMode,
+    reuseCachedSvg: () => opts.reusePlantUmlSvg === true,
   }))
   markdownParser.use(markedInfographic(() => ({
     themeMode: opts.themeMode,
