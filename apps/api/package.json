@@ -14,7 +14,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "hono": "^5.0.2",
+    "hono": "^5.0.3",
     "uuid": "catalog:"
   },
   "devDependencies": {

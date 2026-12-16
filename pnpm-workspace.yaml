@@ -18,17 +18,17 @@ overrides:
   '@codemirror/state': 'catalog:'
   '@codemirror/view': 'catalog:'
   # Pin typescript-eslint to one exact patch (eslint-plugin-command otherwise pulls 8.60.x).
-  '@typescript-eslint/eslint-plugin': 8.75.0
-  '@typescript-eslint/parser': 8.75.0
-  '@typescript-eslint/project-service': 8.75.0
-  '@typescript-eslint/rule-tester': 8.75.0
-  '@typescript-eslint/scope-manager': 8.75.0
-  '@typescript-eslint/tsconfig-utils': 8.75.0
-  '@typescript-eslint/type-utils': 8.75.0
-  '@typescript-eslint/types': 8.75.0
-  '@typescript-eslint/typescript-estree': 8.75.0
-  '@typescript-eslint/utils': 8.75.0
-  '@typescript-eslint/visitor-keys': 8.75.0
+  '@typescript-eslint/eslint-plugin': 8.76.0
+  '@typescript-eslint/parser': 8.76.0
+  '@typescript-eslint/project-service': 8.76.0
+  '@typescript-eslint/rule-tester': 8.76.0
+  '@typescript-eslint/scope-manager': 8.76.0
+  '@typescript-eslint/tsconfig-utils': 8.76.0
+  '@typescript-eslint/type-utils': 8.76.0
+  '@typescript-eslint/types': 8.76.0
+  '@typescript-eslint/typescript-estree': 8.76.0
+  '@typescript-eslint/utils': 8.76.0
+  '@typescript-eslint/visitor-keys': 8.76.0
   '@webext-core/isolated-element': 3.0.1
   # CVE-2026-39244 / GHSA-xcpc-8h2w-3j85 (dependabot/311): firefox-profile pins ~0.5.x
   adm-zip: ^0.6.1
@@ -52,7 +52,7 @@ overrides:
   glob@<8: ^13.0.7
   glob@^10: ^13.0.7
   glob@^11: ^11.1.0
-  hono: ^5.0.2
+  hono: ^5.0.3
   ini: '>=7.0.0'
   js-yaml@^4: ^4.3.2
   js-yaml@^5: ^5.6.0
@@ -72,7 +72,7 @@ overrides:
   semver: ^7.8.6
   serialize-javascript@<7.0.3: ^7.1.4
   # GHSA sharp/libvips (dependabot/313): miniflare/wrangler pin sharp 0.34.5
-  sharp: ^0.35.5
+  sharp: ^0.35.6
   shell-quote: ^1.12.0
   source-map@0.8.0-beta.0: 0.7.4
   tinyexec: 1.5.1
@@ -108,14 +108,14 @@ allowBuilds:
 
 # Shared direct-dep versions across the monorepo (reference with `catalog:`).
 catalog:
-  '@cloudflare/workers-types': ^5.20261210.1
+  '@cloudflare/workers-types': ^5.20261214.1
   '@codemirror/state': 6.7.6
   '@codemirror/view': 6.44.3
   '@types/node': ^26.6.12
   isomorphic-dompurify: ^4.10.0
-  marked: ^18.4.1
+  marked: ^18.4.2
   prettier: 2.8.8
-  tsx: ^4.23.15
+  tsx: ^4.23.16
   typescript: ~6.0.3
   uuid: ^14.0.3
   vitest: ^5.1.2
