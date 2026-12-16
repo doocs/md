@@ -1,4 +1,4 @@
-import { hydratePendingInfographicDiagrams } from '@md/core/extensions'
+import { hydratePendingInfographicDiagrams, hydratePendingPlantUmlDiagrams } from '@md/core/extensions'
 import { applyExportLayout } from './apply-export-layout'
 
 export interface GetHtmlContentOptions {
@@ -18,6 +18,7 @@ export function getHtmlContent(options?: GetHtmlContentOptions): string {
     clone,
     options?.themeMode ? { themeMode: options.themeMode } : undefined,
   )
+  hydratePendingPlantUmlDiagrams(clone)
   if (options?.staticLayout)
     applyExportLayout(clone)
   return clone.innerHTML

@@ -1,4 +1,4 @@
-import { hydratePendingInfographicDiagrams } from '@md/core/extensions'
+import { hydratePendingInfographicDiagrams, hydratePendingPlantUmlDiagrams } from '@md/core/extensions'
 import {
   isAsyncDiagramPending,
   MD_DIAGRAM_STATE,
@@ -58,6 +58,7 @@ export async function waitForPreviewReady(
 
   while (Date.now() < deadline) {
     hydratePendingInfographicDiagrams(output, infographicOptions)
+    hydratePendingPlantUmlDiagrams(output)
 
     if (!isDiagramStillLoading(output) && !isMathStillLoading(output))
       return true
@@ -66,6 +67,7 @@ export async function waitForPreviewReady(
   }
 
   hydratePendingInfographicDiagrams(output, infographicOptions)
+  hydratePendingPlantUmlDiagrams(output)
   return !isDiagramStillLoading(output) && !isMathStillLoading(output)
 }
 

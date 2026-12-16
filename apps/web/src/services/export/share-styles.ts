@@ -9,20 +9,30 @@ export const SHARE_SHELL_VARS_CSS = `:root {
   --blockquote-background: #f7f7f7;
 }`
 
+const hljsCssCache = new Map<string, Promise<string>>()
+
 async function getHljsStyles(): Promise<string> {
-  const hljsLink = document.querySelector(`#hljs`) as HTMLLinkElement
-  if (!hljsLink)
+  const hljsLink = document.querySelector(`#hljs`) as HTMLLinkElement | null
+  const href = hljsLink?.href
+  if (!href)
     return ``
 
-  try {
-    const response = await fetch(hljsLink.href)
-    const cssText = await response.text()
-    return `<style>${cssText}</style>`
+  let pending = hljsCssCache.get(href)
+  if (!pending) {
+    pending = fetch(href)
+      .then(async (response) => {
+        const cssText = await response.text()
+        return `<style>${cssText}</style>`
+      })
+      .catch((error: unknown) => {
+        hljsCssCache.delete(href)
+        console.warn(`Failed to fetch highlight.js styles:`, error)
+        return ``
+      })
+    hljsCssCache.set(href, pending)
   }
-  catch (error) {
-    console.warn(`Failed to fetch highlight.js styles:`, error)
-    return ``
-  }
+
+  return pending
 }
 
 /** Remap `#output` theme selectors to an isolated preview scope (e.g. history / share). */

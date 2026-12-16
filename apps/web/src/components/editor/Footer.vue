@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ViewUpdate } from '@codemirror/view'
 import type { MarkdownHeading } from '@/lib/markdown/headings'
 import { StateEffect } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
@@ -24,7 +25,7 @@ import {
   clampGoToLineValue,
   jumpToLine,
 } from '@/lib/markdown/headingNavigation'
-import { computeHeadingBreadcrumbs, extractMarkdownHeadings } from '@/lib/markdown/headings'
+import { computeHeadingBreadcrumbs, extractMarkdownHeadings, rangeCanAffectHeadingStructure } from '@/lib/markdown/headings'
 import { isAccountUiEnabled } from '@/services/account/config'
 import { isShareUiEnabled } from '@/services/share/client'
 import { isSyncUiEnabled } from '@/services/sync/client'
@@ -131,6 +132,21 @@ const attachedViews = new WeakSet()
 const breadcrumbs = ref<MarkdownHeading[]>([])
 const allHeadings = ref<MarkdownHeading[]>([])
 
+function headingScanNeeded(update: ViewUpdate): boolean {
+  // A new or removed line shifts every heading below it.
+  if (update.startState.doc.lines !== update.state.doc.lines)
+    return true
+
+  let needed = false
+  update.changes.iterChanges((fromA, toA, fromB, toB) => {
+    if (needed)
+      return
+    needed = rangeCanAffectHeadingStructure(update.startState.doc, fromA, toA)
+      || rangeCanAffectHeadingStructure(update.state.doc, fromB, toB)
+  })
+  return needed
+}
+
 function updateCursorInfo(view: EditorView, options: { rebuildHeadings?: boolean } = {}) {
   const state = view.state
   const main = state.selection.main
@@ -156,7 +172,7 @@ watch(editor, (view) => {
 
   const extension = EditorView.updateListener.of((update) => {
     if (update.docChanged) {
-      updateCursorInfo(update.view, { rebuildHeadings: true })
+      updateCursorInfo(update.view, { rebuildHeadings: headingScanNeeded(update) })
     }
     else if (update.selectionSet) {
       updateCursorInfo(update.view)

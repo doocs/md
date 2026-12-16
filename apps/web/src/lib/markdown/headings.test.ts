@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeHeadingBreadcrumbs, extractMarkdownHeadings } from './headings'
+import { computeHeadingBreadcrumbs, extractMarkdownHeadings, lineCanAffectHeadingStructure, rangeCanAffectHeadingStructure } from './headings'
 
 function mockDoc(lines: string[]) {
   return {
@@ -130,5 +130,62 @@ describe(`computeHeadingBreadcrumbs`, () => {
       { title: `C`, level: 2, line: 10 },
       { title: `D`, level: 3, line: 15 },
     ])
+  })
+})
+
+function mockPosDoc(lines: string[]) {
+  const starts: number[] = []
+  let offset = 0
+  for (const line of lines) {
+    starts.push(offset)
+    offset += line.length + 1
+  }
+  const length = Math.max(0, offset - 1)
+  return {
+    length,
+    lineAt(pos: number) {
+      const clamped = Math.min(Math.max(pos, 0), length)
+      let number = 1
+      for (let i = 0; i < starts.length; i++) {
+        const next = starts[i + 1] ?? length + 1
+        if (clamped < next) {
+          number = i + 1
+          break
+        }
+      }
+      return { number }
+    },
+    line: (n: number) => ({ text: lines[n - 1] ?? `` }),
+  }
+}
+
+describe(`lineCanAffectHeadingStructure`, () => {
+  it(`ignores paragraph text`, () => {
+    expect(lineCanAffectHeadingStructure(`hello world`)).toBe(false)
+    expect(lineCanAffectHeadingStructure(`#NotAHeading`)).toBe(false)
+  })
+
+  it(`matches headings, fences, front matter, and comments`, () => {
+    expect(lineCanAffectHeadingStructure(`## Section`)).toBe(true)
+    expect(lineCanAffectHeadingStructure(`#`)).toBe(true)
+    expect(lineCanAffectHeadingStructure(`\`\`\`ts`)).toBe(true)
+    expect(lineCanAffectHeadingStructure(`---`)).toBe(true)
+    expect(lineCanAffectHeadingStructure(`<!--`)).toBe(true)
+    expect(lineCanAffectHeadingStructure(`end -->`)).toBe(true)
+  })
+})
+
+describe(`rangeCanAffectHeadingStructure`, () => {
+  it(`skips an edit inside a paragraph`, () => {
+    const before = mockPosDoc([`# Title`, ``, `hello world`])
+    const after = mockPosDoc([`# Title`, ``, `hello worlds`])
+    const from = `# Title\n\n`.length
+    expect(rangeCanAffectHeadingStructure(before, from, from + `hello world`.length)).toBe(false)
+    expect(rangeCanAffectHeadingStructure(after, from, from + `hello worlds`.length)).toBe(false)
+  })
+
+  it(`rescans when the edited line is a heading`, () => {
+    const doc = mockPosDoc([`# Title`, `body`])
+    expect(rangeCanAffectHeadingStructure(doc, 2, 5)).toBe(true)
   })
 })

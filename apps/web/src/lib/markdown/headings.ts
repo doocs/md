@@ -60,6 +60,45 @@ export function extractMarkdownHeadings(doc: MarkdownDoc): MarkdownHeading[] {
   return items
 }
 
+/**
+ * Lines that can open or close a region `extractMarkdownHeadings` skips,
+ * or that are themselves ATX headings. Body edits do not match.
+ */
+export function lineCanAffectHeadingStructure(text: string): boolean {
+  const trimmed = text.trimStart()
+  if (trimmed === `---` || trimmed === `...`)
+    return true
+  if (/^(?:`{3,}|~{3,})/.test(trimmed))
+    return true
+  if (/^#{1,6}(?:\s|$)/.test(trimmed))
+    return true
+  if (/^ {0,3}<!--/.test(text) || text.includes(`-->`))
+    return true
+  return false
+}
+
+interface PosDoc {
+  length: number
+  lineAt: (pos: number) => { number: number }
+  line: (n: number) => { text: string }
+}
+
+/** Whether any line touched by [from, to] can change the heading index. */
+export function rangeCanAffectHeadingStructure(doc: PosDoc, from: number, to: number): boolean {
+  if (doc.length === 0)
+    return lineCanAffectHeadingStructure(doc.line(1).text)
+
+  const startPos = Math.min(from, doc.length)
+  const endPos = Math.min(Math.max(from, to), doc.length)
+  const start = doc.lineAt(startPos).number
+  const end = doc.lineAt(endPos).number
+  for (let n = start; n <= end; n++) {
+    if (lineCanAffectHeadingStructure(doc.line(n).text))
+      return true
+  }
+  return false
+}
+
 export function computeHeadingBreadcrumbs(
   headings: MarkdownHeading[],
   currentLine: number,
