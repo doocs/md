@@ -134,7 +134,7 @@ describe(`plantuml extension`, () => {
 
   it(`deflate-encodes a large diagram instead of putting the source in the URL`, () => {
     vi.stubGlobal(`document`, undefined)
-    const fetchMock = vi.fn(async () => ({
+    const fetchMock = vi.fn(async (_url: string) => ({
       ok: true,
       text: async () => SAMPLE_SVG,
     }))
@@ -143,7 +143,7 @@ describe(`plantuml extension`, () => {
     const body = `Alice -> Bob: ${`x`.repeat(8000)}`
     render(`\`\`\`plantuml\n${body}\n\`\`\``)
 
-    const url = String(fetchMock.mock.calls[0]?.[0] ?? ``)
+    const url = fetchMock.mock.calls[0]?.[0] ?? ``
     expect(url.startsWith(`https://www.plantuml.com/plantuml/svg/`)).toBe(true)
     expect(url.includes(`~1`)).toBe(false)
     expect(url.length).toBeLessThan(body.length)
