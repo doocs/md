@@ -14,7 +14,7 @@ import {
 import { simpleHash } from '../utils/basicHelpers'
 import { blockScanLimit, findAtLineStart } from '../utils/scan'
 import { createSVGCache } from '../utils/svgCache'
-import { diagramCacheThemeSuffix, injectPlantUmlTheme } from './diagram-theme'
+import { diagramCacheThemeSuffix, injectPlantUmlTheme, resolveDiagramThemeMode } from './diagram-theme'
 
 const svgCache = createSVGCache(50)
 
@@ -83,6 +83,11 @@ export interface PlantUMLOptions {
   getDiagramMessages?: () => DiagramMessages | undefined
   /** Diagram light/dark theme (same as Infographic) */
   getThemeMode?: () => DiagramThemeMode | undefined
+  /**
+   * When the active theme has no cached SVG, use the other theme's SVG
+   * instead of requesting the PlantUML server again.
+   */
+  reuseCachedSvg?: () => boolean
 }
 
 /** PlantUML 6-bit encoding per https://plantuml.com/text-encoding */
@@ -139,6 +144,15 @@ function encode64(data: string): string {
   return r
 }
 
+/** Spread of a large Uint8Array throws and the encoder then emits a huge URL. */
+function bytesToBinaryString(bytes: Uint8Array): string {
+  let result = ``
+  const stride = 0x8000
+  for (let i = 0; i < bytes.length; i += stride)
+    result += String.fromCharCode(...bytes.subarray(i, i + stride))
+  return result
+}
+
 /** Deflate compress per PlantUML spec (fflate, level 9). */
 function performDeflate(input: string): string {
   try {
@@ -146,7 +160,7 @@ function performDeflate(input: string): string {
 
     const compressed = deflateSync(inputBytes, { level: 9 })
 
-    return String.fromCharCode(...compressed)
+    return bytesToBinaryString(compressed)
   }
   catch (error) {
     console.warn(`Deflate compression failed:`, error)
@@ -164,12 +178,12 @@ function encodePlantUML(plantumlCode: string): string {
   catch (error) {
     console.warn(`PlantUML encoding failed, using fallback:`, error)
     const utf8Bytes = new TextEncoder().encode(plantumlCode)
-    const base64 = btoa(String.fromCharCode(...utf8Bytes))
+    const base64 = btoa(bytesToBinaryString(utf8Bytes))
     return `~1${base64.replace(/\+/g, `-`).replace(/\//g, `_`).replace(/=/g, ``)}`
   }
 }
 
-type ResolvedPlantUMLOptions = Required<Omit<PlantUMLOptions, 'getDiagramMessages' | 'getThemeMode'>> & Pick<PlantUMLOptions, 'getDiagramMessages' | 'getThemeMode'>
+type ResolvedPlantUMLOptions = Required<Omit<PlantUMLOptions, 'getDiagramMessages' | 'getThemeMode' | 'reuseCachedSvg'>> & Pick<PlantUMLOptions, 'getDiagramMessages' | 'getThemeMode' | 'reuseCachedSvg'>
 
 function generatePlantUMLUrl(code: string, options: Pick<ResolvedPlantUMLOptions, 'serverUrl' | 'format'>): string {
   const encoded = encodePlantUML(code)
@@ -199,6 +213,12 @@ function readPlantUmlCachedHtml(cacheKey: string, options: ResolvedPlantUMLOptio
   if (isSvgMarkup(cached))
     return wrapPlantUmlSvgHtml(cached, options)
   return cached
+}
+
+function readPlantUmlSvgForOtherTheme(code: string, themeMode?: DiagramThemeMode): string | null {
+  const other: DiagramThemeMode = resolveDiagramThemeMode(themeMode) === `dark` ? `light` : `dark`
+  const cached = svgCache.get(buildPlantUmlCacheKey(code, other))
+  return cached && isSvgMarkup(cached) ? cached : null
 }
 
 function rememberPlantUmlSvg(cacheKey: string, svgContent: string) {
@@ -368,6 +388,7 @@ export function markedPlantUML(options: PlantUMLOptions = {}): MarkedExtension {
     inlineSvg: options.inlineSvg || false,
     getDiagramMessages: options.getDiagramMessages,
     getThemeMode: options.getThemeMode,
+    reuseCachedSvg: options.reuseCachedSvg,
     styles: {
       container: {
         textAlign: `center`,
@@ -405,6 +426,12 @@ export function markedPlantUML(options: PlantUMLOptions = {}): MarkedExtension {
           const cached = readPlantUmlCachedHtml(cacheKey, resolvedOptions)
           if (cached)
             return cached
+
+          if (resolvedOptions.reuseCachedSvg?.()) {
+            const reused = readPlantUmlSvgForOtherTheme(token.text, themeMode)
+            if (reused)
+              return wrapPlantUmlSvgHtml(reused, resolvedOptions)
+          }
 
           return renderPlantUMLDiagram(token, resolvedOptions, cacheKey)
         }),

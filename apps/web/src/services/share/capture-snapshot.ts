@@ -14,7 +14,7 @@ export async function captureShareSnapshot(): Promise<{ bodyHtml: string, styles
   const shareThemeMode = `light` as const
 
   if (rerenderForLight)
-    renderStore.render(content, { themeMode: shareThemeMode })
+    renderStore.render(content, { themeMode: shareThemeMode, reusePlantUmlSvg: true })
 
   const ready = await waitForPreviewReady(undefined, { themeMode: shareThemeMode })
 
