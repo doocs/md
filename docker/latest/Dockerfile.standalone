@@ -1,5 +1,5 @@
-ARG VER_GOLANG=1.26.5-alpine
-ARG VER_ALPINE=3.24
+ARG VER_GOLANG=1.26.12-alpine3.25
+ARG VER_ALPINE=3.25
 
 FROM --platform=$BUILDPLATFORM "doocs/md:latest-assets" AS assets
 

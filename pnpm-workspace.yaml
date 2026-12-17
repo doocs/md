@@ -44,7 +44,7 @@ overrides:
   # GHSA-4x64-245j-54h4 / GHSA-2xp8-p559-r942 / GHSA-9j36-46c5-8qff (dependabot/328-330):
   # cheerio-select 2.1 pins css-what 6.2.2; 8.1.0 is the first patched release
   css-what@<8.1.0: 8.1.0
-  dompurify: ^3.5.0
+  dompurify: ^3.5.1
   esbuild: '>=0.28.2'
   # CVE-2026-16221 / GHSA-v2hh-gcrm-f6hx (dependabot/314): ajv pins fast-uri ^3.0.1
   fast-uri: ^3.1.9
@@ -62,15 +62,15 @@ overrides:
   lodash-es: ^4.18.1
   markdown-it: ^14.3.3
   # GHSA-g3hv-75wg-m249: no patched 10.x; 11.0.1 is the first fix
-  minimatch: ^11.0.9
-  minimatch@^10: ^11.0.9
-  minimatch@^5: ^11.0.9
-  minimatch@^9: ^11.0.9
+  minimatch: ^11.0.13
+  minimatch@^10: ^11.0.13
+  minimatch@^5: ^11.0.13
+  minimatch@^9: ^11.0.13
   prettier: 'catalog:'
-  qs: ^6.17.1
-  querystring: npm:qs@^6.17.1
+  qs: ^6.17.2
+  querystring: npm:qs@^6.17.2
   semver: ^7.8.6
-  serialize-javascript@<7.0.3: ^7.1.4
+  serialize-javascript@<7.0.3: ^7.1.5
   # GHSA sharp/libvips (dependabot/313): miniflare/wrangler pin sharp 0.34.5
   sharp: ^0.35.6
   shell-quote: ^1.12.0
@@ -88,7 +88,7 @@ overrides:
   why-is-node-running@^3: 3.2.3
   workbox-build>source-map: 0.7.4
   # GHSA-37g9-w4hg-h9qr: ping-flood memory exhaustion, fixed in 8.23.0
-  ws@<8.23.1: ^8.23.1
+  ws@<8.23.3: ^8.23.3
   yauzl: ^3.4.0
 
 patchedDependencies:
@@ -108,7 +108,7 @@ allowBuilds:
 
 # Shared direct-dep versions across the monorepo (reference with `catalog:`).
 catalog:
-  '@cloudflare/workers-types': ^5.20261214.1
+  '@cloudflare/workers-types': ^5.20261216.1
   '@codemirror/state': 6.7.6
   '@codemirror/view': 6.44.3
   '@types/node': ^26.6.12
@@ -121,5 +121,5 @@ catalog:
   vitest: ^5.1.2
   # Exact pin: 4.136.1 GETs /workers/services/:name before create and fails first-time PR preview deploys.
   # Prefer latest 4.x now that workerd 1.20261123.1 postinstall matches the published binary.
-  wrangler: 4.173.1
+  wrangler: 4.175.0
   zod: ^4.6.7
