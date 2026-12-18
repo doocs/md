@@ -1,5 +1,8 @@
+import video from './video'
+
 export default {
   ai: {
+    video,
     toolbar: {
       expand: `AI-Leiste ausklappen`,
       openToolboxHint: `Klicken, um die AI-Werkzeugkiste zu öffnen`,

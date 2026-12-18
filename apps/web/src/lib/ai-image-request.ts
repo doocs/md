@@ -1,3 +1,5 @@
+import { buildAIHeaders, resolveEndpointUrl } from '@/composables/useAIFetch'
+
 export interface LabeledValue {
   value: string
   labelKey: string
@@ -155,4 +157,23 @@ export function buildImageGenerationBody(input: ImageGenerationInput): Record<st
   if (supportsImageStyle(input.model))
     body.style = input.style === `vivid` ? `vivid` : `natural`
   return body
+}
+
+type ImageService = Omit<ImageGenerationInput, 'prompt'> & { endpoint: string, apiKey: string, type: string }
+
+export async function generateAIImage(config: ImageService, prompt: string, signal: AbortSignal): Promise<string> {
+  const { endpoint, apiKey, type, model, size, quality, style } = config
+  const res = await fetch(resolveEndpointUrl(endpoint, `image`), {
+    method: `POST`,
+    headers: buildAIHeaders(apiKey, type),
+    body: JSON.stringify(buildImageGenerationBody({ model, size, quality, style, prompt: prompt.trim() })),
+    signal,
+  })
+  if (!res.ok)
+    throw new Error(`${res.status}: ${await res.text()}`)
+  const result = (await res.json())?.data?.[0]
+  const source = result?.url || result?.b64_json
+  if (typeof source !== `string` || !source)
+    throw new Error(`ai.image.noValidData`)
+  return source.startsWith(`data:`) || source.startsWith(`http`) ? source : `data:image/png;base64,${source}`
 }

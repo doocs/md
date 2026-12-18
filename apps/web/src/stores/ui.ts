@@ -192,25 +192,35 @@ export const useUIStore = defineStore(`ui`, () => {
 
   const aiDialogVisible = ref(false)
   const aiImageDialogVisible = ref(false)
+  const aiVideoDialogVisible = ref(false)
+  const videoReference = ref<{ image: string, prompt: string }>()
 
-  // Both panels share one dialog surface, so opening one always closes the other.
   function toggleAIDialog(value?: boolean) {
     const next = value ?? !aiDialogVisible.value
-    aiDialogVisible.value = next
     if (next)
-      aiImageDialogVisible.value = false
+      closeAIPanel()
+    aiDialogVisible.value = next
   }
 
   function toggleAIImageDialog(value?: boolean) {
     const next = value ?? !aiImageDialogVisible.value
-    aiImageDialogVisible.value = next
     if (next)
-      aiDialogVisible.value = false
+      closeAIPanel()
+    aiImageDialogVisible.value = next
+  }
+
+  function openVideo(image = ``, prompt = ``) {
+    closeAIPanel()
+    if (image)
+      videoReference.value = { image, prompt }
+    aiVideoDialogVisible.value = true
   }
 
   function closeAIPanel() {
     aiDialogVisible.value = false
     aiImageDialogVisible.value = false
+    aiVideoDialogVisible.value = false
+    videoReference.value = undefined
   }
 
   const searchTabRequest = ref<{ word: string, showReplace: boolean, findInSelection: boolean } | null>(null)
@@ -332,6 +342,9 @@ export const useUIStore = defineStore(`ui`, () => {
     toggleAIDialog,
     aiImageDialogVisible,
     toggleAIImageDialog,
+    aiVideoDialogVisible,
+    videoReference,
+    openVideo,
     closeAIPanel,
 
     searchTabRequest,

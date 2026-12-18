@@ -130,6 +130,7 @@ declare global {
   const refWithControl: typeof import('@vueuse/shared').refWithControl
   const resolveComponent: typeof import('vue').resolveComponent
   const resolveEndpointUrl: typeof import('./src/composables/useAIFetch').resolveEndpointUrl
+  const scene: typeof import('./src/stores/aiVideo').scene
   const setActivePinia: typeof import('pinia').setActivePinia
   const setMapStoreSuffix: typeof import('pinia').setMapStoreSuffix
   const shallowReactive: typeof import('vue').shallowReactive
@@ -363,6 +364,7 @@ declare global {
   const useVModel: typeof import('@vueuse/core').useVModel
   const useVModels: typeof import('@vueuse/core').useVModels
   const useVibrate: typeof import('@vueuse/core').useVibrate
+  const useVideoStore: typeof import('./src/stores/aiVideo').useVideoStore
   const useVirtualList: typeof import('@vueuse/core').useVirtualList
   const useWakeLock: typeof import('@vueuse/core').useWakeLock
   const useWebMCP: typeof import('@vueuse/core').useWebMCP
@@ -395,6 +397,9 @@ declare global {
   // @ts-ignore
   export type { Component, Slot, Slots, ComponentPublicInstance, ComputedRef, DirectiveBinding, ExtractDefaultPropTypes, ExtractPropTypes, ExtractPublicPropTypes, InjectionKey, PropType, Ref, ShallowRef, MaybeRef, MaybeRefOrGetter, VNode, WritableComputedRef } from 'vue'
   import('vue')
+  // @ts-ignore
+  export type { Scene } from './src/stores/aiVideo'
+  import('./src/stores/aiVideo')
   // @ts-ignore
   export type { CssContentConfig } from './src/stores/cssEditor'
   import('./src/stores/cssEditor')
