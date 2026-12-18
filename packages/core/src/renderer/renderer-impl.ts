@@ -492,7 +492,7 @@ export function initRenderer(opts: IOpts = {}): RendererAPI {
     resolveUrl: id => opts.assetResolver?.(id) ?? `about:blank`,
   }))
   markdownParser.use(markedToc())
-  markdownParser.use(markedSlider())
+  markdownParser.use(markedSlider(() => opts.renderMessages?.sliderHint))
   markdownParser.use(markedAlert({}))
   markdownParser.use(MDKatex({
     nonStandard: true,

@@ -1,4 +1,6 @@
 import type { MarkedExtension, Tokens } from 'marked'
+import { escapeHtml } from '../utils/basicHelpers'
+
 /**
  * A marked extension to support footnotes syntax.
  * Syntax:
@@ -13,13 +15,51 @@ interface MapContent {
   text: string
 }
 
+/**
+ * Alphanumeric ids stay readable (`fnDef-1`). Anything else is hex-encoded
+ * with a leading underscore so quotes, spaces, and non-ASCII cannot break
+ * the attribute or collide with a plain id.
+ */
+function encodeFootnoteKey(fnId: string): string {
+  if (/^[A-Z0-9]+$/i.test(fnId))
+    return fnId
+  let hex = ``
+  for (const ch of fnId)
+    hex += ch.codePointAt(0)!.toString(16)
+  return `_${hex}`
+}
+
+function footnoteDomId(kind: `fnDef` | `fnRef`, fnId: string, occurrence = 1): string {
+  const base = `${kind}-${encodeFootnoteKey(fnId)}`
+  return occurrence > 1 ? `${base}-${occurrence}` : base
+}
+
+/** Hover text, without the Markdown markers the definition still renders below. */
+function footnotePlainTitle(text: string): string {
+  return text
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, `$1`)
+    .replace(/\[([^\]]+)\]\[[^\]]*\]/g, `$1`)
+    .replace(/[*_`~]/g, ``)
+    .replace(/\s+/g, ` `)
+    .trim()
+}
+
+function footnoteTitleAttr(text: string): string {
+  const flat = footnotePlainTitle(text)
+  if (!flat)
+    return ``
+  return ` title="${escapeHtml(flat)}"`
+}
+
 export function markedFootnotes(): MarkedExtension {
   const fnMap = new Map<string, MapContent>()
+  const refCounts = new Map<string, number>()
 
   return {
     hooks: {
       preprocess(markdown) {
         fnMap.clear()
+        refCounts.clear()
         return markdown
       },
     },
@@ -52,10 +92,13 @@ export function markedFootnotes(): MarkedExtension {
         },
         renderer(token: Tokens.Generic) {
           const { index, fnId } = token
+          const defId = footnoteDomId(`fnDef`, fnId)
+          // Always the first citation. Later repeats get their own ids.
+          const backId = footnoteDomId(`fnRef`, fnId)
           const fnInner = `
                 <code>${index}.</code> 
                 <span>${this.parser.parseInline(token.tokens ?? [])}</span> 
-                    <a id="fnDef-${fnId}" href="#fnRef-${fnId}" style="color: var(--md-primary-color);">\u21A9\uFE0E</a>
+                    <a id="${defId}" href="#${backId}" style="color: var(--md-primary-color);">\u21A9\uFE0E</a>
                 <br>`
           // A lone definition is both first and last, so open and close independently.
           const open = index === 1
@@ -91,10 +134,12 @@ export function markedFootnotes(): MarkedExtension {
             return token.raw
           }
 
-          const { index } = reference
-          return `<sup style="color: var(--md-primary-color);">
-                    <a href="#fnDef-${fnId}" id="fnRef-${fnId}">\[${index}\]</a>
-                </sup>`
+          const occurrence = (refCounts.get(fnId) ?? 0) + 1
+          refCounts.set(fnId, occurrence)
+          const { index, text } = reference
+          const refId = footnoteDomId(`fnRef`, fnId, occurrence)
+          const defId = footnoteDomId(`fnDef`, fnId)
+          return `<sup style="color: var(--md-primary-color);"><a href="#${defId}" id="${refId}"${footnoteTitleAttr(text)}>[${index}]</a></sup>`
         },
       },
     ],

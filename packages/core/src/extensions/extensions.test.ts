@@ -63,6 +63,31 @@ describe(`footnotes extension`, () => {
     expect(html).not.toContain(`fnRef-missing`)
   })
 
+  it(`gives a repeated citation its own id and returns to the first one`, () => {
+    const html = render(`First[^1] and again[^1].\n\n[^1]: shared note`)
+
+    expect(html).toContain(`id="fnRef-1"`)
+    expect(html).toContain(`id="fnRef-1-2"`)
+    expect(html).toContain(`href="#fnRef-1"`)
+    expect(html).not.toContain(`href="#fnRef-1-2"`)
+    expect(html.match(/id="fnRef-1"/g)).toHaveLength(1)
+  })
+
+  it(`encodes an unsafe footnote id and escapes the hover title`, () => {
+    const html = rawRender(`See[^a"b].\n\n[^a"b]: say "hi" <b>`)
+
+    expect(html).not.toContain(`id="fnDef-a"b"`)
+    expect(html).toContain(`id="fnDef-_612262"`)
+    expect(html).toContain(`href="#fnDef-_612262"`)
+    expect(html).toContain(`title="say &quot;hi&quot; &lt;b&gt;"`)
+  })
+
+  it(`puts the note text on the citation for hover`, () => {
+    const html = render(`Text[^1].\n\n[^1]: Footnote body`)
+
+    expect(html).toContain(`title="Footnote body"`)
+  })
+
   it.each([
     [`one definition`, `Text[^1].\n\n[^1]: only`],
     [`two definitions`, `A[^a] B[^b]\n\n[^a]: first\n[^b]: second`],
@@ -340,6 +365,31 @@ describe(`slider extension`, () => {
     expect(html).toContain(`alt="alt1"`)
     expect(html).toContain(`overflow-x: scroll`)
     expect(html).toContain(`data-ignore-width`)
+    expect(html).toContain(`左右滑动看更多`)
+  })
+
+  it(`escapes captions and urls before they reach the markup`, () => {
+    const html = rawRender(`<![a"b<c](https://example.com/?a=1&b=2),![d](https://example.com/2.png)>`)
+
+    expect(html).toContain(`alt="a&quot;b&lt;c"`)
+    expect(html).toContain(`src="https://example.com/?a=1&amp;b=2"`)
+    expect(html).not.toContain(`alt="a"b`)
+  })
+
+  it(`uses the injected scroll hint`, () => {
+    const renderer = initRenderer({})
+    renderer.reset({
+      renderMessages: {
+        footnoteTitle: `References`,
+        unknownComponent: ``,
+        katexLoading: ``,
+        sliderHint: `swipe for more`,
+      },
+    })
+    const html = renderer.renderMarkdownToHtml(`<![a](https://example.com/1.png),![b](https://example.com/2.png)>`)
+
+    expect(html).toContain(`swipe for more`)
+    expect(html).not.toContain(`左右滑动看更多`)
   })
 })
 

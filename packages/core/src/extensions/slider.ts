@@ -1,10 +1,14 @@
 import type { MarkedExtension, Tokens } from 'marked'
+import { escapeHtml } from '../utils/basicHelpers'
+
+/** Kept for callers that do not inject a locale. WeChat copy from the web app overrides it. */
+const DEFAULT_SLIDER_HINT = `<<< 左右滑动看更多 >>>`
 
 /**
  * A marked extension to support horizontal sliding images.
  * Syntax: <![alt1](url1),![alt2](url2),![alt3](url3)>
  */
-export function markedSlider(): MarkedExtension {
+export function markedSlider(getScrollHint?: () => string | undefined): MarkedExtension {
   return {
     extensions: [
       {
@@ -36,11 +40,13 @@ export function markedSlider(): MarkedExtension {
           const images = imageMatches.map((img: string) => {
             const altMatch = img.match(/!\[(.*?)\]/) || []
             const srcMatch = img.match(/\]\((.*?)\)/) || []
-            const alt = altMatch[1] || ``
-            const src = srcMatch[1] || ``
+            const alt = escapeHtml(altMatch[1] || ``)
+            const src = escapeHtml(srcMatch[1] || ``)
 
             return { src, alt }
           })
+
+          const hint = escapeHtml(getScrollHint?.()?.trim() || DEFAULT_SLIDER_HINT)
 
           // WeChat-compatible horizontal scroll: section tags + overflow-x scroll
           return `
@@ -60,7 +66,7 @@ export function markedSlider(): MarkedExtension {
                   </section>
                 </section>
               </section>
-              <p style="font-size: 14px; color: #999; text-align: center; margin-top: 5px;"><<< 左右滑动看更多 >>></p>
+              <p style="font-size: 14px; color: #999; text-align: center; margin-top: 5px;">${hint}</p>
             </section>
           `
         },

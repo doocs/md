@@ -28,6 +28,8 @@ export interface RenderMessages {
   unknownComponent: string
   /** Block math loading placeholder */
   katexLoading: string
+  /** Hint under a horizontal image slider or a wide diagram. */
+  sliderHint?: string
 }
 
 export interface IOpts {

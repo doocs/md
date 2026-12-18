@@ -1,6 +1,7 @@
 import type { MaybeRefOrGetter } from 'vue'
 import { EditorView } from '@codemirror/view'
 import { findAllMarkdownTables } from '@md/shared/utils/table'
+import { findAnchorElement, hashTargetId, scrollPreviewTarget } from '@/lib/preview/preview-anchor'
 import { useUIStore } from '@/stores/ui'
 
 /** Click preview element to jump to the matching editor position. */
@@ -166,33 +167,21 @@ export function useCursorSync(
     if (!target)
       return
 
-    // Intercept footnote/anchor links in preview for smooth scroll
+    // Footnote and TOC links. Search inside this article so a duplicate id
+    // elsewhere (history preview, another pane) cannot steal the jump.
     const linkEl = target.closest(`a`) as HTMLAnchorElement | null
     if (linkEl) {
-      const href = linkEl.getAttribute(`href`)
-      if (href && href.startsWith(`#`)) {
-        let targetId = ``
-        try {
-          targetId = decodeURIComponent(href.slice(1))
-        }
-        catch {}
-        if (targetId) {
-          const targetEl = document.getElementById(targetId)
-          if (targetEl) {
-            const container = target.closest(`.preview-wrapper`) || document.getElementById(`preview`)
-            if (container && container.contains(targetEl)) {
-              event.preventDefault()
-              event.stopPropagation()
-              const containerRect = container.getBoundingClientRect()
-              const elementRect = targetEl.getBoundingClientRect()
-              const targetScrollTop = elementRect.top - containerRect.top + container.scrollTop
-              container.scrollTo({
-                top: targetScrollTop,
-                behavior: `smooth`,
-              })
-              return
-            }
-          }
+      const targetId = hashTargetId(linkEl.getAttribute(`href`))
+      const article = target.closest(`#output`) as HTMLElement | null
+      if (targetId && article) {
+        const anchor = findAnchorElement(article, targetId)
+        if (anchor) {
+          event.preventDefault()
+          event.stopPropagation()
+          const scroller = (target.closest(`.preview-wrapper`) as HTMLElement | null)
+            ?? document.getElementById(`preview`)
+          scrollPreviewTarget(anchor, scroller)
+          return
         }
       }
     }
