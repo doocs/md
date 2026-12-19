@@ -16,6 +16,7 @@ import { CONTENT_FONT_LANG } from '@/i18n/constants'
 import { readSearchSeed } from '@/lib/editor/searchSeed'
 import { toStoredDateTime } from '@/lib/format/datetime'
 import { jumpToAdjacentHeading } from '@/lib/markdown/headingNavigation'
+import { previewNeedsLocaleRefresh } from '@/lib/preview/locale-refresh'
 import { contentHasMath, loadMathJax, MATHJAX_READY_EVENT } from '@/lib/preview/mathjax'
 import { collectClipboardImages } from '@/lib/upload/clipboard-images'
 import { validateImageFile } from '@/lib/upload/validate-image'
@@ -591,7 +592,14 @@ watch(locale, () => {
   codeMirrorView.value.dispatch({
     effects: placeholderCompartment.reconfigure(editorPlaceholder()),
   })
-  editorRefresh()
+  const content = codeMirrorView.value.state.doc.toString()
+  if (previewNeedsLocaleRefresh(content, {
+    countStatus: themeStore.isCountStatus,
+    citeStatus: themeStore.isCiteStatus,
+    root: document.getElementById(`output`),
+  })) {
+    editorRefresh()
+  }
 })
 
 function syncEditorToPostContent(content: string) {

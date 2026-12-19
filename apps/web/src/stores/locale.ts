@@ -1,7 +1,7 @@
 import type { AppLocale } from '@/i18n/types'
 import { getNextLocale, LOCALE_STORAGE_KEY } from '@/i18n/constants'
 import { detectInitialLocale, localeFromQuery } from '@/i18n/detect'
-import { ensureLocaleMessages, getAppI18n } from '@/i18n/index'
+import { ensureLocaleMessages, getAppI18n, isLocaleMessagesLoaded } from '@/i18n/index'
 import { t } from '@/i18n/translate'
 import { store } from '@/storage'
 
@@ -47,7 +47,11 @@ export const useLocaleStore = defineStore(`locale`, () => {
         syncLocaleBootCache(value)
       }
 
-      apply()
+      if (isLocaleMessagesLoaded(value)) {
+        apply()
+        return
+      }
+
       void ensureLocaleMessages(getAppI18n(), value).then(apply)
     },
     { immediate: true },
@@ -58,8 +62,10 @@ export const useLocaleStore = defineStore(`locale`, () => {
     locale.value = hostLocale
 
   async function setLocale(value: AppLocale) {
-    await ensureLocaleMessages(getAppI18n(), value)
-    locale.value = value
+    if (!isLocaleMessagesLoaded(value))
+      await ensureLocaleMessages(getAppI18n(), value)
+    if (locale.value !== value)
+      locale.value = value
   }
 
   /** Cycle to the next locale in SUPPORTED_LOCALES order. */

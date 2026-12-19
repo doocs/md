@@ -1,7 +1,7 @@
 import type { I18n } from 'vue-i18n'
 import type { AppLocale } from './types'
 import { createI18n } from 'vue-i18n'
-import { DEFAULT_LOCALE } from './constants'
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from './constants'
 import zhCN from './messages/zh-CN/index'
 
 type LocaleMessages = typeof zhCN
@@ -24,6 +24,10 @@ function isLazyLocale(locale: AppLocale): locale is LazyLocale {
 
 const loadedLocales = new Set<AppLocale>([DEFAULT_LOCALE])
 const loadingLocales = new Map<AppLocale, Promise<void>>()
+
+export function isLocaleMessagesLoaded(locale: AppLocale): boolean {
+  return loadedLocales.has(locale)
+}
 
 /** Load locale messages into i18n (no-op if already loaded). */
 export async function ensureLocaleMessages(i18n: I18n, locale: AppLocale): Promise<void> {
@@ -51,6 +55,24 @@ export async function ensureLocaleMessages(i18n: I18n, locale: AppLocale): Promi
 
   loadingLocales.set(locale, loadPromise)
   await loadPromise
+}
+
+/** Warm every locale pack so a later switch does not wait on the network. */
+export async function prefetchLocaleMessages(i18n: I18n): Promise<void> {
+  await Promise.all(SUPPORTED_LOCALES.map(locale => ensureLocaleMessages(i18n, locale)))
+}
+
+export function scheduleLocalePrefetch(i18n: I18n): void {
+  const run = () => {
+    void prefetchLocaleMessages(i18n)
+  }
+
+  if (typeof window !== `undefined` && typeof window.requestIdleCallback === `function`) {
+    window.requestIdleCallback(run, { timeout: 1500 })
+    return
+  }
+
+  setTimeout(run, 1)
 }
 
 export async function setupI18n(locale: AppLocale = DEFAULT_LOCALE): Promise<I18n> {
