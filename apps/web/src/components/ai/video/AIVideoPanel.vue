@@ -117,17 +117,7 @@ function generate(batch: Scene[]) {
 }
 
 function compose() {
-  const n = studio.voiceover ? shots.value.filter(item => item.narration.trim()).length : 0
-  if (n && !studio.speech.apiKey.trim()) {
-    tab.value = `settings`
-    toast.error(t(`ai.video.configRequired`))
-    return
-  }
-  const accept = () => studio.perform(studio.render)
-  if (n)
-    confirmation.value = { message: t(`ai.video.confirmSpeech`, { n }), accept }
-  else
-    accept()
+  studio.perform(studio.render)
 }
 
 function drop(job: VideoJob) {
@@ -272,10 +262,7 @@ function removeShot(shot: Scene) {
           <p class="text-muted-foreground">
             {{ t(ready ? 'ai.video.composeHint' : 'ai.video.notReady') }}
           </p>
-          <div class="flex flex-wrap gap-5">
-            <label class="flex items-center gap-2"><input v-model="studio.voiceover" type="checkbox">{{ t('ai.video.voiceover') }}</label>
-            <label class="flex items-center gap-2"><input v-model="studio.subtitles" type="checkbox">{{ t('ai.video.subtitles') }}</label>
-          </div>
+          <label class="flex items-center gap-2"><input v-model="studio.subtitles" type="checkbox">{{ t('ai.video.subtitles') }}</label>
           <Button :disabled="!ready" class="w-full" @click="compose">
             {{ t('ai.video.compose') }}
           </Button>

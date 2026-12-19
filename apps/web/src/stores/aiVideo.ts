@@ -1,6 +1,6 @@
 import type { ProviderId, VideoRequest } from '@/lib/video/providers'
 import type { VideoJob } from '@/lib/video/queue'
-import type { Shot, SpeechConfig } from '@/lib/video/script'
+import type { Shot } from '@/lib/video/script'
 import { uuidv4 } from '@md/shared/utils/uuid'
 import { t } from '@/i18n/translate'
 import { downloadVideo, isPrivateVideo, modelPreset, providers } from '@/lib/video/providers'
@@ -61,9 +61,6 @@ export const useVideoStore = defineStore(`aiVideo`, () => {
   }, { immediate: true, flush: `sync` })
   const settings = computed(() => services.value.settings[provider.value]!)
   watch(() => settings.value.model, () => clampSettings(settings.value), { flush: `sync` })
-  const speech = store.reactive<SpeechConfig>(`videoSpeechConfig`, {
-    endpoint: `https://api.openai.com/v1`, apiKey: ``, model: `gpt-4o-mini-tts`, voice: `alloy`,
-  })
   const jobs = store.reactive<VideoJob[]>(`ai_video_jobs`, [])
   const shots = store.reactive<Scene[]>(`ai_video_shots`, [scene()])
   // Never serialize local files, base64 images, or temporary object URLs into history.
@@ -159,7 +156,6 @@ export const useVideoStore = defineStore(`aiVideo`, () => {
   const progress = ref<number>()
   const output = shallowRef<{ video: Blob, srt: string }>()
   const subtitles = ref(true)
-  const voiceover = ref(false)
   let active: AbortController | undefined
 
   async function perform(action: (signal: AbortSignal) => Promise<void>) {
@@ -191,17 +187,13 @@ export const useVideoStore = defineStore(`aiVideo`, () => {
 
   async function render(signal: AbortSignal) {
     const { composeVideo } = await import('@/lib/video/compose')
-    const { synthesizeSpeech } = await import('@/lib/video/script')
     const clips = []
-    const config = { ...speech.value }
     progress.value = 0
     for (const shot of shots.value) {
       signal.throwIfAborted()
       const local = media.get(shot.id)
       const video = local instanceof File ? local : await getClip(jobFor(shot)!, signal)
-      const caption = shot.narration.trim()
-      const narration = voiceover.value && caption ? await synthesizeSpeech(config, caption, signal) : undefined
-      clips.push({ video, caption, narration })
+      clips.push({ video, caption: shot.narration.trim() })
       progress.value = clips.length / shots.value.length * 0.2
     }
     output.value = await composeVideo(clips, {
@@ -212,8 +204,8 @@ export const useVideoStore = defineStore(`aiVideo`, () => {
   }
 
   return {
-    services, settings, preset, provider, speech, jobs, shots, media, pending, jobFor, submit, attach,
+    services, settings, preset, provider, jobs, shots, media, pending, jobFor, submit, attach,
     replaceShots, append, dropJob, getClip, ready, pause: queue.pause, resume: (job: VideoJob) => queue.run(job),
-    busy, perform, cancel, progress, output, voiceover, subtitles, render,
+    busy, perform, cancel, progress, output, subtitles, render,
   }
 })

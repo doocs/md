@@ -68,7 +68,6 @@ describe(`composeVideo`, () => {
     const close = vi.fn().mockResolvedValue(undefined)
     const stop = vi.fn()
     const original = vi.fn(() => ({ connect: vi.fn() }))
-    const speech = { start: vi.fn(), connect: vi.fn() }
     const finish = vi.fn()
     vi.stubGlobal(`window`, globalThis)
     vi.stubGlobal(`document`, page)
@@ -91,21 +90,18 @@ describe(`composeVideo`, () => {
       createMediaStreamDestination = () => ({ stream: { addTrack: vi.fn(), getTracks: () => [{ stop }] } })
       createConstantSource = () => ({ offset: {}, connect: vi.fn(), start: vi.fn() })
       createMediaElementSource = original
-      createBufferSource = () => speech
-      decodeAudioData = async () => ({ duration: 1 })
       get currentTime() { return Date.now() / 1000 }
     })
     vi.spyOn(URL, `createObjectURL`).mockReturnValue(`blob:clip`)
     const revoke = vi.spyOn(URL, `revokeObjectURL`).mockImplementation(() => {})
-    return { video, page, close, stop, revoke, fillText, original, speech, finish }
+    return { video, page, close, stop, revoke, fillText, original, finish }
   }
 
-  it.each([false, true])(`finishes a short clip that ended before play resolved (narration: %s)`, async (narrated) => {
-    const { video, fillText, original, speech, finish } = mockBrowser()
+  it.each([false, true])(`finishes a short clip that ended before play resolved (subtitles: %s)`, async (subtitles) => {
+    const { video, fillText, original, finish } = mockBrowser()
     const onProgress = vi.fn()
-    const narration = narrated ? new Blob([`speech`]) : undefined
-    const result = composeVideo([{ ...clips[0], narration }], {
-      subtitles: narrated, signal: new AbortController().signal, onProgress,
+    const result = composeVideo(clips, {
+      subtitles, signal: new AbortController().signal, onProgress,
     })
     await vi.advanceTimersByTimeAsync(0)
     video.dispatchEvent(new Event(`loadeddata`))
@@ -114,12 +110,10 @@ describe(`composeVideo`, () => {
     expect(output.video.type).toBe(`video/webm`)
     expect(output.srt).toContain(`\ntest\n`)
     const [start, end] = Array.from(output.srt.matchAll(/00:00:(\d\d),(\d{3})/g), match => Number(match[1] + match[2]))
-    expect(end - start).toBe(narrated ? 1000 : 40)
+    expect(end - start).toBe(40)
     expect(finish.mock.calls[0][0]).toBeGreaterThanOrEqual(end)
-    expect(video.muted).toBe(narrated)
-    expect(original).toHaveBeenCalledTimes(narrated ? 0 : 1)
-    expect(speech.start).toHaveBeenCalledTimes(narrated ? 1 : 0)
-    expect(fillText.mock.calls.length > 0).toBe(narrated)
+    expect(original).toHaveBeenCalledOnce()
+    expect(fillText.mock.calls.length > 0).toBe(subtitles)
     expect(onProgress).toHaveBeenLastCalledWith(1)
     expect(vi.getTimerCount()).toBe(0)
   })

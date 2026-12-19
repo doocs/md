@@ -1,6 +1,6 @@
-import type { ChatConfig, SpeechConfig } from './script'
+import type { ChatConfig } from './script'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { optimizePrompt, planStoryboard, synthesizeSpeech } from './script'
+import { optimizePrompt, planStoryboard } from './script'
 
 const chat: ChatConfig = {
   type: `openai`,
@@ -9,12 +9,6 @@ const chat: ChatConfig = {
   model: `chat-model`,
   temperature: 0.4,
   maxToken: 1024,
-}
-const speech: SpeechConfig = {
-  endpoint: `https://voice.example/v1`,
-  apiKey: `speech-secret`,
-  model: `tts-1`,
-  voice: `alloy`,
 }
 const shot = { prompt: `湖面泛起涟漪`, narration: `雨来了。` }
 const signal = new AbortController().signal
@@ -114,53 +108,6 @@ describe(`optimizePrompt`, () => {
   })
 })
 
-describe(`synthesizeSpeech`, () => {
-  it.each([`/`, `/audio/speech/`, `/chat/completions`, `?token=discard#part`])(`sends only to the configured speech service (suffix %s)`, async (suffix) => {
-    request.mockResolvedValueOnce(new Response(`sound`, { headers: { 'Content-Type': `audio/mpeg` } }))
-    const audio = await synthesizeSpeech({ ...speech, endpoint: speech.endpoint + suffix }, `  Bonjour. `, signal)
-    expect(audio.type).toBe(`audio/mpeg`)
-    expect(await audio.text()).toBe(`sound`)
-    expect(request).toHaveBeenCalledExactlyOnceWith(`https://voice.example/v1/audio/speech`, {
-      method: `POST`,
-      headers: { 'Content-Type': `application/json`, 'Authorization': `Bearer speech-secret` },
-      body: expect.any(String),
-      signal,
-      redirect: `error`,
-      credentials: `omit`,
-      referrerPolicy: `no-referrer`,
-    })
-    expect(JSON.parse(String(request.mock.calls[0][1]?.body))).toEqual({
-      model: `tts-1`,
-      voice: `alloy`,
-      input: `Bonjour.`,
-      response_format: `mp3`,
-    })
-  })
-
-  it.each([``, `/v1`, `http://remote.example`, `https://user:pass@voice.example`, `file:///tmp/x`, `data:text/plain,test`])(`rejects unsafe endpoint %s`, async (endpoint) => {
-    await expect(synthesizeSpeech({ ...speech, endpoint }, `Hi`, signal)).rejects.toThrow(`ai.video.configRequired`)
-    expect(request).not.toHaveBeenCalled()
-  })
-
-  it(`rejects incomplete configuration and empty or oversized narration`, async () => {
-    for (const field of [`model`, `voice`, `apiKey`])
-      await expect(synthesizeSpeech({ ...speech, [field]: ` ` }, `Hi`, signal)).rejects.toThrow(`ai.video.configRequired`)
-    for (const text of [` `, `x`.repeat(4097)])
-      await expect(synthesizeSpeech(speech, text, signal)).rejects.toThrow(`ai.video.invalidScript`)
-    expect(request).not.toHaveBeenCalled()
-  })
-
-  it(`rejects failed, empty and non-audio responses without exposing credentials`, async () => {
-    request
-      .mockResolvedValueOnce(new Response(speech.apiKey, { status: 401 }))
-      .mockResolvedValueOnce(new Response(null, { headers: { 'Content-Type': `audio/mpeg` } }))
-      .mockResolvedValueOnce(Response.json({ error: speech.apiKey }))
-      .mockRejectedValueOnce(new Error(speech.apiKey))
-    for (let i = 0; i < 4; i++)
-      await expect(synthesizeSpeech(speech, `Hi`, signal)).rejects.toThrow(/^ai\.video\.speechFailed$/)
-  })
-})
-
 it(`honors pre-aborted and in-flight signals without surfacing arbitrary abort reasons`, async () => {
   const controller = new AbortController()
   request.mockImplementationOnce(async (_, options) => {
@@ -169,6 +116,5 @@ it(`honors pre-aborted and in-flight signals without surfacing arbitrary abort r
     return completion(`late result`)
   })
   await expect(optimizePrompt(chat, `lake`, controller.signal)).rejects.toMatchObject({ name: `AbortError` })
-  await expect(synthesizeSpeech(speech, `Hi`, controller.signal)).rejects.toMatchObject({ name: `AbortError` })
   expect(request).toHaveBeenCalledTimes(1)
 })
