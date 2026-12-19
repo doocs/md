@@ -472,8 +472,6 @@ const showDeviceToggle = computed(() => viewMode.value !== `edit` && !isMobile.v
               </Tooltip>
             </template>
 
-            <FooterLanguageSwitcher />
-
             <Tooltip>
               <TooltipTrigger as-child>
                 <button
@@ -491,6 +489,8 @@ const showDeviceToggle = computed(() => viewMode.value !== `edit` && !isMobile.v
               </TooltipContent>
             </Tooltip>
           </div>
+
+          <FooterLanguageSwitcher />
 
           <Popover v-model:open="isMoreOpen">
             <PopoverTriggerPrimitive as-child>
@@ -537,7 +537,6 @@ const showDeviceToggle = computed(() => viewMode.value !== `edit` && !isMobile.v
                 <Share2 class="size-3 shrink-0" />
                 <span>{{ t('menu.sharePreview') }}</span>
               </button>
-              <FooterLanguageSwitcher variant="list" @select="isMoreOpen = false" />
               <button
                 class="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs transition-colors hover:bg-accent"
                 @click="toggleTheme"
