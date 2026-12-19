@@ -1,5 +1,6 @@
 import { Marked } from 'marked'
 import { parse } from 'yaml'
+import { withBase } from './base.js'
 
 export function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' })[character])
@@ -19,7 +20,7 @@ export function safeHref(value) {
   }
 }
 
-export function renderMarkdown(source) {
+export function renderMarkdown(source, base = '/') {
   const toc = []
   const markdown = new Marked({
     renderer: {
@@ -32,11 +33,11 @@ export function renderMarkdown(source) {
       link({ href, tokens }) {
         const text = this.parser.parseInline(tokens)
         const url = safeHref(href)
-        return url ? `<a href="${escapeHtml(url)}">${text}</a>` : text
+        return url ? `<a href="${escapeHtml(withBase(url, base))}">${text}</a>` : text
       },
       image({ href, text }) {
         const url = safeHref(href)
-        return url ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(text)}" loading="lazy" decoding="async">` : escapeHtml(text)
+        return url ? `<img src="${escapeHtml(withBase(url, base))}" alt="${escapeHtml(text)}" loading="lazy" decoding="async">` : escapeHtml(text)
       },
     },
   })
@@ -47,7 +48,7 @@ function checkDate(value) {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().startsWith(value)
 }
 
-export function readPost(source, filename) {
+export function readPost(source, filename, base = '/') {
   const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/)
   if (!match)
     throw new Error(`${filename}: Markdown posts need YAML frontmatter`)
@@ -71,10 +72,10 @@ export function readPost(source, filename) {
     throw new Error(`${filename}: release posts need a channel`)
   if (metadata.sources && (!Array.isArray(metadata.sources) || metadata.sources.some(source => !safeHref(source) || !source.startsWith('https://'))))
     throw new Error(`${filename}: invalid source links`)
-  const rendered = renderMarkdown(match[2])
+  const rendered = renderMarkdown(match[2], base)
   const characters = (match[2].match(/[\u4E00-\u9FFF]/g) || []).length
   const words = (match[2].match(/[a-z]+/gi) || []).length
-  return { ...metadata, slug, href: `/blog/${slug}/`, ...rendered, minutes: Math.max(1, Math.ceil(characters / 400 + words / 200)) }
+  return { ...metadata, cover: withBase(metadata.cover, base), slug, href: withBase(`/blog/${slug}/`, base), ...rendered, minutes: Math.max(1, Math.ceil(characters / 400 + words / 200)) }
 }
 
 export function publicPosts(posts) {

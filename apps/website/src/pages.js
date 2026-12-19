@@ -1,3 +1,4 @@
+import { normalizeBase, withBase } from './base.js'
 import { escapeHtml, formatDate } from './content.js'
 import { formatStars } from './github.js'
 import { icon } from './icons.js'
@@ -5,7 +6,7 @@ import { icon } from './icons.js'
 export const categories = { release: '版本发布', tutorial: '功能教程', community: '社区更新' }
 export const releaseTitle = item => item.channel === 'cli' ? `CLI ${item.tag.replace('@doocs/md-cli@', '')}` : `主项目 ${item.tag}`
 const link = (href, title) => `<a href="${escapeHtml(href)}">${escapeHtml(title)}</a>`
-const featureVideo = (name, description, width = 2030) => `<div class="feature-player" data-feature-video><video src="/videos/${name}-dark.mp4" poster="/videos/${name}-dark.webp" width="${width}" height="1080" muted loop playsinline controls preload="none" aria-label="${description}"><a href="/videos/${name}-dark.mp4">观看${description}</a></video><div class="feature-video-controls" data-video-controls hidden><button type="button" data-video-toggle aria-label="播放演示" aria-pressed="false">${icon('play')}${icon('pause')}</button><button type="button" data-video-expand aria-label="放大查看演示">${icon('expand')}</button></div></div>`
+const featureVideo = (name, description, width = 2030, base = '/') => `<div class="feature-player" data-feature-video><video src="${withBase(`/videos/${name}-dark.mp4`, base)}" poster="${withBase(`/videos/${name}-dark.webp`, base)}" width="${width}" height="1080" muted loop playsinline controls preload="none" aria-label="${description}"><a href="${withBase(`/videos/${name}-dark.mp4`, base)}">观看${description}</a></video><div class="feature-video-controls" data-video-controls hidden><button type="button" data-video-toggle aria-label="播放演示" aria-pressed="false">${icon('play')}${icon('pause')}</button><button type="button" data-video-expand aria-label="放大查看演示">${icon('expand')}</button></div></div>`
 const contributorAvatar = person => `<span class="contributor-avatar" aria-hidden="true">${escapeHtml(person.login.slice(0, 2))}${person.avatar ? `<img src="${escapeHtml(person.avatar)}" alt="" width="44" height="44" loading="lazy" decoding="async">` : ''}</span>`
 const feature = (id, title, copy, visual, reverse = false, condition = '') => `<section class="feature" id="${id}"><div class="block ${reverse ? 'reversed' : ''}"><div class="visualCol"><div class="feature-stage">${visual}</div></div><div class="textCol"><h3 class="title">${title}</h3><p class="description">${copy}</p>${condition ? `<p class="condition">${condition}</p>` : ''}</div></div></section>`
 
@@ -41,19 +42,19 @@ function contributorsSection(data) {
   return `<section class="section contributors">${communityCopy(data)}<div class="contributor-links">${(data.contributors?.items || []).map(person => `<a href="${escapeHtml(person.url)}" aria-label="@${escapeHtml(person.login)}" title="@${escapeHtml(person.login)}">${contributorAvatar(person)}</a>`).join('')}</div></section>`
 }
 
-export function renderHome(data, posts) {
+export function renderHome(data, posts, base = '/') {
   const latest = data.releases?.items[0]
-  const home = `<div class="hero"><section class="hero"><div class="release"><a class="pill" href="/changelog/"><span class="tag">更新</span><span class="title">${escapeHtml(latest ? `${releaseTitle(latest)} 已发布` : '查看更新日志')}</span>${icon('arrow')}</a></div><h1 class="tagline"><span>微信公众号</span><br><span>Markdown 编辑器</span></h1><p class="description">用 Markdown 写作，实时预览文章排版。<br>调整主题与组件，复制到微信公众号。</p><div class="actions"><a class="button primary lg" href="https://md.doocs.org">打开编辑器 ${icon('arrow-up')}</a><a class="button outline lg" href="https://github.com/doocs/md">${icon('github')} GitHub</a></div><p class="hero-note"><span>免费开始</span><span>无需安装</span><span>本地自动保存</span></p><div class="hero-media"><div class="heroDemo"><a class="hero-image-link" href="https://md.doocs.org" aria-label="打开 md 编辑器"><img src="/images/home.webp" width="2696" height="1440" fetchpriority="high" decoding="async" alt="MD 编辑器的 Markdown 原文与公众号文章实时预览"></a></div></div></section></div>`
+  const home = `<div class="hero"><section class="hero"><div class="release"><a class="pill" href="${withBase('/changelog/', base)}"><span class="tag">更新</span><span class="title">${escapeHtml(latest ? `${releaseTitle(latest)} 已发布` : '查看更新日志')}</span>${icon('arrow')}</a></div><h1 class="tagline"><span>微信公众号</span><br><span>Markdown 编辑器</span></h1><p class="description">用 Markdown 写作，实时预览文章排版。<br>调整主题与组件，复制到微信公众号。</p><div class="actions"><a class="button primary lg" href="https://md.doocs.org">打开编辑器 ${icon('arrow-up')}</a><a class="button outline lg" href="https://github.com/doocs/md">${icon('github')} GitHub</a></div><p class="hero-note"><span>免费开始</span><span>无需安装</span><span>本地自动保存</span></p><div class="hero-media"><div class="heroDemo"><a class="hero-image-link" href="https://md.doocs.org" aria-label="打开 md 编辑器"><img src="${withBase('/images/home.webp', base)}" width="2696" height="1440" fetchpriority="high" decoding="async" alt="MD 编辑器的 Markdown 原文与公众号文章实时预览"></a></div></div></section></div>`
     + `<section class="section" id="features"><header class="section-header"><h2>写作与公众号排版</h2><p>从 Markdown 到文章预览，编辑内容时就能看到排版结果。</p></header><div class="blocks">${
-      feature('workflow', '编写 Markdown，实时查看排版', '标题、段落、引用、代码和配图，在同一处编辑与预览。完成后点击复制，将排版结果粘贴到微信公众号后台。', featureVideo('workflow', 'Markdown 输入与实时排版操作演示'), false, '公众号后台完成发布；扩展分发需安装扩展并登录目标平台。')
-    }${feature('themes', '字体、颜色与间距，由你调整', '从经典、优雅、简洁三种内置主题开始，调整字号、字体、行距和段间距。需要更细的控制时，可以编写自定义 CSS。', featureVideo('themes', '切换主题与文章样式操作演示', 2032), true, '完整主题设置请前往编辑器。')
-    }${feature('market', '预览、安装与应用社区作品', '在主题与组件市场预览作品，安装后应用主题，或填写组件参数并插入文章。自己的作品也可以提交审核后发布。', featureVideo('market', '浏览主题市场与作品预览操作演示'), false, '作品发布需登录并审核；支持导出 CSS 与组件文件。')
-    }${feature('ai', '用 AI 辅助文字与配图', '润色、总结、翻译、扩写或续写，把对话结果插入文章。也可以生成图片，再下载或插入正文。', featureVideo('ai', 'AI 润色生成与插入文档操作演示', 2028), true, '外部模型需配置密钥并按服务商计费；图片请及时保存。')
+      feature('workflow', '编写 Markdown，实时查看排版', '标题、段落、引用、代码和配图，在同一处编辑与预览。完成后点击复制，将排版结果粘贴到微信公众号后台。', featureVideo('workflow', 'Markdown 输入与实时排版操作演示', 2030, base), false, '公众号后台完成发布；扩展分发需安装扩展并登录目标平台。')
+    }${feature('themes', '字体、颜色与间距，由你调整', '从经典、优雅、简洁三种内置主题开始，调整字号、字体、行距和段间距。需要更细的控制时，可以编写自定义 CSS。', featureVideo('themes', '切换主题与文章样式操作演示', 2032, base), true, '完整主题设置请前往编辑器。')
+    }${feature('market', '预览、安装与应用社区作品', '在主题与组件市场预览作品，安装后应用主题，或填写组件参数并插入文章。自己的作品也可以提交审核后发布。', featureVideo('market', '浏览主题市场与作品预览操作演示', 2030, base), false, '作品发布需登录并审核；支持导出 CSS 与组件文件。')
+    }${feature('ai', '用 AI 辅助文字与配图', '润色、总结、翻译、扩写或续写，把对话结果插入文章。也可以生成图片，再下载或插入正文。', featureVideo('ai', 'AI 润色生成与插入文档操作演示', 2028, base), true, '外部模型需配置密钥并按服务商计费；图片请及时保存。')
     }</div></section>`
     + `<section class="section" id="capabilities"><header class="section-header"><h2>完整的文章创作工具</h2><p>图文处理、技术表达、文章管理与分享，都围绕一篇文章展开。</p></header><div class="capabilities">${capabilities.map(([i, t, c, s]) => `<article class="capability">${icon(i)}<h3>${t}</h3><p>${c}</p><small>${s}</small></article>`).join('')}</div></section>`
     + `<section class="section" id="ecosystem"><header class="section-header"><h2>MD 的多平台工具</h2><p>选择适合自己的使用方式：在线写作、编辑器集成、本地运行或自部署。</p></header><div class="ecosystem">${ecosystem.map(([i, t, c, h]) => `<a href="${h}">${icon(i)}<div><h3>${t}</h3><p>${c}</p></div></a>`).join('')}</div><p class="condition">各端能力不同；CLI 启动本地编辑器，MCP 需从源码构建。</p></section>${
       contributorsSection(data)
-    }<section class="section"><header class="section-header"><h2>博客</h2><p>版本发布、使用教程与社区更新。</p></header><div class="post-grid">${posts.slice(0, 2).map(postCard).join('')}</div><a class="button primary md" href="/blog/">查看全部文章 ${icon('arrow')}</a></section>`
+    }<section class="section"><header class="section-header"><h2>博客</h2><p>版本发布、使用教程与社区更新。</p></header><div class="post-grid">${posts.slice(0, 2).map(postCard).join('')}</div><a class="button primary md" href="${withBase('/blog/', base)}">查看全部文章 ${icon('arrow')}</a></section>`
 
   return home
 }
@@ -62,9 +63,10 @@ export function renderBlog(posts) {
   return `<header class="page-top"><h1>博客</h1><p>版本发布、功能教程与社区更新</p></header><div class="filters" role="group" aria-label="博客分类" data-filter-controls hidden>${Object.entries({ all: '全部文章', ...categories }).map(([key, label]) => `<button data-category="${key}" aria-pressed="${key === 'all'}">${label}</button>`).join('')}</div><p class="sr-only" role="status" data-filter-status></p><div class="blog-archive"><div class="post-grid">${posts.map(postCard).join('')}</div><p data-empty hidden>这个分类暂时没有文章。</p></div>`
 }
 
-export function renderPost(post, posts) {
+export function renderPost(post, posts, base = '/') {
   const neighbors = posts.filter(item => item.slug !== post.slug && item.category === post.category).slice(0, 2)
-  return `<div class="article-layout"><header class="reading-header"><a href="/blog/">返回博客</a><h1>${escapeHtml(post.title)}</h1><p>${categories[post.category]} · ${escapeHtml(post.author)} · <time datetime="${post.date}">${formatDate(post.date)}</time> · ${post.minutes} 分钟阅读${post.updated ? ` · 更新于 ${formatDate(post.updated)}` : ''}</p>${post.channel ? `<p class="release-channel">${post.channel === 'cli' ? 'CLI 独立发布' : '主项目发布'}${post.version ? ` · ${escapeHtml(post.version)}` : ''}</p>` : ''}</header><article class="reading">${post.html}${post.sources?.length ? `<footer class="article-sources"><strong>参考来源</strong><ul>${post.sources.map(source => `<li>${link(source, source.replace('https://', ''))}</li>`).join('')}</ul></footer>` : ''}<nav class="article-related" aria-label="相关文章"><a href="/blog/">全部文章</a>${neighbors.map(item => link(item.href, item.title)).join('')}</nav></article>${post.toc.length ? `<aside class="article-toc"><details open><summary>本文目录</summary><nav aria-label="文章目录">${post.toc.filter(item => item.depth <= 3).map(item => `<a href="#${item.id}" class="depth-${item.depth}">${escapeHtml(item.text)}</a>`).join('')}</nav></details></aside>` : ''}</div>`
+  const blogHref = withBase('/blog/', base)
+  return `<div class="article-layout"><header class="reading-header"><a href="${blogHref}">返回博客</a><h1>${escapeHtml(post.title)}</h1><p>${categories[post.category]} · ${escapeHtml(post.author)} · <time datetime="${post.date}">${formatDate(post.date)}</time> · ${post.minutes} 分钟阅读${post.updated ? ` · 更新于 ${formatDate(post.updated)}` : ''}</p>${post.channel ? `<p class="release-channel">${post.channel === 'cli' ? 'CLI 独立发布' : '主项目发布'}${post.version ? ` · ${escapeHtml(post.version)}` : ''}</p>` : ''}</header><article class="reading">${post.html}${post.sources?.length ? `<footer class="article-sources"><strong>参考来源</strong><ul>${post.sources.map(source => `<li>${link(source, source.replace('https://', ''))}</li>`).join('')}</ul></footer>` : ''}<nav class="article-related" aria-label="相关文章"><a href="${blogHref}">全部文章</a>${neighbors.map(item => link(item.href, item.title)).join('')}</nav></article>${post.toc.length ? `<aside class="article-toc"><details open><summary>本文目录</summary><nav aria-label="文章目录">${post.toc.filter(item => item.depth <= 3).map(item => `<a href="#${item.id}" class="depth-${item.depth}">${escapeHtml(item.text)}</a>`).join('')}</nav></details></aside>` : ''}</div>`
 }
 
 export function renderChangelog(data) {
@@ -80,9 +82,10 @@ export function renderEcosystem() {
   return `<header class="page-top"><h1>多平台工具</h1><p>选择适合自己的使用方式</p></header><div class="integration-list">${ecosystem.map(([name, title, description, href]) => `<article>${icon(name)}<div><h2>${title}</h2><p>${description}</p><p class="condition">${({ 'Web': '无需安装；主要写作、排版、AI 与文章管理能力在 Web 编辑器提供。', 'VS Code': '安装 doocs.doocs-md 扩展，预览 Markdown 并配置文章样式。各端能力不完全相同。', '浏览器扩展': 'Chrome 与 Firefox 扩展基于 WXT。辅助分发需要安装对应扩展并登录目标平台。', 'uTools': '按仓库说明打包并导入 uTools。', 'CLI': '通过 npm 安装 @doocs/md-cli，启动本机编辑器服务；不是批量 Markdown 转换命令。', 'MCP': '从仓库构建运行，通过 stdio 提供 render_markdown、list_themes 等工具。当前不是已公开发布的 npm 包。', 'Docker': '按项目文档运行容器。云同步、分享、AI 与上传服务取决于部署配置。', '开源代码': 'Markdown 渲染引擎和编辑器在同一 pnpm 工作区维护。' })[title]}</p><a class="button ghost md" href="${href}">${title === 'Web' ? '打开编辑器' : '查看使用说明'} ${icon('arrow-up')}</a></div></article>`).join('')}</div>`
 }
 
-export function renderShell(template, body, metadata, data) {
+export function renderShell(template, body, metadata, data, base = '/') {
   const count = data.repository?.stars
   return template
+    .replaceAll('%%BASE%%', normalizeBase(base))
     .replaceAll('%%TITLE%%', escapeHtml(metadata.title))
     .replaceAll('%%DESCRIPTION%%', escapeHtml(metadata.description))
     .replace('%%CONTENT%%', body)

@@ -13,7 +13,7 @@ pnpm website preview
 pnpm website data:update
 ```
 
-Development uses `127.0.0.1:5174` and preview uses `127.0.0.1:4174`; Vite chooses the next port if occupied. Build output is `dist/`, served at a static host's root. No deployment is configured or performed.
+Development uses `127.0.0.1:5174` and preview uses `127.0.0.1:4174`; Vite chooses the next port if occupied. Build output is `dist/`, served at a static host's root by default. Set `WEBSITE_BASE=/site/` to build for a subpath such as `https://md.doocs.org/site/` (used by GitHub Pages and Cloudflare Workers deployments, which copy `apps/website/dist` into `site/`).
 
 `build` generates and verifies 11 static HTML pages: homepage, blog archive, five Markdown articles, changelog, community, ecosystem and 404. Counts grow with published content. Native links support direct visits, refresh and browser history. The content remains readable without JavaScript; filtering and appearance are progressive enhancements. Configure the static host to use `404.html` for missing routes; no SPA rewrite is required.
 

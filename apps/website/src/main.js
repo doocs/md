@@ -80,6 +80,7 @@ matchMedia('(min-width:1024px)').addEventListener('change', (event) => {
   }
 })
 
+const basePath = import.meta.env.BASE_URL
 const header = document.querySelector('.siteHeader')
 const sections = [...document.querySelectorAll('main section[id]')]
 const navLinks = document.querySelectorAll('.desktop-nav a, #mobile-nav a')
@@ -91,7 +92,7 @@ function updateNavigation() {
   const section = getActiveSection(sections, header.offsetHeight + 32, atEnd)
   for (const anchor of navLinks) {
     const target = new URL(anchor.href)
-    const current = target.pathname === location.pathname && (target.hash ? target.hash === `#${section}` : target.pathname !== '/')
+    const current = target.pathname === location.pathname && (target.hash ? target.hash === `#${section}` : target.pathname !== basePath)
     if (current)
       anchor.setAttribute('aria-current', target.hash ? 'location' : 'page')
     else
