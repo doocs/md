@@ -27,6 +27,7 @@ export default {
     lastModified: `最終更新`,
     toggleDarkMode: `ダークモード切替`,
     toggleLanguage: `言語切替`,
+    chooseLanguage: `言語を選択`,
     switchToLanguage: `{language} に切替`,
   },
   rightSlider: {

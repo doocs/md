@@ -2,7 +2,7 @@ import { initComponentDarkVars } from '@md/core/theme'
 import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 import { detectInitialLocale, normalizeLocale } from '@/i18n/detect'
-import { setAppI18n, setupI18n } from '@/i18n/index'
+import { scheduleLocalePrefetch, setAppI18n, setupI18n } from '@/i18n/index'
 import { initStorage } from '@/storage'
 import { useLocaleStore } from '@/stores/locale'
 
@@ -45,4 +45,5 @@ export async function bootstrap(): Promise<void> {
   installHostLocaleBridge()
   app.mount(`#app`)
   scheduleInitialLoaderFallback()
+  scheduleLocalePrefetch(i18n)
 }

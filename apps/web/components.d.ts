@@ -95,6 +95,7 @@ declare module 'vue' {
     FolderTree: typeof import('./src/components/editor/folder-source-panel/FolderTree.vue')['default']
     Footer: typeof import('./src/components/editor/Footer.vue')['default']
     FooterDocumentSwitcher: typeof import('./src/components/editor/footer/FooterDocumentSwitcher.vue')['default']
+    FooterLanguageSwitcher: typeof import('./src/components/editor/footer/FooterLanguageSwitcher.vue')['default']
     FooterOutlinePopover: typeof import('./src/components/editor/footer/FooterOutlinePopover.vue')['default']
     FormatDropdown: typeof import('./src/components/editor/editor-header/FormatDropdown.vue')['default']
     FormItem: typeof import('./src/components/editor/FormItem.vue')['default']

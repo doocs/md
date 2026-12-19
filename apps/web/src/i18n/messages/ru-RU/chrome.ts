@@ -27,6 +27,7 @@ export default {
     lastModified: `Изменено`,
     toggleDarkMode: `Переключить тёмную тему`,
     toggleLanguage: `Переключить язык`,
+    chooseLanguage: `Выбрать язык`,
     switchToLanguage: `Переключить на {language}`,
   },
   rightSlider: {
