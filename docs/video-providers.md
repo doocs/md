@@ -4,7 +4,7 @@
 
 ## Request lifecycle
 
-- `providers.ark` supplies the current Seedance model IDs and the duration, ratio and resolution values each model accepts. Users can still type an Endpoint ID.
+- `providers.ark` supplies the current Seedance model IDs and the duration, ratio and resolution values each model accepts.
 - `submitVideo(input, signal)` submits **once**. Do not automatically retry a timed-out submission: the provider may already have charged for it. `queryVideo(input, id, signal)` reads one status; the caller owns polling and backoff. Aborting either call does not cancel a remote job.
 - Keep the returned `id` unchanged, together with the original endpoint, model and whether an image was present. For status reads, any nonempty `image` marker is sufficient for an image job. Do not persist the image or `apiKey` with the job. Resolve credentials only for the original endpoint.
 - `VideoResult.status` is `pending`, `succeeded` or `failed`. A successful result includes an HTTP(S) URL, never inline bytes or a browser object URL. Terminal failures keep the provider error text after redacting the API key. HTTP errors reject with that same provider message when the response body includes one.

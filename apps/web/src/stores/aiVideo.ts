@@ -3,7 +3,7 @@ import type { VideoJob } from '@/lib/video/queue'
 import type { Shot } from '@/lib/video/script'
 import { uuidv4 } from '@md/shared/utils/uuid'
 import { t } from '@/i18n/translate'
-import { downloadVideo, isPrivateVideo, modelPreset, providers } from '@/lib/video/providers'
+import { downloadVideo, isPrivateVideo, modelPreset, providers, seedanceModels } from '@/lib/video/providers'
 import { createVideoQueue, newJob, videoError, videoErrorText } from '@/lib/video/queue'
 import { store } from '@/storage'
 
@@ -33,6 +33,8 @@ function defaults(id: ProviderId): Settings {
 }
 
 function clampSettings(config: Settings) {
+  if (!seedanceModels.some(item => item.id === config.model))
+    config.model = seedanceModels[0].id
   const preset = modelPreset(config.model)
   config.duration = Number(config.duration)
   if (!preset.durations.includes(config.duration))

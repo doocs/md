@@ -44,7 +44,6 @@ export default {
   insert: `Inserir link do vídeo`,
   link: `Assistir ao vídeo`,
   expiry: `Os links dos vídeos podem expirar. Baixe os vídeos o quanto antes. Para contas oficiais do WeChat, envie os vídeos pelo painel de administração do WeChat.`,
-  customModel: `Ou informe um Endpoint ID`,
   config: `Serviço de vídeo`,
   configHint: `A chave de API fica salva apenas neste dispositivo. O serviço deve permitir solicitações de outras origens pelo navegador. Você também pode usar um proxy de confiança. Ao alterar o endpoint, insira a chave novamente.`,
   subtitles: `Gravar legendas na imagem`,

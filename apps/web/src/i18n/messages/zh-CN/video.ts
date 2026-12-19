@@ -44,7 +44,6 @@ export default {
   insert: `插入视频链接`,
   link: `观看视频`,
   expiry: `视频链接可能过期，请及时下载。公众号视频需在微信后台上传。`,
-  customModel: `也可填写 Endpoint ID`,
   config: `视频服务`,
   configHint: `密钥仅在本机保存。服务需允许浏览器跨域请求，或使用你信任的代理。修改端点后请重新填写密钥。`,
   subtitles: `烧录字幕`,

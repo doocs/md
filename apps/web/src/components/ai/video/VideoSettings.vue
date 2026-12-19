@@ -17,11 +17,6 @@ defineProps<{ credentials: boolean }>()
 defineEmits<{ done: [] }>()
 const { t } = useI18n()
 const { services, settings, preset, provider } = storeToRefs(useVideoStore())
-const customModel = ref(false)
-watch(() => settings.value.model, (model) => {
-  if (model && !preset.value.models.includes(model))
-    customModel.value = true
-}, { immediate: true })
 
 function changeEndpoint(config: { endpoint: string, apiKey: string }, value: string | number) {
   if (config.endpoint !== value) {
@@ -83,15 +78,8 @@ function setProvider(value: unknown) {
               <SelectItem v-for="model in preset.models" :key="model" :value="model">
                 {{ model }}
               </SelectItem>
-              <SelectItem v-if="settings.model && !preset.models.includes(settings.model)" :value="settings.model">
-                {{ settings.model }}
-              </SelectItem>
             </SelectContent>
           </Select>
-          <button type="button" class="text-xs text-muted-foreground underline-offset-2 hover:underline" @click="customModel = !customModel">
-            {{ t('ai.video.customModel') }}
-          </button>
-          <Input v-if="customModel" v-model="settings.model" :placeholder="t('ai.video.customModel')" :aria-label="t('ai.video.customModel')" />
         </div>
       </div>
       <div class="grid grid-cols-3 gap-3">

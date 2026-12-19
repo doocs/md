@@ -44,7 +44,6 @@ export default {
   insert: `Insertar enlace al vídeo`,
   link: `Ver vídeo`,
   expiry: `Los enlaces a los vídeos pueden caducar. Descárgalos pronto. Para las cuentas oficiales de WeChat, sube los vídeos desde el panel de administración de WeChat.`,
-  customModel: `O introduce un Endpoint ID`,
   config: `Servicio de vídeo`,
   configHint: `La clave de API solo se guarda en este dispositivo. El servicio debe permitir solicitudes de origen cruzado desde el navegador. También puedes usar un proxy de confianza. Si cambias el punto de conexión, vuelve a introducir la clave.`,
   subtitles: `Incrustar subtítulos`,

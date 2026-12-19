@@ -44,7 +44,6 @@ export default {
   insert: `Insérer le lien de la vidéo`,
   link: `Voir la vidéo`,
   expiry: `Les liens vidéo peuvent expirer. Télécharge les vidéos rapidement. Pour un compte officiel WeChat, importe les vidéos depuis l’interface d’administration de WeChat.`,
-  customModel: `Ou saisis un Endpoint ID`,
   config: `Service vidéo`,
   configHint: `La clé API est stockée uniquement sur cet appareil. Le service doit autoriser les requêtes interorigines du navigateur. Tu peux aussi utiliser un proxy de confiance. Saisis à nouveau la clé après avoir changé le point de terminaison.`,
   subtitles: `Incruster les sous-titres`,

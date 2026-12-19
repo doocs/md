@@ -44,7 +44,6 @@ export default {
   insert: `插入影片連結`,
   link: `觀看影片`,
   expiry: `影片連結可能會失效，請儘快下載。公眾號影片需在微信後台上傳。`,
-  customModel: `也可填寫 Endpoint ID`,
   config: `影片服務`,
   configHint: `金鑰只會儲存在本機。服務須允許瀏覽器跨來源請求，或使用你信任的代理伺服器。變更端點後請重新輸入金鑰。`,
   subtitles: `將字幕嵌入畫面`,

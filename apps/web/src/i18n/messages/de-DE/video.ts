@@ -44,7 +44,6 @@ export default {
   insert: `Videolink einfügen`,
   link: `Video ansehen`,
   expiry: `Videolinks können ablaufen. Lade die Videos zeitnah herunter. Für offizielle WeChat-Konten musst du Videos im WeChat-Administrationsbereich hochladen.`,
-  customModel: `Oder eine Endpoint-ID eingeben`,
   config: `Videodienst`,
   configHint: `Der API-Schlüssel wird nur auf diesem Gerät gespeichert. Der Dienst muss ursprungsübergreifende Browseranfragen zulassen. Alternativ kannst du einen vertrauenswürdigen Proxy nutzen. Gib den Schlüssel nach einem Wechsel des Endpunkts erneut ein.`,
   subtitles: `Untertitel einbrennen`,

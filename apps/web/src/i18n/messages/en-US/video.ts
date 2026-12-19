@@ -44,7 +44,6 @@ export default {
   insert: `Insert video link`,
   link: `Watch video`,
   expiry: `Video links may expire. Download promptly. For WeChat Official Accounts, upload videos in the WeChat admin console.`,
-  customModel: `Or enter an Endpoint ID`,
   config: `Video service`,
   configHint: `Your API key is stored only on this device. The service must allow cross-origin browser requests, or you can use a trusted proxy. Re-enter your key after changing the endpoint.`,
   subtitles: `Burn in subtitles`,
