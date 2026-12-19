@@ -1,5 +1,5 @@
 [build]
-command = "pnpm run build:h5-netlify"
+command = "pnpm run build:h5-netlify && WEBSITE_BASE=/site/ pnpm --filter @md/website build && rm -rf dist/site && cp -r ../website/dist dist/site"
 publish = "dist"
 
 # 官网子路径未知页面返回官网 404，避免误落回编辑器
