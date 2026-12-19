@@ -107,6 +107,7 @@ export default {
     },
     render: {
       footnoteTitle: `References`,
+      sliderHint: `<<< swipe for more >>>`,
       unknownComponent: `Unknown component: {name}`,
       katexLoading: `Loading formula…`,
       renderFailed: `Render failed`,

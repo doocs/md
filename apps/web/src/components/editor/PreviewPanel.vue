@@ -152,7 +152,17 @@ defineExpose({
 #output-wrapper {
   position: relative;
   user-select: text;
-  height: 100%;
+  /* Grow with the article so the preview scroller can reach a footnote at the end.
+     height: 100% kept the box viewport-tall and clipped the overflow. */
+  min-height: 100%;
+  height: auto;
+}
+
+/* app.less sets every section to height 100%, and #output is a section in this
+   template, so the rule reaches it. A locked height hides the tail of the
+   article past the scrollport, and footnote jumps stop short. */
+#output {
+  height: auto;
 }
 
 .loading-mask {
@@ -183,6 +193,10 @@ defineExpose({
 .preview-wrapper {
   height: 100%;
   overflow-y: auto;
+  /* Center a short article; a tall one must align to the start or the top
+     stays clipped and in-page jumps cannot scroll there. */
+  align-items: flex-start;
+  align-items: safe center;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {

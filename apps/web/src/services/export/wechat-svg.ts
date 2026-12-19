@@ -869,11 +869,13 @@ function normalizePlantUmlContainer(container: HTMLElement) {
   )
 }
 
+const DEFAULT_SCROLL_HINT = `<<< 左右滑动看更多 >>>`
+
 /**
  * WeChat horizontal scroll — same nested <section> pattern as markedSlider().
  * @see packages/core/src/extensions/slider.ts
  */
-function wrapWidePlantUmlSvg(svg: SVGSVGElement) {
+function wrapWidePlantUmlSvg(svg: SVGSVGElement, scrollHint = DEFAULT_SCROLL_HINT) {
   const width = Number.parseFloat(svg.getAttribute(`width`) ?? `0`)
   const height = Number.parseFloat(svg.getAttribute(`height`) ?? `0`)
   if (width <= WECHAT_MAX_WIDTH_PX)
@@ -909,7 +911,7 @@ function wrapWidePlantUmlSvg(svg: SVGSVGElement) {
     `style`,
     `font-size: 14px; color: #999; text-align: center; margin-top: 5px; margin-bottom: 0; white-space: normal;`,
   )
-  hint.textContent = `<<< 左右滑动看更多 >>>`
+  hint.textContent = scrollHint.trim() || DEFAULT_SCROLL_HINT
 
   applyPlantUmlSvgDisplay(svg, width, height, `scroll`)
 
@@ -1501,7 +1503,12 @@ export function sanitizeSvgForWeChat(svg: SVGSVGElement, options?: SanitizeSvgOp
 /**
  * Process all SVG elements under `root` (attaches temporarily for getComputedStyle).
  */
-export function sanitizeSvgsForWeChat(root: ParentNode) {
+export interface WeChatSvgSanitizeOptions {
+  /** Replaces the default Chinese hint under a wide PlantUML diagram. */
+  scrollHint?: string
+}
+
+export function sanitizeSvgsForWeChat(root: ParentNode, options?: WeChatSvgSanitizeOptions) {
   const plantumlSvgs: SVGSVGElement[] = []
   forEachClipboardSvg(root, (svg, { mermaid, plantuml }) => {
     sanitizeSvgForWeChat(svg, { plantuml, mermaid })
@@ -1513,6 +1520,6 @@ export function sanitizeSvgsForWeChat(root: ParentNode) {
     const container = svg.closest(`.plantuml-diagram`) as HTMLElement | null
     if (container)
       normalizePlantUmlContainer(container)
-    wrapWidePlantUmlSvg(svg)
+    wrapWidePlantUmlSvg(svg, options?.scrollHint)
   }
 }

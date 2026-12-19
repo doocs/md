@@ -578,6 +578,24 @@ describe(`sanitizeSvgForWeChat`, () => {
     wrapper.remove()
   })
 
+  it(`uses a caller-supplied scroll hint on a wide plantuml diagram`, () => {
+    const wrapper = document.createElement(`div`)
+    wrapper.innerHTML = `
+      <div class="plantuml-diagram">
+        <svg preserveAspectRatio="none" viewBox="0 0 1200 400" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="1200" height="400" fill="#fff"></rect>
+        </svg>
+      </div>
+    `
+    document.body.appendChild(wrapper)
+
+    sanitizeSvgsForWeChat(wrapper, { scrollHint: `<<< swipe for more >>>` })
+
+    expect(wrapper.querySelector(`p`)?.textContent).toBe(`<<< swipe for more >>>`)
+
+    wrapper.remove()
+  })
+
   it(`does not wrap narrow plantuml in a scroll container`, () => {
     const wrapper = document.createElement(`div`)
     wrapper.innerHTML = `
