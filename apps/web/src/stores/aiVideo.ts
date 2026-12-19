@@ -47,18 +47,19 @@ export const useVideoStore = defineStore(`aiVideo`, () => {
   const services = store.reactive<{ provider: ProviderId, settings: Partial<Record<ProviderId, Settings>> }>(
     `videoServiceConfig`, { provider: `ark`, settings: {} },
   )
-  if (services.value.provider !== `ark`)
+  if (!(services.value.provider in providers))
     services.value.provider = `ark`
-  const provider = computed(() => `ark` as const)
+  const provider = computed(() => services.value.provider)
   const preset = computed(() => {
-    const model = modelPreset(services.value.settings.ark?.model ?? providers.ark.models[0])
-    return { ...providers.ark, ...model, models: providers.ark.models }
+    const service = providers[provider.value]
+    const model = modelPreset(services.value.settings[provider.value]?.model ?? service.models[0])
+    return { ...service, ...model, models: service.models }
   })
   watch(provider, (id) => {
     services.value.settings[id] ??= defaults(id)
     clampSettings(services.value.settings[id]!)
   }, { immediate: true, flush: `sync` })
-  const settings = computed(() => services.value.settings.ark!)
+  const settings = computed(() => services.value.settings[provider.value]!)
   watch(() => settings.value.model, () => clampSettings(settings.value), { flush: `sync` })
   const speech = store.reactive<SpeechConfig>(`videoSpeechConfig`, {
     endpoint: `https://api.openai.com/v1`, apiKey: ``, model: `gpt-4o-mini-tts`, voice: `alloy`,

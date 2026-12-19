@@ -16,10 +16,10 @@ import { useVideoStore } from '@/stores/aiVideo'
 defineProps<{ credentials: boolean }>()
 defineEmits<{ done: [] }>()
 const { t } = useI18n()
-const { settings, preset, speech } = storeToRefs(useVideoStore())
+const { services, settings, preset, speech, provider } = storeToRefs(useVideoStore())
 const customModel = ref(false)
 watch(() => settings.value.model, (model) => {
-  if (model && !providers.ark.models.includes(model))
+  if (model && !preset.value.models.includes(model))
     customModel.value = true
 }, { immediate: true })
 
@@ -49,30 +49,50 @@ function setModel(value: unknown) {
   if (typeof value === `string` && value)
     settings.value.model = value
 }
+
+function setProvider(value: unknown) {
+  if (typeof value === `string` && value in providers)
+    services.value.provider = value as typeof provider.value
+}
 </script>
 
 <template>
   <div class="space-y-4">
     <div v-if="!credentials" class="space-y-3">
-      <div class="space-y-1.5">
-        <Label>{{ t('ai.config.modelName') }}</Label>
-        <Select :model-value="settings.model" @update:model-value="setModel">
-          <SelectTrigger>
-            <SelectValue>{{ settings.model }}</SelectValue>
-          </SelectTrigger>
-          <SelectContent class="z-[250]">
-            <SelectItem v-for="model in providers.ark.models" :key="model" :value="model">
-              {{ model }}
-            </SelectItem>
-            <SelectItem v-if="settings.model && !providers.ark.models.includes(settings.model)" :value="settings.model">
-              {{ settings.model }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-        <button type="button" class="text-xs text-muted-foreground underline-offset-2 hover:underline" @click="customModel = !customModel">
-          {{ t('ai.video.customModel') }}
-        </button>
-        <Input v-if="customModel" v-model="settings.model" :placeholder="t('ai.video.customModel')" :aria-label="t('ai.video.customModel')" />
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="space-y-1.5">
+          <Label>{{ t('ai.video.config') }}</Label>
+          <Select :model-value="provider" @update:model-value="setProvider">
+            <SelectTrigger>
+              <SelectValue>{{ providers[provider].name }}</SelectValue>
+            </SelectTrigger>
+            <SelectContent class="z-[250]">
+              <SelectItem v-for="(service, key) in providers" :key="key" :value="key">
+                {{ service.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div class="space-y-1.5">
+          <Label>{{ t('ai.config.modelName') }}</Label>
+          <Select :model-value="settings.model" @update:model-value="setModel">
+            <SelectTrigger>
+              <SelectValue>{{ settings.model }}</SelectValue>
+            </SelectTrigger>
+            <SelectContent class="z-[250]">
+              <SelectItem v-for="model in preset.models" :key="model" :value="model">
+                {{ model }}
+              </SelectItem>
+              <SelectItem v-if="settings.model && !preset.models.includes(settings.model)" :value="settings.model">
+                {{ settings.model }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <button type="button" class="text-xs text-muted-foreground underline-offset-2 hover:underline" @click="customModel = !customModel">
+            {{ t('ai.video.customModel') }}
+          </button>
+          <Input v-if="customModel" v-model="settings.model" :placeholder="t('ai.video.customModel')" :aria-label="t('ai.video.customModel')" />
+        </div>
       </div>
       <div class="grid grid-cols-3 gap-3">
         <div v-if="preset.durations.length" class="space-y-1.5">
@@ -117,9 +137,19 @@ function setModel(value: unknown) {
       </div>
     </div>
     <template v-else>
-      <p class="text-sm text-muted-foreground">
-        {{ providers.ark.name }}
-      </p>
+      <div class="space-y-1.5">
+        <Label>{{ t('ai.video.config') }}</Label>
+        <Select :model-value="provider" @update:model-value="setProvider">
+          <SelectTrigger>
+            <SelectValue>{{ providers[provider].name }}</SelectValue>
+          </SelectTrigger>
+          <SelectContent class="z-[250]">
+            <SelectItem v-for="(service, key) in providers" :key="key" :value="key">
+              {{ service.name }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
       <div class="space-y-1.5">
         <Label>{{ t('ai.config.apiEndpoint') }}</Label>
         <Input :model-value="settings.endpoint" type="url" @update:model-value="changeEndpoint(settings, $event)" />

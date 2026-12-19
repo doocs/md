@@ -193,7 +193,7 @@ function removeShot(shot: Scene) {
         class="h-auto min-w-0 flex-1 whitespace-normal px-1 py-1.5 text-xs sm:text-sm"
         :class="tab === key ? 'bg-background shadow-sm' : 'text-muted-foreground'" @click="tab = key"
       >
-        {{ t(label) }}{{ key === 'history' && studio.pending ? ` (${studio.pending})` : '' }}
+        {{ t(label) }}{{ key === 'history' && studio.jobs.length ? ` (${studio.jobs.length})` : '' }}
       </Button>
     </nav>
     <div :key="tab" ref="content" class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1">
@@ -210,22 +210,28 @@ function removeShot(shot: Scene) {
                 {{ t('ai.video.planHint') }}
               </p>
               <Textarea v-model="article" maxlength="20000" :placeholder="t('ai.video.source')" :aria-label="t('ai.video.source')" />
-              <div class="flex flex-wrap items-center gap-2">
-                <Button v-if="editor.getSelection()" size="xs" variant="outline" @click="article = editor.getSelection()">
-                  {{ t('ai.video.selection') }}
-                </Button>
-                <Button size="xs" variant="outline" @click="article = editor.getContent()">
-                  {{ t('ai.chat.quoteFullText') }}
-                </Button>
-                <label class="flex shrink-0 items-center gap-2 whitespace-nowrap text-xs">
-                  <span>{{ t('ai.video.count') }}</span>
-                  <select v-model.number="count" class="h-8 w-16 shrink-0">
-                    <option v-for="n in 12" :key="n" :value="n">{{ n }}</option>
-                  </select>
-                </label>
-                <Button size="sm" class="ml-auto shrink-0" :disabled="!article.trim() || article.length > 20000" @click="plan">
-                  {{ t('ai.video.plan') }}
-                </Button>
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div class="flex flex-wrap items-center gap-2">
+                  <Button v-if="editor.getSelection()" size="xs" variant="outline" @click="article = editor.getSelection()">
+                    {{ t('ai.video.selection') }}
+                  </Button>
+                  <Button size="xs" variant="outline" @click="article = editor.getContent()">
+                    {{ t('ai.chat.quoteFullText') }}
+                  </Button>
+                </div>
+                <div class="flex items-center gap-2 sm:ml-auto">
+                  <div class="shot-count">
+                    <span>{{ t('ai.video.count') }}</span>
+                    <select v-model.number="count" :aria-label="t('ai.video.count')">
+                      <option v-for="n in 12" :key="n" :value="n">
+                        {{ n }}
+                      </option>
+                    </select>
+                  </div>
+                  <Button size="sm" class="shrink-0" :disabled="!article.trim() || article.length > 20000" @click="plan">
+                    {{ t('ai.video.plan') }}
+                  </Button>
+                </div>
               </div>
               <p class="text-right text-xs" :class="{ 'text-destructive': article.length > 20000 }">
                 {{ article.length }} / 20000
@@ -243,7 +249,7 @@ function removeShot(shot: Scene) {
           </p>
           <article v-for="job in studio.jobs" :key="job.id" class="space-y-2 rounded-xl border p-3">
             <div class="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span class="break-all">{{ providers.ark.name }} · {{ job.request.model }} · {{ formatLocalDateTime(job.created) }}</span>
+              <span class="break-all">{{ providers[job.request.provider]?.name ?? providers.ark.name }} · {{ job.request.model }} · {{ formatLocalDateTime(job.created) }}</span>
               <Button size="xs" variant="ghost" :disabled="job.status === 'submitting'" :aria-label="t('common.delete')" @click="drop(job)">
                 <Trash2 class="size-4" />
               </Button>
@@ -340,5 +346,23 @@ function removeShot(shot: Scene) {
   border: 1px solid hsl(var(--input));
   border-radius: 0.375rem;
   color: hsl(var(--foreground));
+}
+.video-panel .shot-count {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.video-panel .shot-count > span {
+  display: inline;
+  flex: none;
+  white-space: nowrap;
+  word-break: keep-all;
+}
+.video-panel .shot-count > select {
+  width: 4rem;
+  height: 2rem;
+  flex: none;
 }
 </style>

@@ -53,6 +53,20 @@ describe(`video studio`, () => {
     studio.$dispose()
   })
 
+  it(`keeps every submitted job in history`, async () => {
+    const { scene, useVideoStore } = await import('./aiVideo')
+    const studio = useVideoStore()
+    studio.settings.apiKey = `ark-key`
+    studio.shots[0].prompt = `first clip`
+    studio.append(scene({ prompt: `second clip`, narration: `` }))
+    request.mockResolvedValue(Response.json({ id: `task` }))
+    studio.submit(studio.shots[0])
+    studio.submit(studio.shots[1])
+    expect(studio.jobs).toHaveLength(2)
+    expect(studio.jobs.map(job => job.request.prompt)).toEqual([`second clip`, `first clip`])
+    studio.$dispose()
+  })
+
   it(`does not persist files or silently switch a missing first frame to text-only generation`, async () => {
     const { scene, useVideoStore } = await import('./aiVideo')
     const studio = useVideoStore()
