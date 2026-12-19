@@ -1,0 +1,1 @@
+import{a as e}from"./md-DismissableLayer-BIura-Do.js";import{_t as t,v as n}from"./md-vendor_vue-nC-mVTg3.js";function r(){let r=t();return{primitiveElement:r,currentElement:n(()=>e(r.value))}}export{r as t};
