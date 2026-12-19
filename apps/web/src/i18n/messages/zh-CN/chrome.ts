@@ -27,6 +27,7 @@ export default {
     lastModified: `上次修改时间`,
     toggleDarkMode: `切换深色模式`,
     toggleLanguage: `切换语言`,
+    chooseLanguage: `选择语言`,
     switchToLanguage: `切换为 {language}`,
   },
   rightSlider: {

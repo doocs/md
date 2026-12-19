@@ -27,6 +27,7 @@ export default {
     lastModified: `Última modificación`,
     toggleDarkMode: `Alternar modo oscuro`,
     toggleLanguage: `Cambiar idioma`,
+    chooseLanguage: `Elegir idioma`,
     switchToLanguage: `Cambiar a {language}`,
   },
   rightSlider: {
