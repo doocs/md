@@ -1,3 +1,5 @@
+import { mediaProxyUrls } from './media-url'
+
 export type ProviderId = 'ark'
 
 export interface ModelPreset {
@@ -211,14 +213,40 @@ export function isPrivateVideo(_input: VideoRequest, _url: string): boolean {
   return false
 }
 
-export async function downloadVideo(input: VideoRequest, url: string, signal: AbortSignal): Promise<Blob> {
-  signal.throwIfAborted()
-  const target = resultUrl(input, url)
-  const response = await fetch(target, { ...anonymous, signal })
+async function readVideo(url: string, signal: AbortSignal) {
+  const response = await fetch(url, { ...anonymous, signal })
   if (!response.ok)
     throw new Error(`HTTP ${response.status}`)
   const blob = await response.blob()
   if (!blob.size || (blob.type && !/^(?:video\/|application\/octet-stream)/i.test(blob.type)))
     throw new Error(`ai.video.invalidVideo`)
   return blob
+}
+
+export async function downloadVideo(input: VideoRequest, url: string, signal: AbortSignal): Promise<Blob> {
+  signal.throwIfAborted()
+  const target = resultUrl(input, url)
+  try {
+    return await readVideo(target, signal)
+  }
+  catch (error) {
+    if (signal.aborted)
+      throw error
+    // Ark result hosts omit CORS, so a browser fetch cannot read the bytes directly.
+    for (const proxy of mediaProxyUrls(target, {
+      origin: globalThis.location?.origin,
+      hostname: globalThis.location?.hostname,
+      base: import.meta.env.BASE_URL,
+      api: import.meta.env.VITE_MD_API_URL || import.meta.env.VITE_SYNC_API_URL,
+    })) {
+      try {
+        return await readVideo(proxy, signal)
+      }
+      catch (proxyError) {
+        if (signal.aborted)
+          throw proxyError
+      }
+    }
+    throw error
+  }
 }

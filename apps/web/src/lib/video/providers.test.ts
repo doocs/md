@@ -104,8 +104,18 @@ describe(`video response boundaries`, () => {
   })
 
   it(`does not accept non-video downloads`, async () => {
-    replies(new Response(`<html>not a video</html>`, { headers: { 'Content-Type': `text/html` } }))
+    fetchMock.mockResolvedValue(new Response(`<html>not a video</html>`, { headers: { 'Content-Type': `text/html` } }))
     await expect(downloadVideo(request(), url, signal)).rejects.toThrow(`ai.video.invalidVideo`)
+  })
+
+  it(`reads Ark clips through the media proxy when the result host blocks CORS`, async () => {
+    vi.stubGlobal(`location`, { origin: `https://md.example`, hostname: `md.example` })
+    vi.stubEnv(`BASE_URL`, `/`)
+    fetchMock
+      .mockRejectedValueOnce(new TypeError(`Failed to fetch`))
+      .mockResolvedValueOnce(new Response(`movie`, { headers: { 'Content-Type': `video/mp4` } }))
+    await expect(downloadVideo(request(), url, signal)).resolves.toMatchObject({ size: 5 })
+    expect(String(fetchMock.mock.calls[1][0])).toContain(`video-media?url=`)
   })
 
   it(`rejects unknown status payloads rather than leaving jobs pending forever`, async () => {

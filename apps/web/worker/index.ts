@@ -1,10 +1,26 @@
 import { WorkerEntrypoint } from 'cloudflare:workers'
+import { fetchAllowedMedia } from '../src/lib/video/media-url'
 
 const MP_HOST = `https://api.weixin.qq.com`
 
 export default class extends WorkerEntrypoint {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url)
+
+    if (url.pathname === `/video-media`) {
+      if (request.method === `OPTIONS`) {
+        return new Response(null, {
+          headers: {
+            'Access-Control-Allow-Origin': `*`,
+            'Access-Control-Allow-Methods': `GET,OPTIONS`,
+            'Access-Control-Allow-Headers': `*`,
+          },
+        })
+      }
+      if (request.method !== `GET`)
+        return new Response(`Method Not Allowed`, { status: 405 })
+      return fetchAllowedMedia(url.searchParams.get(`url`))
+    }
 
     // e.g. /cgi-bin/stable_token → https://api.weixin.qq.com/cgi-bin/stable_token
     const targetUrl = `${MP_HOST}${url.pathname}${url.search}`

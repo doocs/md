@@ -32,6 +32,6 @@ Seedance 2.5 and 2.6 first-frame jobs send `ratio: adaptive`. Text-to-video keep
 
 ## Downloads and testing
 
-`downloadVideo(input, url, signal)` returns a `Blob` for assembly. Ark result URLs currently omit CORS headers, so the studio downloads a finished clip through the signed URL (`Content-Disposition: attachment`) and asks the user to import a local file before browser assembly. Signed CDN links can grant temporary access: treat them as sensitive and download promptly.
+`downloadVideo(input, url, signal)` returns a `Blob` for assembly. Ark result URLs currently omit CORS headers, so the studio first tries a direct read, then a same-origin `/video-media` proxy, the matching Cloudflare preview worker, or md-api `/media`. The proxy accepts only credential-free HTTPS `volces.com` URLs. Signed CDN links can grant temporary access: treat them as sensitive and download promptly.
 
 Run `pnpm --filter @md/web exec vitest run src/lib/video/providers.test.ts` from the repository root. The tests mock `fetch`; they require no credentials and submit no paid jobs.
