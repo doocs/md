@@ -1,11 +1,39 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   alignImageControls,
   buildImageGenerationBody,
+  generateAIImage,
   imageQualityOptions,
   imageSizeOptions,
   supportsImageStyle,
 } from './ai-image-request'
+
+describe(`generateAIImage`, () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it(`normalizes frames and keeps credentials out of the payload`, async () => {
+    const config = {
+      endpoint: `https://images.example/v1`, model: `model`, apiKey: `private`, type: `custom`,
+      quality: `standard`, style: `natural`, size: `1024x1024`,
+    }
+    const request = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ data: [{ b64_json: `YWJj` }] }))
+      .mockResolvedValueOnce(Response.json({ data: [{ url: `https://cdn.example/frame.jpg` }] }))
+      .mockResolvedValueOnce(Response.json({ data: [{}] }))
+    vi.stubGlobal(`fetch`, request)
+    const signal = new AbortController().signal
+    await expect(generateAIImage(config, `first`, signal)).resolves.toBe(`data:image/png;base64,YWJj`)
+    expect(request.mock.calls[0]).toEqual([`${config.endpoint}/images/generations`, expect.objectContaining({
+      signal,
+      body: JSON.stringify({ model: `model`, prompt: `first`, n: 1, size: `1024x1024` }),
+      headers: expect.objectContaining({ Authorization: `Bearer private` }),
+    })])
+    await expect(generateAIImage(config, `second`, signal)).resolves.toBe(`https://cdn.example/frame.jpg`)
+    await expect(generateAIImage(config, `third`, signal)).rejects.toThrow(`ai.image.noValidData`)
+  })
+})
 
 describe(`buildImageGenerationBody`, () => {
   it(`sends GPT Image sizes and quality, and drops DALL-E style`, () => {

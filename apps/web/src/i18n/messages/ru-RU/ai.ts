@@ -1,5 +1,8 @@
+import video from './video'
+
 export default {
   ai: {
+    video,
     toolbar: {
       expand: `Развернуть панель AI`,
       openToolboxHint: `Нажмите, чтобы открыть панель инструментов AI`,

@@ -5,6 +5,7 @@ import { activateHandler } from './activate'
 import { authMiddleware, authRoutes, meHandler } from './auth'
 import { emojiRoutes } from './emojis'
 import { marketplaceRoutes } from './marketplace'
+import { mediaHandler } from './media'
 import { notificationRoutes } from './notifications'
 import { isAllowedOrigin, isBrowserExtensionOrigin } from './origin'
 import { createShareHandler, deleteShareHandler, listSharesHandler, unlockShareHandler, viewShareHandler } from './share'
@@ -31,6 +32,7 @@ app.get(`/`, c => c.json({ name: `md-api`, ok: true }))
 
 // Default image upload (public; gated by UPLOAD_ENABLED)
 app.post(`/upload`, uploadHandler)
+app.get(`/media`, mediaHandler)
 
 app.get(SHARE_FAVICON_PATH, c => c.env.ASSETS.fetch(c.req.raw))
 

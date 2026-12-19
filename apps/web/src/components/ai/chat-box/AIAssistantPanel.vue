@@ -2,6 +2,7 @@
 import type { QuickCommandRuntime } from '@/stores/quickCommands'
 import {
   Check,
+  Clapperboard,
   Copy,
   FilePlus2,
   FolderOpen,
@@ -415,7 +416,7 @@ async function sendMessage() {
 <template>
   <div class="ai-panel-body flex flex-1 flex-col min-h-0">
     <DialogHeader class="space-y-1 flex flex-col items-start">
-      <div class="space-x-1 flex items-center">
+      <div class="flex flex-wrap items-center gap-1 pr-6 max-sm:[&>button]:size-8">
         <p aria-hidden="true" class="text-lg font-semibold leading-none tracking-tight">
           {{ t('ai.chat.title') }}
         </p>
@@ -439,6 +440,16 @@ async function sendMessage() {
           @click="switchToImageGenerator()"
         >
           <ImageIcon class="h-4 w-4" />
+        </Button>
+
+        <Button
+          :title="t('ai.video.title')"
+          :aria-label="t('ai.video.title')"
+          variant="ghost"
+          size="icon"
+          @click="uiStore.openVideo()"
+        >
+          <Clapperboard class="size-4" />
         </Button>
 
         <Button
