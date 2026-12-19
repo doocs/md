@@ -82,7 +82,7 @@
     "tw-animate-css": "^1.5.0",
     "unplugin-auto-import": "^21.1.0",
     "unplugin-vue-components": "^32.1.0",
-    "vite": "^8.4.4",
+    "vite": "catalog:",
     "vite-plugin-radar": "^0.11.0",
     "vite-plugin-vue-devtools": "^8.2.1",
     "vitest": "catalog:",

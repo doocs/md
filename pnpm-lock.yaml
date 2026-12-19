@@ -201,6 +201,9 @@ catalogs:
     typescript:
       specifier: ~6.0.3
       version: 6.0.3
+    vite:
+      specifier: ^8.4.4
+      version: 8.4.4
     vitest:
       specifier: ^5.1.2
       version: 5.1.2
@@ -555,7 +558,7 @@ importers:
         specifier: ^32.1.0
         version: 32.1.0(esbuild@0.28.2)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))(webpack@5.113.0)
       vite:
-        specifier: ^8.4.4
+        specifier: 'catalog:'
         version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
       vite-plugin-radar:
         specifier: ^0.11.0
@@ -575,6 +578,18 @@ importers:
       wxt:
         specifier: ^0.21.5
         version: 0.21.5(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(rolldown@1.5.1)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(webpack@5.113.0)
+
+  apps/website:
+    devDependencies:
+      marked:
+        specifier: 'catalog:'
+        version: 18.4.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
 
   packages/config: {}
 

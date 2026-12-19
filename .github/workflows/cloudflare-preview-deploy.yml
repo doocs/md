@@ -40,6 +40,21 @@ jobs:
         env:
           CF_WORKERS: 1
 
+      - name: Build website
+        run: pnpm website build
+        env:
+          WEBSITE_BASE: /site/
+
+      - name: Merge website into Cloudflare assets
+        run: |
+          if [ -d apps/web/dist/client ]; then
+            rm -rf apps/web/dist/client/site
+            cp -r apps/website/dist apps/web/dist/client/site
+          else
+            rm -rf apps/web/dist/site
+            cp -r apps/website/dist apps/web/dist/site
+          fi
+
       - name: Deploy to Cloudflare Workers
         id: deploy
         uses: cloudflare/wrangler-action@v4

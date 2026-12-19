@@ -34,6 +34,16 @@ jobs:
       - name: Build project
         run: pnpm web build
 
+      - name: Build website
+        run: pnpm website build
+        env:
+          WEBSITE_BASE: /md/site/
+
+      - name: Merge website into dist/site
+        run: |
+          rm -rf apps/web/dist/site
+          cp -r apps/website/dist apps/web/dist/site
+
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
