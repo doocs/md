@@ -3,8 +3,8 @@ import type { VideoJob } from '@/lib/video/queue'
 import type { Shot, SpeechConfig } from '@/lib/video/script'
 import { uuidv4 } from '@md/shared/utils/uuid'
 import { t } from '@/i18n/translate'
-import { downloadVideo, isPrivateVideo, providers } from '@/lib/video/providers'
-import { createVideoQueue, newJob, videoError } from '@/lib/video/queue'
+import { downloadVideo, isPrivateVideo, modelPreset, providers } from '@/lib/video/providers'
+import { createVideoQueue, newJob, videoError, videoErrorText } from '@/lib/video/queue'
 import { store } from '@/storage'
 
 export interface Scene extends Shot {
@@ -21,26 +21,45 @@ type Settings = Omit<VideoRequest, 'prompt' | 'image' | 'provider'>
 
 function defaults(id: ProviderId): Settings {
   const service = providers[id]
+  const preset = modelPreset(service.models[0] ?? ``)
   return {
     endpoint: service.endpoint,
-    model: service.models[0] ?? ``,
+    model: preset.id,
     apiKey: ``,
-    duration: service.durations[0] ?? 5,
-    ratio: service.ratios[0] ?? ``,
-    resolution: service.resolutions[0] ?? ``,
+    duration: preset.durations[0] ?? 5,
+    ratio: preset.ratios[0] ?? ``,
+    resolution: preset.resolutions[0] ?? ``,
   }
+}
+
+function clampSettings(config: Settings) {
+  const preset = modelPreset(config.model)
+  config.duration = Number(config.duration)
+  if (!preset.durations.includes(config.duration))
+    config.duration = preset.durations[0] ?? 5
+  if (!preset.ratios.includes(config.ratio))
+    config.ratio = preset.ratios[0] ?? `16:9`
+  if (!preset.resolutions.includes(config.resolution))
+    config.resolution = preset.resolutions[0] ?? `720p`
 }
 
 export const useVideoStore = defineStore(`aiVideo`, () => {
   const services = store.reactive<{ provider: ProviderId, settings: Partial<Record<ProviderId, Settings>> }>(
     `videoServiceConfig`, { provider: `ark`, settings: {} },
   )
-  const provider = computed(() => services.value.provider)
-  const preset = computed(() => providers[provider.value])
+  if (services.value.provider !== `ark`)
+    services.value.provider = `ark`
+  const provider = computed(() => `ark` as const)
+  const preset = computed(() => {
+    const model = modelPreset(services.value.settings.ark?.model ?? providers.ark.models[0])
+    return { ...providers.ark, ...model, models: providers.ark.models }
+  })
   watch(provider, (id) => {
     services.value.settings[id] ??= defaults(id)
+    clampSettings(services.value.settings[id]!)
   }, { immediate: true, flush: `sync` })
-  const settings = computed(() => services.value.settings[provider.value]!)
+  const settings = computed(() => services.value.settings.ark!)
+  watch(() => settings.value.model, () => clampSettings(settings.value), { flush: `sync` })
   const speech = store.reactive<SpeechConfig>(`videoSpeechConfig`, {
     endpoint: `https://api.openai.com/v1`, apiKey: ``, model: `gpt-4o-mini-tts`, voice: `alloy`,
   })
@@ -71,7 +90,14 @@ export const useVideoStore = defineStore(`aiVideo`, () => {
     const image = typeof source === `string` ? source : undefined
     if (shot.attachment && !image)
       throw new Error(`ai.video.missing`)
-    const input = { ...settings.value, provider: provider.value, model: settings.value.model.trim(), prompt: shot.prompt.trim(), image }
+    const input = {
+      ...settings.value,
+      provider: provider.value,
+      model: settings.value.model.trim(),
+      prompt: shot.prompt.trim(),
+      image,
+      duration: Number(settings.value.duration),
+    }
     const job = newJob(input)
     jobs.value.unshift(job)
     shot.jobId = job.id
@@ -145,7 +171,7 @@ export const useVideoStore = defineStore(`aiVideo`, () => {
     }
     catch (error) {
       if (!active.signal.aborted)
-        toast.error(t(videoError(error)))
+        toast.error(videoErrorText(error, t))
     }
     finally {
       busy.value = false

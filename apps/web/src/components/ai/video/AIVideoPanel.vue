@@ -5,6 +5,7 @@ import { Clapperboard, Image as ImageIcon, Loader2, MessageCircle, Plus, Setting
 import { useObjectUrl } from '@vueuse/core'
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { DialogHeader } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { formatLocalDateTime } from '@/i18n/translate'
 import { generateAIImage } from '@/lib/ai-image-request'
@@ -109,10 +110,6 @@ function generate(batch: Scene[]) {
     toast.error(t(`ai.video.missing`))
     return
   }
-  if (studio.provider === `siliconflow` && batch.some(item => String(studio.media.get(item.id)).startsWith(`data:`))) {
-    toast.error(t(`ai.video.publicImageRequired`))
-    return
-  }
   confirmation.value = {
     message: t(`ai.video.confirm`, { provider: studio.preset.name, n: batch.length }),
     accept: () => batch.forEach(studio.submit),
@@ -152,21 +149,44 @@ function removeShot(shot: Scene) {
 
 <template>
   <div class="video-panel flex min-h-0 flex-1 flex-col gap-3 text-sm">
-    <header class="flex flex-wrap items-center gap-1 pr-6">
-      <Clapperboard class="mr-1 size-5" />
-      <h2 class="mr-auto text-lg font-semibold tracking-tight">
-        {{ t('ai.video.title') }}
-      </h2>
-      <Button size="icon" variant="ghost" class="size-8" :aria-label="t('ai.chat.title')" :title="t('ai.chat.title')" @click="ui.toggleAIDialog(true)">
-        <MessageCircle class="size-4" />
-      </Button>
-      <Button size="icon" variant="ghost" class="size-8" :aria-label="t('ai.image.title')" :title="t('ai.image.title')" @click="ui.toggleAIImageDialog(true)">
-        <ImageIcon class="size-4" />
-      </Button>
-      <Button size="icon" :variant="tab === 'settings' ? 'secondary' : 'ghost'" class="size-8" :aria-label="t('ai.image.configParams')" :title="t('ai.image.configParams')" @click="tab = tab === 'settings' ? 'studio' : 'settings'">
-        <Settings class="size-4" />
-      </Button>
-    </header>
+    <DialogHeader class="shrink-0 space-y-1 flex flex-col items-start pr-8">
+      <div class="flex flex-wrap items-center gap-1 max-sm:[&>button]:size-8">
+        <p aria-hidden="true" class="text-lg font-semibold leading-none tracking-tight">
+          {{ t('ai.video.title') }}
+        </p>
+        <Button
+          :title="tab === 'settings' ? t('ai.video.title') : t('ai.image.configParams')"
+          :aria-label="tab === 'settings' ? t('ai.video.title') : t('ai.image.configParams')"
+          variant="ghost"
+          size="icon"
+          @click="tab = tab === 'settings' ? 'studio' : 'settings'"
+        >
+          <Clapperboard v-if="tab === 'settings'" class="size-4" />
+          <Settings v-else class="size-4" />
+        </Button>
+        <Button
+          :title="t('ai.chat.title')"
+          :aria-label="t('ai.chat.title')"
+          variant="ghost"
+          size="icon"
+          @click="ui.toggleAIDialog(true)"
+        >
+          <MessageCircle class="size-4" />
+        </Button>
+        <Button
+          :title="t('ai.image.title')"
+          :aria-label="t('ai.image.title')"
+          variant="ghost"
+          size="icon"
+          @click="ui.toggleAIImageDialog(true)"
+        >
+          <ImageIcon class="size-4" />
+        </Button>
+      </div>
+      <p aria-hidden="true" class="text-sm text-muted-foreground">
+        {{ t('ai.video.description') }}
+      </p>
+    </DialogHeader>
     <nav class="flex gap-1 rounded-lg bg-muted p-1">
       <Button
         v-for="(label, key) in tabs" :key="key" size="sm" variant="ghost" :aria-pressed="tab === key"
@@ -197,13 +217,13 @@ function removeShot(shot: Scene) {
                 <Button size="xs" variant="outline" @click="article = editor.getContent()">
                   {{ t('ai.chat.quoteFullText') }}
                 </Button>
-                <label class="ml-auto flex items-center gap-2 text-xs">
-                  {{ t('ai.video.count') }}
-                  <select v-model="count" class="h-8 w-16">
+                <label class="flex shrink-0 items-center gap-2 whitespace-nowrap text-xs">
+                  <span>{{ t('ai.video.count') }}</span>
+                  <select v-model.number="count" class="h-8 w-16 shrink-0">
                     <option v-for="n in 12" :key="n" :value="n">{{ n }}</option>
                   </select>
                 </label>
-                <Button size="sm" :disabled="!article.trim() || article.length > 20000" @click="plan">
+                <Button size="sm" class="ml-auto shrink-0" :disabled="!article.trim() || article.length > 20000" @click="plan">
                   {{ t('ai.video.plan') }}
                 </Button>
               </div>
@@ -223,7 +243,7 @@ function removeShot(shot: Scene) {
           </p>
           <article v-for="job in studio.jobs" :key="job.id" class="space-y-2 rounded-xl border p-3">
             <div class="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span class="break-all">{{ providers[job.request.provider].name }} · {{ job.request.model }} · {{ formatLocalDateTime(job.created) }}</span>
+              <span class="break-all">{{ providers.ark.name }} · {{ job.request.model }} · {{ formatLocalDateTime(job.created) }}</span>
               <Button size="xs" variant="ghost" :disabled="job.status === 'submitting'" :aria-label="t('common.delete')" @click="drop(job)">
                 <Trash2 class="size-4" />
               </Button>
@@ -312,21 +332,13 @@ function removeShot(shot: Scene) {
 </template>
 
 <style scoped>
-.video-panel :deep(select) {
-  display: block;
-  width: 100%;
+.video-panel select {
+  display: inline-block;
   min-width: 4rem;
-  min-height: 2.5rem;
   padding: 0 0.5rem;
   background: hsl(var(--background));
   border: 1px solid hsl(var(--input));
   border-radius: 0.375rem;
   color: hsl(var(--foreground));
-}
-.video-panel :deep(label:not(.flex)) {
-  display: grid;
-  min-width: 0;
-  gap: 0.35rem;
-  font-weight: 500;
 }
 </style>

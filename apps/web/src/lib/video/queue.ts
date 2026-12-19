@@ -20,9 +20,16 @@ export function newJob(input: VideoRequest): VideoJob {
 }
 
 export function videoError(error: unknown) {
-  return error instanceof Error && error.message.startsWith(`ai.video.`)
-    ? error.message
-    : `ai.video.requestFailed`
+  if (error instanceof Error && error.message.startsWith(`ai.video.`))
+    return error.message
+  if (error instanceof TypeError || !(error instanceof Error) || !error.message.trim())
+    return `ai.video.requestFailed`
+  return error.message
+}
+
+export function videoErrorText(error: unknown, translate: (key: string) => string) {
+  const message = videoError(error)
+  return message.startsWith(`ai.video.`) ? translate(message) : message
 }
 
 /** Only status reads may be retried automatically. A lost POST response can still mean a paid job. */

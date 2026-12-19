@@ -21,7 +21,7 @@ describe(`video studio`, () => {
     vi.unstubAllGlobals()
   })
 
-  it(`keeps keys scoped to their original provider and endpoint across switches`, async () => {
+  it(`keeps keys scoped to the original endpoint`, async () => {
     const { useVideoStore } = await import('./aiVideo')
     const studio = useVideoStore()
     studio.settings.apiKey = `ark-key`
@@ -30,19 +30,26 @@ describe(`video studio`, () => {
     const job = studio.jobs[0]
     await vi.waitFor(() => expect(job.remoteId).toBe(`task-1`))
     studio.pause(job)
-    studio.services.provider = `custom`
-    expect(studio.settings.apiKey).toBe(``)
-    studio.settings.apiKey = `other-key`
-    request.mockResolvedValueOnce(Response.json({ status: `succeeded`, content: { video_url: `https://cdn.example/video.mp4` } }))
-    await studio.resume(job)
-    expect(request.mock.calls[1][1]?.headers).toMatchObject({ Authorization: `Bearer ark-key` })
-    studio.services.provider = `ark`
     studio.settings.endpoint = `https://proxy.example/v1`
     studio.settings.apiKey = `replacement-key`
     job.status = `paused`
     await studio.resume(job)
     expect(job.error).toBe(`ai.video.configRequired`)
-    expect(request).toHaveBeenCalledTimes(2)
+    expect(request).toHaveBeenCalledTimes(1)
+    studio.$dispose()
+  })
+
+  it(`clamps duration and resolution when switching Seedance models`, async () => {
+    const { useVideoStore } = await import('./aiVideo')
+    const studio = useVideoStore()
+    studio.settings.model = `doubao-seedance-2-0-260128`
+    studio.settings.duration = 15
+    studio.settings.resolution = `480p`
+    studio.settings.model = `doubao-seedance-2-6-261215`
+    expect(studio.settings.resolution).toBe(`720p`)
+    studio.settings.duration = 30
+    studio.settings.model = `doubao-seedance-2-0-mini-260615`
+    expect(studio.settings.duration).toBe(5)
     studio.$dispose()
   })
 

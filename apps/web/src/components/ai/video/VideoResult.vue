@@ -3,7 +3,7 @@ import type { VideoJob } from '@/lib/video/queue'
 import { useObjectUrl } from '@vueuse/core'
 import { Button } from '@/components/ui/button'
 import { copyPlain } from '@/lib/browser/clipboard'
-import { isPrivateVideo } from '@/lib/video/providers'
+import { videoErrorText } from '@/lib/video/queue'
 import { useVideoStore } from '@/stores/aiVideo'
 import { useEditorStore } from '@/stores/editor'
 import { useUIStore } from '@/stores/ui'
@@ -16,22 +16,34 @@ const { t } = useI18n()
 const preview = shallowRef<Blob>()
 const previewUrl = useObjectUrl(preview)
 const publicUrl = computed(() => {
-  const { request, url } = props.job
-  if (!url || !/^https?:\/\//i.test(url) || isPrivateVideo({ ...request, apiKey: `` }, url))
+  const { url } = props.job
+  if (!url || !/^https?:\/\//i.test(url))
     return ``
   return new URL(url).href
 })
+const errorText = computed(() => props.job.error ? videoErrorText(new Error(props.job.error), t) : ``)
+
+function save(href: string, name: string) {
+  const link = document.createElement(`a`)
+  link.href = href
+  link.download = name
+  link.rel = `noopener noreferrer`
+  link.click()
+}
 
 function load(download: boolean) {
+  const name = `video-${props.job.created}.mp4`
+  // Ark result hosts send Content-Disposition but omit CORS, so a blob fetch fails while a direct link still downloads.
+  if (download && publicUrl.value) {
+    save(publicUrl.value, name)
+    return
+  }
   studio.perform(async (signal) => {
     const blob = preview.value ?? await studio.getClip(props.job, signal)
     preview.value = blob
     if (download) {
       await nextTick()
-      const link = document.createElement(`a`)
-      link.href = previewUrl.value!
-      link.download = `video-${props.job.created}.${blob.type.includes(`webm`) ? `webm` : `mp4`}`
-      link.click()
+      save(previewUrl.value!, `video-${props.job.created}.${blob.type.includes(`webm`) ? `webm` : `mp4`}`)
     }
   })
 }
@@ -71,8 +83,8 @@ function insert() {
       <Button v-if="job.status === 'paused'" variant="outline" size="xs" @click="studio.resume(job)">
         {{ t('ai.video.resume') }}
       </Button>
-      <span v-if="job.error" class="break-all text-destructive">
-        {{ job.error.startsWith('ai.video.') ? t(job.error) : job.error }}
+      <span v-if="errorText" class="break-all text-destructive">
+        {{ errorText }}
       </span>
     </div>
     <template v-if="job.status === 'succeeded'">
