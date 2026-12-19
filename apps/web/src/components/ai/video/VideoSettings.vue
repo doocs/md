@@ -16,7 +16,7 @@ import { useVideoStore } from '@/stores/aiVideo'
 defineProps<{ credentials: boolean }>()
 defineEmits<{ done: [] }>()
 const { t } = useI18n()
-const { services, settings, preset, speech, provider } = storeToRefs(useVideoStore())
+const { services, settings, preset, provider } = storeToRefs(useVideoStore())
 const customModel = ref(false)
 watch(() => settings.value.model, (model) => {
   if (model && !preset.value.models.includes(model))
@@ -157,27 +157,6 @@ function setProvider(value: unknown) {
       <div class="space-y-1.5">
         <Label>{{ t('ai.config.apiKey') }}</Label>
         <PasswordInput v-model="settings.apiKey" autocomplete="off" />
-      </div>
-      <h3 class="border-t pt-4 font-semibold">
-        {{ t('ai.video.speech') }}
-      </h3>
-      <div class="space-y-1.5">
-        <Label>{{ t('ai.config.apiEndpoint') }}</Label>
-        <Input :model-value="speech.endpoint" type="url" @update:model-value="changeEndpoint(speech, $event)" />
-      </div>
-      <div class="space-y-1.5">
-        <Label>{{ t('ai.config.apiKey') }}</Label>
-        <PasswordInput v-model="speech.apiKey" autocomplete="off" />
-      </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div class="space-y-1.5">
-          <Label>{{ t('ai.config.modelName') }}</Label>
-          <Input v-model="speech.model" />
-        </div>
-        <div class="space-y-1.5">
-          <Label>{{ t('ai.video.voice') }}</Label>
-          <Input v-model="speech.voice" />
-        </div>
       </div>
       <p class="text-xs text-muted-foreground">
         {{ t('ai.video.configHint') }}

@@ -4,8 +4,8 @@ export interface Cue {
   lines: string[]
 }
 
-// TTS supplies a single audio file per shot, without word timestamps. Allocate
-// its duration by text length, using the same two-line pages for SRT and canvas.
+// Allocate each shot's caption across the clip duration by text length,
+// using the same two-line pages for SRT and canvas.
 export function captionCues(caption: string, duration: number, fits: (line: string) => boolean): Cue[] {
   const lines: string[] = []
   let line = ``

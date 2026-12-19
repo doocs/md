@@ -3,7 +3,6 @@ import { captionCues, toSrt } from './compose/subtitles'
 
 export interface CompositionClip {
   video: Blob
-  narration?: Blob
   caption: string
 }
 
@@ -53,7 +52,6 @@ async function prepareShot(
 ) {
   video.playsInline = true
   video.preload = `auto`
-  video.muted = !!clip.narration
   const loaded = new Promise<void>(resolve => video.addEventListener(`loadeddata`, () => resolve(), { once: true, signal }))
   video.src = URL.createObjectURL(clip.video)
   await waitFor(loaded, signal)
@@ -69,17 +67,8 @@ async function prepareShot(
   if (!video.videoWidth || !video.videoHeight || !Number.isFinite(video.duration) || video.duration <= 0)
     throw new Error(mediaError)
 
-  let speech: AudioBufferSourceNode | undefined
-  if (clip.narration) {
-    const bytes = await waitFor(clip.narration.arrayBuffer(), signal)
-    speech = audio.createBufferSource()
-    speech.buffer = await waitFor(audio.decodeAudioData(bytes), signal)
-    speech.connect(output)
-  }
-  else {
-    audio.createMediaElementSource(video).connect(output)
-  }
-  return { video, speech, caption: clip.caption }
+  audio.createMediaElementSource(video).connect(output)
+  return { video, caption: clip.caption }
 }
 
 function setupCanvas(canvas: HTMLCanvasElement, first: HTMLVideoElement) {
@@ -179,7 +168,7 @@ export async function composeVideo(clips: CompositionClip[], options: Compositio
 
     const surface = setupCanvas(canvas, videos[0])
     const fits = (line: string) => surface.ctx.measureText(line).width <= canvas.width * 0.88
-    const subtitles = shots.map(({ caption, video, speech }) => captionCues(caption, speech?.buffer?.duration ?? video.duration, fits))
+    const subtitles = shots.map(({ caption, video }) => captionCues(caption, video.duration, fits))
     stream.addTrack(canvas.captureStream(30).getVideoTracks()[0])
     recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8000000, audioBitsPerSecond: 160000 })
     const chunks: Blob[] = []
@@ -190,7 +179,7 @@ export async function composeVideo(clips: CompositionClip[], options: Compositio
     recorder.onerror = fail
     recorder.onstop = fail
     const cues: Cue[] = []
-    // Keep feeding the encoder after a speech node finishes, or it can drop
+    // Keep feeding the encoder after a clip's audio ends, or it can drop
     // the final partial audio packet instead of padding it with silence.
     const silence = audio.createConstantSource()
     silence.offset.value = 0
@@ -200,19 +189,18 @@ export async function composeVideo(clips: CompositionClip[], options: Compositio
     const clock = audio
     const origin = clock.currentTime
     recorder.start()
-    // Prime both encoders before the first syllable, even for sub-frame clips.
+    // Prime both encoders before the first frame, even for sub-frame clips.
     paint(surface, videos[0])
     await recordFrames(signal, 0.1, () => {
       paint(surface, videos[0])
       return clock.currentTime - origin >= 0.1
     })
-    for (const [index, { video, speech }] of shots.entries()) {
-      const duration = Math.max(video.duration, speech?.buffer?.duration ?? 0)
+    for (const [index, { video }] of shots.entries()) {
+      const duration = video.duration
       const pages = subtitles[index]
       paint(surface, video, options.subtitles ? pages[0]?.lines : undefined)
       await waitFor(video.play(), signal)
       const start = clock.currentTime
-      speech?.start(start)
       const offset = start - origin
       for (const page of pages)
         cues.push({ ...page, start: offset + page.start, end: offset + page.end })
@@ -225,7 +213,7 @@ export async function composeVideo(clips: CompositionClip[], options: Compositio
         paint(surface, video, page?.lines)
         options.onProgress((index + Math.min(0.99, elapsed / duration)) / shots.length)
         // A short video may have ended before play() resolved. Keep painting
-        // its last frame until the full narration has played.
+        // its last frame until the clip duration has elapsed.
         return elapsed >= duration + tail && (video.ended || video.currentTime >= video.duration)
       })
       video.pause()
