@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Bot, Image as ImageIcon, Wand2 } from '@lucide/vue'
+import { Bot, Clapperboard, Image as ImageIcon, Wand2 } from '@lucide/vue'
 import { defineAsyncComponent } from 'vue'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { store } from '@/storage'
 import { useEditorStore } from '@/stores/editor'
 import { useUIStore } from '@/stores/ui'
 import { AIPolishPopover } from './tool-box'
@@ -12,23 +13,23 @@ defineProps<{
 }>()
 const AIAssistantPanel = defineAsyncComponent(() => import('./chat-box/AIAssistantPanel.vue'))
 const AIImageGeneratorPanel = defineAsyncComponent(() => import('./image-generator/AIImageGeneratorPanel.vue'))
+const AIVideoPanel = defineAsyncComponent(() => import('./video/AIVideoPanel.vue'))
 
 const SELECTION_HINT_TIMEOUT_MS = 3000
 
 const uiStore = useUIStore()
-const { aiDialogVisible, aiImageDialogVisible } = storeToRefs(uiStore)
+const { aiDialogVisible, aiImageDialogVisible, aiVideoDialogVisible } = storeToRefs(uiStore)
 const { toggleAIDialog, toggleAIImageDialog, closeAIPanel } = uiStore
 
-// Chat and image generation share one modal shell, so switching between them
-// swaps the panel inside instead of closing one dialog and opening another.
+// Keep the shell mounted while switching tools.
 const aiPanelOpen = computed({
-  get: () => aiDialogVisible.value || aiImageDialogVisible.value,
+  get: () => aiDialogVisible.value || aiImageDialogVisible.value || aiVideoDialogVisible.value,
   set: (open: boolean) => {
     if (!open)
       closeAIPanel()
   },
 })
-const aiPanelMode = computed(() => aiImageDialogVisible.value ? `image` : `chat`)
+const aiPanelMode = computed(() => aiVideoDialogVisible.value ? `video` : aiImageDialogVisible.value ? `image` : `chat`)
 
 function focusAIPanelInput() {
   nextTick(() => {
@@ -136,6 +137,9 @@ function openAIToolBox() {
 }
 
 onMounted(() => {
+  if (store.getSync(`ai_video_jobs`))
+    void import('@/stores/aiVideo').then(({ useVideoStore }) => useVideoStore())
+
   // Use selectionchange instead of polling to detect selection changes
   const handleSelectionChange = () => {
     checkSelectionAndUpdateHint()
@@ -272,6 +276,20 @@ onMounted(() => {
           </span>
         </div>
 
+        <div class="mx-1.5 h-px bg-gray-200/50 dark:bg-gray-700/50" />
+        <div class="flex flex-col items-center gap-1 px-1">
+          <button
+            type="button"
+            class="utools-ai-button flex size-7 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-md transition-transform hover:scale-105"
+            :title="t('ai.video.title')"
+            :aria-label="t('ai.video.title')"
+            @click="uiStore.openVideo()"
+          >
+            <Clapperboard class="size-4" />
+          </button>
+          <span class="text-center text-[9px] leading-tight font-medium text-muted-foreground">{{ t('ai.video.title') }}</span>
+        </div>
+
         <div v-if="hasSelectedText && isExpanded" class="mx-1.5">
           <div class="h-px bg-gray-200/50 dark:bg-gray-700/50" />
         </div>
@@ -296,19 +314,21 @@ onMounted(() => {
 
     <Dialog v-model:open="aiPanelOpen">
       <DialogContent
-        class="bg-card text-card-foreground flex h-dvh max-h-dvh w-full min-h-0 flex-col overflow-hidden rounded-none shadow-xl sm:h-[80vh] sm:max-h-[80vh] sm:max-w-2xl sm:rounded-xl"
+        class="bg-card text-card-foreground flex h-dvh max-h-dvh w-full min-h-0 flex-col overflow-hidden rounded-none shadow-xl sm:h-[80vh] sm:max-h-[80vh] sm:rounded-xl"
+        :class="aiPanelMode === 'video' ? 'sm:max-w-3xl' : 'sm:max-w-2xl'"
         @open-auto-focus="onAIPanelAutoFocus"
       >
         <!-- Present before the async panel mounts, or reka-ui warns that the dialog has no name. -->
         <DialogTitle class="sr-only">
-          {{ t(aiPanelMode === 'image' ? 'ai.image.title' : 'ai.chat.title') }}
+          {{ t(`ai.${aiPanelMode}.title`) }}
         </DialogTitle>
         <DialogDescription class="sr-only">
-          {{ t(aiPanelMode === 'image' ? 'ai.image.description' : 'ai.chat.description') }}
+          {{ t(`ai.${aiPanelMode}.description`) }}
         </DialogDescription>
         <Transition name="ai-panel-switch" mode="out-in">
           <AIAssistantPanel v-if="aiPanelMode === 'chat'" key="chat" />
-          <AIImageGeneratorPanel v-else key="image" />
+          <AIImageGeneratorPanel v-else-if="aiPanelMode === 'image'" key="image" />
+          <AIVideoPanel v-else key="video" />
         </Transition>
       </DialogContent>
     </Dialog>

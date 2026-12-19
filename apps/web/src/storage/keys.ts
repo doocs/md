@@ -63,6 +63,8 @@ const CACHE_EXACT_KEYS = new Set([
   `ai_generated_images`,
   `ai_image_timestamps`,
   `ai_image_prompts`,
+  `ai_video_jobs`,
+  `ai_video_shots`,
   `ai_memory_context`,
   `ai_conversation_list`,
 ])

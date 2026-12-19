@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  Clapperboard,
   Copy,
   Download,
   Image as ImageIcon,
@@ -14,9 +15,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import { DialogHeader } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
-import { buildAIHeaders, resolveEndpointUrl } from '@/composables/useAIFetch'
 import { prepareModalOverlayFocus } from '@/lib/a11y/dialog-focus'
-import { buildImageGenerationBody } from '@/lib/ai-image-request'
+import { generateAIImage } from '@/lib/ai-image-request'
 import { copyPlain } from '@/lib/browser/clipboard'
 import { store } from '@/storage'
 import useAIImageConfigStore from '@/stores/aiImageConfig'
@@ -46,7 +46,7 @@ const currentTime = ref(Date.now())
 let timerIntervalId: ReturnType<typeof setInterval> | null = null
 
 const AIImageConfigStore = useAIImageConfigStore()
-const { apiKey, endpoint, model, type, size, quality, style } = storeToRefs(AIImageConfigStore)
+const { size } = storeToRefs(AIImageConfigStore)
 
 function isImageExpired(timestamp: number): boolean {
   return Date.now() - timestamp > EXPIRY_TIME
@@ -172,70 +172,31 @@ async function doGenerateImage(promptText: string, clearInput = false) {
   loading.value = true
   abortController.value = new AbortController()
 
-  const headers = buildAIHeaders(apiKey.value, type.value)
-
   try {
-    const url = resolveEndpointUrl(endpoint.value, `image`)
+    const finalUrl = await generateAIImage(AIImageConfigStore, promptText, abortController.value.signal)
+    generatedImages.value.unshift(finalUrl)
+    imagePrompts.value.unshift(promptText.trim())
+    imageTimestamps.value.unshift(Date.now())
+    currentImageIndex.value = 0
 
-    const payload = buildImageGenerationBody({
-      model: model.value,
-      prompt: promptText.trim(),
-      size: size.value,
-      quality: quality.value,
-      style: style.value,
-    })
-
-    const res = await window.fetch(url, {
-      method: `POST`,
-      headers,
-      body: JSON.stringify(payload),
-      signal: abortController.value.signal,
-    })
-
-    if (!res.ok) {
-      const errorText = await res.text()
-      throw new Error(`${res.status}: ${errorText}`)
+    // Cap stored images to limit storage use
+    if (generatedImages.value.length > 20) {
+      generatedImages.value = generatedImages.value.slice(0, 20)
+      imagePrompts.value = imagePrompts.value.slice(0, 20)
+      imageTimestamps.value = imageTimestamps.value.slice(0, 20)
     }
 
-    const data = await res.json()
+    await store.setJSON(`ai_generated_images`, generatedImages.value)
+    await store.setJSON(`ai_image_prompts`, imagePrompts.value)
+    await store.setJSON(`ai_image_timestamps`, imageTimestamps.value)
 
-    if (data.data && data.data.length > 0) {
-      const imageUrl = data.data[0].url || data.data[0].b64_json
-
-      if (imageUrl) {
-        const finalUrl = imageUrl.startsWith(`data:`) || imageUrl.startsWith(`http`)
-          ? imageUrl
-          : `data:image/png;base64,${imageUrl}`
-
-        const currentTimestamp = Date.now()
-
-        generatedImages.value.unshift(finalUrl)
-        imagePrompts.value.unshift(promptText.trim())
-        imageTimestamps.value.unshift(currentTimestamp)
-        currentImageIndex.value = 0
-
-        // Cap stored images to limit storage use
-        if (generatedImages.value.length > 20) {
-          generatedImages.value = generatedImages.value.slice(0, 20)
-          imagePrompts.value = imagePrompts.value.slice(0, 20)
-          imageTimestamps.value = imageTimestamps.value.slice(0, 20)
-        }
-
-        await store.setJSON(`ai_generated_images`, generatedImages.value)
-        await store.setJSON(`ai_image_prompts`, imagePrompts.value)
-        await store.setJSON(`ai_image_timestamps`, imageTimestamps.value)
-
-        if (clearInput)
-          prompt.value = ``
-      }
-    }
-    else {
-      throw new Error(t(`ai.image.noValidData`))
-    }
+    if (clearInput)
+      prompt.value = ``
   }
   catch (e) {
     if ((e as Error).name !== `AbortError`) {
-      toast.error(t(`ai.image.generateFailed`, { message: (e as Error).message }))
+      const message = (e as Error).message
+      toast.error(t(`ai.image.generateFailed`, { message: message === `ai.image.noValidData` ? t(message) : message }))
     }
   }
   finally {
@@ -434,7 +395,7 @@ function getTimeRemainingClass(index: number): string {
 <template>
   <div class="ai-panel-body flex h-full min-h-0 flex-1 flex-col overflow-hidden">
     <DialogHeader class="shrink-0 space-y-1 flex flex-col items-start pr-8">
-      <div class="space-x-1 flex items-center">
+      <div class="flex flex-wrap items-center gap-1 max-sm:[&>button]:size-8">
         <p aria-hidden="true" class="text-lg font-semibold leading-none tracking-tight">
           {{ t('ai.image.title') }}
         </p>
@@ -458,6 +419,16 @@ function getTimeRemainingClass(index: number): string {
           @click="switchToChat()"
         >
           <MessageCircle class="h-4 w-4" />
+        </Button>
+
+        <Button
+          :title="t('ai.video.title')"
+          :aria-label="t('ai.video.title')"
+          variant="ghost"
+          size="icon"
+          @click="uiStore.openVideo()"
+        >
+          <Clapperboard class="size-4" />
         </Button>
 
         <Button
@@ -591,6 +562,10 @@ function getTimeRemainingClass(index: number): string {
             >
               <ImageIcon class="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
               {{ t('common.insert') }}
+            </Button>
+            <Button variant="outline" size="sm" class="text-xs sm:text-sm" @click="uiStore.openVideo(generatedImages[currentImageIndex], imagePrompts[currentImageIndex])">
+              <Clapperboard class="mr-1 size-4" />
+              {{ t('ai.video.fromImage') }}
             </Button>
             <Button
               variant="outline"

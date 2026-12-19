@@ -1,5 +1,8 @@
+import video from './video'
+
 export default {
   ai: {
+    video,
     toolbar: {
       expand: `展開 AI 工具欄`,
       openToolboxHint: `點選開啟 AI 工具箱`,

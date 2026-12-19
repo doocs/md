@@ -1,5 +1,8 @@
+import video from './video'
+
 export default {
   ai: {
+    video,
     toolbar: {
       expand: `AI ツールバーを展開`,
       openToolboxHint: `クリックして AI ツールボックスを開く`,

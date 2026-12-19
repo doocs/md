@@ -13,6 +13,7 @@ import { VitePluginRadar } from 'vite-plugin-radar'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
 import { utoolsLocalAssetsPlugin } from './plugins/vite-plugin-utools-local-assets.ts'
+import { videoMediaPlugin } from './plugins/vite-plugin-video-media.ts'
 
 const isNetlify = process.env.SERVER_ENV === `NETLIFY`
 const isUTools = process.env.SERVER_ENV === `UTOOLS`
@@ -164,6 +165,7 @@ export default defineConfig(({ mode }) => {
         resolvers: [],
       }),
       isUTools && utoolsLocalAssetsPlugin(),
+      videoMediaPlugin(),
     ],
     resolve: {
       alias: { '@': fileURLToPath(new URL(`./src`, import.meta.url)) },

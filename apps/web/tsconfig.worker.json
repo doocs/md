@@ -2,5 +2,6 @@
   "extends": "./tsconfig.node.json",
   "compilerOptions": {
     "types": ["@cloudflare/workers-types"]
-  }
+  },
+  "include": ["worker/**/*.ts", "src/lib/video/media-url.ts"]
 }
