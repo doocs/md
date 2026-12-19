@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "repository": {
-    "stars": 13496,
-    "forks": 2251,
+    "stars": 13617,
+    "forks": 2259,
     "url": "https://github.com/doocs/md",
     "source": "https://api.github.com/repos/doocs/md",
-    "fetchedAt": "2026-11-01T08:46:15.174Z"
+    "fetchedAt": "2026-12-19T02:12:27.755Z"
   },
   "contributors": {
     "items": [
@@ -30,14 +30,14 @@
         "avatar": "https://avatars.githubusercontent.com/u/33045162?v=4"
       },
       {
-        "login": "honwhy",
-        "url": "https://github.com/honwhy",
-        "avatar": "https://avatars.githubusercontent.com/u/2212273?v=4"
-      },
-      {
         "login": "timerring",
         "url": "https://github.com/timerring",
         "avatar": "https://avatars.githubusercontent.com/u/89397553?v=4"
+      },
+      {
+        "login": "honwhy",
+        "url": "https://github.com/honwhy",
+        "avatar": "https://avatars.githubusercontent.com/u/2212273?v=4"
       },
       {
         "login": "zeevenn",
@@ -50,6 +50,11 @@
         "avatar": "https://avatars.githubusercontent.com/u/28223260?v=4"
       },
       {
+        "login": "idoocs",
+        "url": "https://github.com/idoocs",
+        "avatar": "https://avatars.githubusercontent.com/u/59782701?v=4"
+      },
+      {
         "login": "acbin",
         "url": "https://github.com/acbin",
         "avatar": "https://avatars.githubusercontent.com/u/44314231?v=4"
@@ -60,9 +65,9 @@
         "avatar": "https://avatars.githubusercontent.com/u/41351002?v=4"
       },
       {
-        "login": "idoocs",
-        "url": "https://github.com/idoocs",
-        "avatar": "https://avatars.githubusercontent.com/u/59782701?v=4"
+        "login": "cursoragent",
+        "url": "https://github.com/cursoragent",
+        "avatar": "https://avatars.githubusercontent.com/u/199161495?v=4"
       },
       {
         "login": "syhxzzz",
@@ -93,6 +98,11 @@
         "login": "XAihan",
         "url": "https://github.com/XAihan",
         "avatar": "https://avatars.githubusercontent.com/u/56574869?v=4"
+      },
+      {
+        "login": "yuxino",
+        "url": "https://github.com/yuxino",
+        "avatar": "https://avatars.githubusercontent.com/u/12481935?v=4"
       },
       {
         "login": "ImgBotApp",
@@ -140,11 +150,6 @@
         "avatar": "https://avatars.githubusercontent.com/u/193039111?v=4"
       },
       {
-        "login": "Nefelibata-Zhu",
-        "url": "https://github.com/Nefelibata-Zhu",
-        "avatar": "https://avatars.githubusercontent.com/u/142072600?v=4"
-      },
-      {
         "login": "aveyuan",
         "url": "https://github.com/aveyuan",
         "avatar": "https://avatars.githubusercontent.com/u/10907648?v=4"
@@ -170,6 +175,11 @@
         "avatar": "https://avatars.githubusercontent.com/u/185325381?v=4"
       },
       {
+        "login": "lanqing431",
+        "url": "https://github.com/lanqing431",
+        "avatar": "https://avatars.githubusercontent.com/u/359744414?v=4"
+      },
+      {
         "login": "mev15",
         "url": "https://github.com/mev15",
         "avatar": "https://avatars.githubusercontent.com/u/188537796?v=4"
@@ -193,6 +203,11 @@
         "login": "realskyrin",
         "url": "https://github.com/realskyrin",
         "avatar": "https://avatars.githubusercontent.com/u/16552732?v=4"
+      },
+      {
+        "login": "souvc",
+        "url": "https://github.com/souvc",
+        "avatar": "https://avatars.githubusercontent.com/u/13128267?v=4"
       },
       {
         "login": "xxxxxxxjy",
@@ -260,8 +275,8 @@
         "avatar": "https://avatars.githubusercontent.com/u/487867?v=4"
       },
       {
-        "login": "zemu2718",
-        "url": "https://github.com/zemu2718",
+        "login": "wildaxiang",
+        "url": "https://github.com/wildaxiang",
         "avatar": "https://avatars.githubusercontent.com/u/23187296?v=4"
       },
       {
@@ -298,13 +313,28 @@
         "login": "WekyJay",
         "url": "https://github.com/WekyJay",
         "avatar": "https://avatars.githubusercontent.com/u/20734333?v=4"
+      },
+      {
+        "login": "Nefelibata-Zhu",
+        "url": "https://github.com/Nefelibata-Zhu",
+        "avatar": "https://avatars.githubusercontent.com/u/142072600?v=4"
       }
     ],
     "source": "https://api.github.com/repos/doocs/md/contributors?per_page=100",
-    "fetchedAt": "2026-11-01T08:46:15.174Z"
+    "fetchedAt": "2026-12-19T02:12:27.755Z"
   },
   "releases": {
     "items": [
+      {
+        "channel": "cli",
+        "tag": "@doocs/md-cli@2.1.5",
+        "name": "@doocs/md-cli@2.1.5",
+        "date": "2026-12-02T11:53:24Z",
+        "url": "https://github.com/doocs/md/releases/tag/%40doocs/md-cli%402.1.5",
+        "highlights": [
+          "[#2048](https://github.com/doocs/md/pull/2048) [`7903e60`](https://github.com/doocs/md/commit/7903e60d50204fb1e841ed2eff2b053d98784e89) Thanks [@yanglbme](https://github.com/yanglbme)! - Fix uploads to uniCloud storage (`spaceId` / `clientSecret`): the image was never sent, so the returned link pointed to a file that d"
+        ]
+      },
       {
         "channel": "cli",
         "tag": "@doocs/md-cli@2.1.4",
@@ -868,42 +898,42 @@
       }
     ],
     "source": "https://api.github.com/repos/doocs/md/releases?per_page=100",
-    "fetchedAt": "2026-11-01T08:46:15.174Z"
+    "fetchedAt": "2026-12-19T02:12:27.755Z"
   },
   "activity": {
     "items": [
       {
-        "title": "chore: release CLI (#2003)",
-        "date": "2026-10-30T07:54:35Z",
-        "url": "https://github.com/doocs/md/commit/516efead5c5a8a2a49991629533b9a8877924a43",
-        "author": "idoocs"
-      },
-      {
-        "title": "build(release): automate CLI releases with Changesets (#2001)",
-        "date": "2026-10-30T06:04:39Z",
-        "url": "https://github.com/doocs/md/commit/9915a8e89b6bb7a2959133b3cdebb1e43b808d3d",
-        "author": "zeevenn"
-      },
-      {
-        "title": "chore: auto update starcharts",
-        "date": "2026-10-29T00:18:33Z",
-        "url": "https://github.com/doocs/md/commit/07f4830918f2250a5565275dae1caefbb8b27392",
-        "author": "idoocs"
-      },
-      {
-        "title": "chore(deps): upgrade project dependencies (#1996)",
-        "date": "2026-10-21T14:37:41Z",
-        "url": "https://github.com/doocs/md/commit/0bbfe56b67d7683ad4503e7a7690af277c99c5fe",
+        "title": "chore(deps): bump dependencies to the latest compatible releases (#2081)",
+        "date": "2026-12-17T12:47:19Z",
+        "url": "https://github.com/doocs/md/commit/1f4ecdbb666d62209f219c0006f73fefb4c39d29",
         "author": "yanglbme"
       },
       {
-        "title": "fix(mermaid): share pending render for concurrent re-renders (#1997)",
-        "date": "2026-10-21T14:35:45Z",
-        "url": "https://github.com/doocs/md/commit/67bba7d68b4536c6e82c529d78f20199548d659f",
-        "author": "yanglfree"
+        "title": "chore(deps): bump dependencies to the latest compatible releases (#2079)",
+        "date": "2026-12-16T08:04:22Z",
+        "url": "https://github.com/doocs/md/commit/a86fb6eba7cb9c94aca82a9497609683095f2ccf",
+        "author": "yanglbme"
+      },
+      {
+        "title": "fix(core): reuse a cached PlantUML SVG when export changes theme (#2080)",
+        "date": "2026-12-16T08:03:14Z",
+        "url": "https://github.com/doocs/md/commit/a5cf7f4a4d5915e15029128f79313ef4c88da067",
+        "author": "yanglbme"
+      },
+      {
+        "title": "fix: bind Pro activation to the order remark and skip redundant editor work (#2077)",
+        "date": "2026-12-16T04:03:54Z",
+        "url": "https://github.com/doocs/md/commit/5b91274f6e19dd9ad6d980a07ffff2d379590b4c",
+        "author": "yanglbme"
+      },
+      {
+        "title": "fix(ci): align the pnpm action with packageManager 12.29.0",
+        "date": "2026-12-13T01:51:03Z",
+        "url": "https://github.com/doocs/md/commit/29239cdbe9e41e564288b5091e372a51af0c0d00",
+        "author": "yanglbme"
       }
     ],
     "source": "https://api.github.com/repos/doocs/md/commits?per_page=5",
-    "fetchedAt": "2026-11-01T08:46:15.174Z"
+    "fetchedAt": "2026-12-19T02:12:27.755Z"
   }
 }
