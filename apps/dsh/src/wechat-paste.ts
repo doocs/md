@@ -12,6 +12,7 @@ import {
   createEmptyNode,
   modifyHtmlStructure,
   promoteSvgHtmlLabels,
+  replaceInPageAnchors,
   sanitizeHtmlCssForJuice,
   solveWeChatImage,
   stripFontFamilyForJuiceFallback,
@@ -119,7 +120,7 @@ export async function toWechatPasteHtml(articleHtml: string, css: string, style:
     stripInvalidCssForJuice(output)
     const juice = await loadJuice()
     output.innerHTML = modifyHtmlStructure(mergeCss(output.innerHTML, juice))
-    output.querySelectorAll(`a[href^="#"]`).forEach((anchor: Element) => anchor.removeAttribute(`href`))
+    replaceInPageAnchors(output)
 
     output.innerHTML = output.innerHTML
       .replace(/([^-])top:(.*?)em/g, `$1transform: translateY($2em)`)

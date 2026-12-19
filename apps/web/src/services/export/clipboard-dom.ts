@@ -252,6 +252,23 @@ export function applyWeChatStructureFixes(root: HTMLElement) {
   })
 }
 
+/**
+ * WeChat's draft API rejects in-page `href="#…"` (errcode 45166). Drop the
+ * anchor and keep its label, so a footnote marker or TOC entry stays text
+ * instead of a link that goes nowhere.
+ */
+export function replaceInPageAnchors(root: ParentNode) {
+  root.querySelectorAll<HTMLAnchorElement>(`a[href^="#"]`).forEach((anchor) => {
+    const span = anchor.ownerDocument.createElement(`span`)
+    const style = anchor.getAttribute(`style`)
+    if (style)
+      span.setAttribute(`style`, style)
+    while (anchor.firstChild)
+      span.appendChild(anchor.firstChild)
+    anchor.replaceWith(span)
+  })
+}
+
 export function createEmptyNode(): HTMLElement {
   const node = document.createElement(`p`)
   node.style.fontSize = `0`

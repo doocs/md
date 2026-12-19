@@ -258,6 +258,7 @@ function renderHistoryContent(content: string): string {
     },
     renderMessages: {
       footnoteTitle: t(`store.render.footnoteTitle`),
+      sliderHint: t(`store.render.sliderHint`),
       unknownComponent: t(`store.render.unknownComponent`),
       katexLoading: t(`store.render.katexLoading`),
     },

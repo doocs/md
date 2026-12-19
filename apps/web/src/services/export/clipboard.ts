@@ -1,10 +1,11 @@
+import { t } from '@/i18n/translate'
 import { inlineEmojiImagesAsBase64 } from '@/lib/export/inlineEmojiImages'
 import { stripUnresolvedAsyncPlaceholders, waitForPreviewReady } from '@/lib/preview/preview-ready'
 import { useEditorStore } from '@/stores/editor'
 import { useRenderStore } from '@/stores/render'
 import { useThemeStore } from '@/stores/theme'
 import { useUIStore } from '@/stores/ui'
-import { applyWeChatStructureFixes, createEmptyNode, modifyHtmlStructure, promoteSvgHtmlLabels, sanitizeHtmlCssForJuice, solveWeChatImage, stripFontFamilyForJuiceFallback, stripInvalidCssForJuice } from './clipboard-dom'
+import { applyWeChatStructureFixes, createEmptyNode, modifyHtmlStructure, promoteSvgHtmlLabels, replaceInPageAnchors, sanitizeHtmlCssForJuice, solveWeChatImage, stripFontFamilyForJuiceFallback, stripInvalidCssForJuice } from './clipboard-dom'
 import { getStylesToAdd } from './share-styles'
 import { prepareDiagramSvgsForWeChat, prepareMathFormulasForWeChat, sanitizeSvgsForWeChat } from './wechat-svg'
 
@@ -83,7 +84,7 @@ export async function processClipboardContent(primaryColor: string) {
     stripInvalidCssForJuice(clipboardDiv)
     clipboardDiv.innerHTML = modifyHtmlStructure(await mergeCss(clipboardDiv.innerHTML))
 
-    clipboardDiv.querySelectorAll(`a[href^="#"]`).forEach(a => a.removeAttribute(`href`))
+    replaceInPageAnchors(clipboardDiv)
 
     clipboardDiv.innerHTML = clipboardDiv.innerHTML
       .replace(/([^-])top:(.*?)em/g, `$1transform: translateY($2em)`)
@@ -118,7 +119,7 @@ export async function processClipboardContent(primaryColor: string) {
     clipboardDiv.appendChild(afterNode)
 
     promoteSvgHtmlLabels(clipboardDiv)
-    sanitizeSvgsForWeChat(clipboardDiv)
+    sanitizeSvgsForWeChat(clipboardDiv, { scrollHint: t(`store.render.sliderHint`) })
     prepareMathFormulasForWeChat(clipboardDiv)
     applyWeChatStructureFixes(clipboardDiv)
 

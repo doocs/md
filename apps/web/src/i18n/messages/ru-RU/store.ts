@@ -107,6 +107,7 @@ export default {
     },
     render: {
       footnoteTitle: `Источники`,
+      sliderHint: `<<< листайте, чтобы увидеть ещё >>>`,
       unknownComponent: `Неизвестный компонент: {name}`,
       katexLoading: `Загрузка формулы…`,
       renderFailed: `Не удалось отрисовать`,

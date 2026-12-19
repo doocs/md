@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { applyWeChatStructureFixes, modifyHtmlStructure, promoteSvgHtmlLabels, sanitizeHtmlCssForJuice, solveWeChatImage, stripInvalidCssForJuice } from './clipboard-dom'
+import { applyWeChatStructureFixes, modifyHtmlStructure, promoteSvgHtmlLabels, replaceInPageAnchors, sanitizeHtmlCssForJuice, solveWeChatImage, stripInvalidCssForJuice } from './clipboard-dom'
 
 describe(`modifyHtmlStructure`, () => {
   it(`moves nested lists out of their parent li`, () => {
@@ -27,6 +27,25 @@ describe(`modifyHtmlStructure`, () => {
     root.innerHTML = output
     const outerOl = root.querySelector(`ol`)
     expect(outerOl?.children[1].tagName).toBe(`OL`)
+  })
+})
+
+describe(`replaceInPageAnchors`, () => {
+  it(`turns footnote and toc hash links into styled text`, () => {
+    const root = document.createElement(`div`)
+    root.innerHTML = `
+      <sup><a href="#fnDef-1" id="fnRef-1" style="color: rgb(15, 76, 129);">[1]</a></sup>
+      <a href="https://mp.weixin.qq.com/s/abc">keep</a>
+      <a href="#2" style="color: red;">Section</a>
+    `
+
+    replaceInPageAnchors(root)
+
+    expect(root.querySelector(`a[href^="#"]`)).toBeNull()
+    expect(root.querySelector(`sup`)!.textContent).toBe(`[1]`)
+    expect(root.querySelector(`sup span`)!.getAttribute(`style`)).toContain(`rgb(15, 76, 129)`)
+    expect(root.querySelector(`a[href^="https://"]`)!.textContent).toBe(`keep`)
+    expect(root.querySelector(`span[style*="red"]`)!.textContent).toBe(`Section`)
   })
 })
 
