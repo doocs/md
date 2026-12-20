@@ -178,13 +178,16 @@ function removeShot(shot: Scene) {
       </p>
     </DialogHeader>
     <nav class="flex gap-1 rounded-lg bg-muted p-1">
-      <Button
-        v-for="(label, key) in tabs" :key="key" size="sm" variant="ghost" :aria-pressed="tab === key"
-        class="h-auto min-w-0 flex-1 whitespace-normal px-1 py-1.5 text-xs sm:text-sm"
-        :class="tab === key ? 'bg-background shadow-sm' : 'text-muted-foreground'" @click="tab = key"
+      <button
+        v-for="(label, key) in tabs" :key="key" type="button" :aria-pressed="tab === key"
+        class="inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center whitespace-normal rounded-md px-1 py-1.5 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:text-sm"
+        :class="tab === key
+          ? 'bg-background text-foreground shadow-sm hover:bg-background hover:text-foreground'
+          : 'text-muted-foreground hover:bg-transparent hover:text-foreground'"
+        @click="tab = key"
       >
         {{ t(label) }}{{ key === 'history' && studio.jobs.length ? ` (${studio.jobs.length})` : '' }}
-      </Button>
+      </button>
     </nav>
     <div :key="tab" ref="content" class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1">
       <fieldset :disabled="studio.busy" class="min-w-0 space-y-4">
