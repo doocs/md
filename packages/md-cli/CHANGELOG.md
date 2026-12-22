@@ -1,5 +1,15 @@
 # @doocs/md-cli
 
+## 2.2.0
+
+### Minor Changes
+
+- Add AI video generation from articles, prompts, and images.
+
+### Patch Changes
+
+- Ship editor and renderer fixes since the last release, including the restored AI toolbar handle and sparkle icon, unified AI sidebar labels, footnote preview jumps, PlantUML export reuse, and safer Markdown sanitizing.
+
 ## 2.1.5
 
 ### Patch Changes
