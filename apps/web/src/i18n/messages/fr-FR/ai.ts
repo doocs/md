@@ -14,6 +14,9 @@ export default {
       toolbox: `Réécriture AI`,
       toolboxLabel: `Réécrire`,
     },
+    panel: {
+      loadFailed: `Échec du chargement du panneau`,
+    },
     chat: {
       title: `Chat AI`,
       configParams: `Réglages`,

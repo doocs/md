@@ -14,6 +14,9 @@ export default {
       toolbox: `Reescritura con AI`,
       toolboxLabel: `Reescribir`,
     },
+    panel: {
+      loadFailed: `No se pudo cargar el panel`,
+    },
     chat: {
       title: `Chat de AI`,
       configParams: `Ajustes`,

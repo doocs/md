@@ -14,6 +14,9 @@ export default {
       toolbox: `Reescrita com AI`,
       toolboxLabel: `Revisar`,
     },
+    panel: {
+      loadFailed: `Falha ao carregar o painel`,
+    },
     chat: {
       title: `Conversa com AI`,
       configParams: `Configurações`,

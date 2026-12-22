@@ -14,6 +14,9 @@ export default {
       toolbox: `AI Rewrite`,
       toolboxLabel: `Rewrite`,
     },
+    panel: {
+      loadFailed: `Failed to load panel`,
+    },
     chat: {
       title: `AI Chat`,
       configParams: `Settings`,
