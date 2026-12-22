@@ -441,7 +441,7 @@ onUnmounted(() => {
 <style scoped>
 .slash-command-menu {
   position: absolute;
-  z-index: 9999;
+  z-index: var(--z-editor-overlay);
   width: 260px;
   border: 1px solid hsl(var(--border) / 0.8);
   background-color: hsl(var(--popover));

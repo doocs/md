@@ -90,40 +90,40 @@ function textColorChanged(color: string) {
         <Bold class="mr-2 h-4 w-4" />
         {{ t('menu.bold') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">B</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">B</kbd>
         </MenubarShortcut>
       </MenubarItem>
       <MenubarItem @click="addFormat(`${ctrlKey}-I`)">
         <Italic class="mr-2 h-4 w-4" />
         {{ t('menu.italic') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">I</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">I</kbd>
         </MenubarShortcut>
       </MenubarItem>
       <MenubarItem @click="addFormat(`${ctrlKey}-D`)">
         <Strikethrough class="mr-2 h-4 w-4" />
         {{ t('menu.strikethrough') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">D</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">D</kbd>
         </MenubarShortcut>
       </MenubarItem>
       <MenubarItem @click="addFormat(`${ctrlKey}-K`)">
         <Link class="mr-2 h-4 w-4" />
         {{ t('menu.link') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">K</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">K</kbd>
         </MenubarShortcut>
       </MenubarItem>
       <MenubarItem @click="addFormat(`${ctrlKey}-E`)">
         <Code class="mr-2 h-4 w-4" />
         {{ t('menu.inlineCode') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">E</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">E</kbd>
         </MenubarShortcut>
       </MenubarItem>
 
@@ -164,8 +164,8 @@ function textColorChanged(color: string) {
             <component :is="icon" class="mr-2 h-4 w-4" />
             {{ label }}
             <MenubarShortcut>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ level }}</kbd>
+              <kbd class="mx-1">{{ ctrlSign }}</kbd>
+              <kbd class="mx-1">{{ level }}</kbd>
             </MenubarShortcut>
           </MenubarItem>
         </MenubarSubContent>
@@ -174,16 +174,16 @@ function textColorChanged(color: string) {
         <List class="mr-2 h-4 w-4" />
         {{ t('menu.unorderedList') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">U</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">U</kbd>
         </MenubarShortcut>
       </MenubarItem>
       <MenubarItem @click="addFormat(`${ctrlKey}-O`)">
         <ListOrdered class="mr-2 h-4 w-4" />
         {{ t('menu.orderedList') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">O</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">O</kbd>
         </MenubarShortcut>
       </MenubarItem>
 
@@ -209,40 +209,40 @@ function textColorChanged(color: string) {
         <Bold class="mr-2 h-4 w-4" />
         {{ t('menu.bold') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">B</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">B</kbd>
         </MenubarShortcut>
       </MenubarItem>
       <MenubarItem @click="addFormat(`${ctrlKey}-I`)">
         <Italic class="mr-2 h-4 w-4" />
         {{ t('menu.italic') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">I</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">I</kbd>
         </MenubarShortcut>
       </MenubarItem>
       <MenubarItem @click="addFormat(`${ctrlKey}-D`)">
         <Strikethrough class="mr-2 h-4 w-4" />
         {{ t('menu.strikethrough') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">D</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">D</kbd>
         </MenubarShortcut>
       </MenubarItem>
       <MenubarItem @click="addFormat(`${ctrlKey}-K`)">
         <Link class="mr-2 h-4 w-4" />
         {{ t('menu.link') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">K</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">K</kbd>
         </MenubarShortcut>
       </MenubarItem>
       <MenubarItem @click="addFormat(`${ctrlKey}-E`)">
         <Code class="mr-2 h-4 w-4" />
         {{ t('menu.inlineCode') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">E</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">E</kbd>
         </MenubarShortcut>
       </MenubarItem>
 
@@ -283,8 +283,8 @@ function textColorChanged(color: string) {
             <component :is="icon" class="mr-2 h-4 w-4" />
             {{ label }}
             <MenubarShortcut>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ level }}</kbd>
+              <kbd class="mx-1">{{ ctrlSign }}</kbd>
+              <kbd class="mx-1">{{ level }}</kbd>
             </MenubarShortcut>
           </MenubarItem>
         </MenubarSubContent>
@@ -293,16 +293,16 @@ function textColorChanged(color: string) {
         <List class="mr-2 h-4 w-4" />
         {{ t('menu.unorderedList') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">U</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">U</kbd>
         </MenubarShortcut>
       </MenubarItem>
       <MenubarItem @click="addFormat(`${ctrlKey}-O`)">
         <ListOrdered class="mr-2 h-4 w-4" />
         {{ t('menu.orderedList') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">O</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">O</kbd>
         </MenubarShortcut>
       </MenubarItem>
 

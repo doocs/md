@@ -473,7 +473,7 @@ async function sendMessage() {
               <FolderOpen class="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="max-h-64 overflow-y-auto w-64 z-[9999]">
+          <DropdownMenuContent align="end" class="z-[var(--z-editor-overlay)] max-h-64 w-64 overflow-y-auto">
             <DropdownMenuItem
               v-if="conversationList.length === 0"
               disabled
@@ -574,8 +574,8 @@ async function sendMessage() {
         <div
           class="ring-border/20 max-w-[75%] rounded-2xl px-4 py-2 text-sm leading-relaxed shadow-xs ring-1"
           :class="msg.role === 'user'
-            ? 'bg-black text-white dark:bg-primary dark:text-primary-foreground'
-            : 'bg-gray-100 text-gray-800 dark:bg-muted/60 dark:text-muted-foreground'"
+            ? 'bg-primary text-primary-foreground'
+            : 'bg-muted text-foreground'"
         >
           <div v-if="msg.reasoning" class="text-muted-foreground mb-1 italic">
             {{ msg.reasoning }}
@@ -597,7 +597,7 @@ async function sendMessage() {
             v-if="index > 0 && !(msg.role === 'assistant' && index === messages.length - 1 && !msg.done)"
             variant="ghost"
             size="icon"
-            class="h-5 w-5 p-1"
+            class="size-8 p-1"
             :title="t('ai.chat.copyContent')"
             :aria-label="t('ai.chat.copyContent')"
             @click="copyToClipboard(msg.content, index)"
@@ -612,7 +612,7 @@ async function sendMessage() {
             v-if="msg.role === 'assistant' && (msg.done || index < messages.length - 1) && index > 0"
             variant="ghost"
             size="icon"
-            class="h-5 w-5 p-1"
+            class="size-8 p-1"
             :title="t('ai.chat.insertDoc')"
             :aria-label="t('ai.chat.insertDoc')"
             @click="insertToDocument(msg.content, index)"
@@ -627,7 +627,7 @@ async function sendMessage() {
             v-if="msg.role === 'assistant' && msg.done && index === messages.length - 1"
             variant="ghost"
             size="icon"
-            class="h-5 w-5 p-1"
+            class="size-8 p-1"
             :title="t('ai.chat.regenerate')"
             :aria-label="t('ai.chat.regenerate')"
             @click="regenerateLast"
@@ -640,7 +640,7 @@ async function sendMessage() {
 
     <div v-if="!configVisible" class="relative mt-2">
       <div
-        class="bg-background border-border flex flex-col items-baseline gap-2 border rounded-xl px-3 py-2 pr-12 shadow-inner"
+        class="bg-background border-border flex flex-col items-baseline gap-2 border rounded-xl px-3 py-2 pr-12 shadow-inner focus-within:ring-2 focus-within:ring-ring"
       >
         <Textarea
           ref="chatInputRef"
@@ -648,7 +648,7 @@ async function sendMessage() {
           data-ai-panel-input
           :placeholder="t('ai.chat.inputPlaceholder')"
           rows="2"
-          class="custom-scroll min-h-16 w-full resize-none border-none bg-transparent p-0 focus-visible:outline-hidden focus:outline-hidden focus-visible:ring-0 focus:ring-0 focus-visible:ring-offset-0 focus:ring-offset-0 focus-visible:ring-transparent focus:ring-transparent"
+          class="custom-scroll min-h-16 w-full resize-none border-none bg-transparent p-0 focus-visible:outline-hidden focus-visible:ring-0"
           @keydown="handleKeydown"
         />
 
@@ -658,8 +658,8 @@ async function sendMessage() {
           class="h-8 flex items-center gap-1 rounded-md px-3 font-medium transition-colors duration-150"
           :class="[
             isQuoteAllContent
-              ? 'bg-primary text-white border-primary dark:bg-white dark:text-black dark:border-white'
-              : 'bg-background text-muted-foreground border-border hover:text-foreground hover:border-foreground dark:bg-muted dark:text-gray-400 dark:hover:text-white dark:hover:border-white/60',
+              ? 'bg-primary text-primary-foreground border-primary'
+              : 'bg-background text-muted-foreground border-border hover:text-foreground hover:border-foreground',
           ]"
           :aria-label="t('ai.chat.quoteFullText')"
           @click="quoteAllContent"
@@ -696,30 +696,5 @@ async function sendMessage() {
 
 .chat-container pre {
   overflow-x: auto;
-}
-
-.dark .hljs {
-  background: #0d1117 !important;
-  color: #c9d1d9 !important;
-}
-
-@media (pointer: coarse) {
-  .custom-scroll::-webkit-scrollbar {
-    width: 3px;
-  }
-}
-.custom-scroll::-webkit-scrollbar {
-  width: 6px;
-}
-.custom-scroll::-webkit-scrollbar-thumb {
-  @apply rounded-full bg-gray-400/40 hover:bg-gray-400/60;
-  @apply dark:bg-gray-500/40 dark:hover:bg-gray-500/70;
-}
-.custom-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(156 163 175 / 0.4) transparent;
-}
-.dark .custom-scroll {
-  scrollbar-color: rgb(107 114 128 / 0.4) transparent;
 }
 </style>

@@ -38,7 +38,7 @@ function onValueChange(value: unknown) {
         <ChevronDown class="h-4 w-4 shrink-0 opacity-50" />
       </button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" class="z-200 min-w-[140px]">
+    <DropdownMenuContent align="end" class="z-[var(--z-overlay)] min-w-[140px]">
       <DropdownMenuRadioGroup
         :model-value="modelValue"
         @update:model-value="onValueChange"

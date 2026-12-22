@@ -1,13 +1,8 @@
 @nightPreviewColor: #191919;
 @nightCodeMirrorColor: #191919;
-@nightActiveCodeMirrorColor: gray;
-@nightFontColor: gray;
-@nightLinkColor: #8e9eb9;
-@nightLinkTextColor: #84868b;
-@nightLineColor: #84868b;
 
 .dark {
-  .container {
+  .editor-shell {
     // CodeMirror v6 compatibility
     .cm-editor,
     .CodeMirror-wrap {
@@ -23,10 +18,6 @@
       .preview-wrapper {
         background-color: @nightCodeMirrorColor;
         box-shadow: inset 0 0 0 1px rgba(233, 231, 231, 0.102);
-      }
-
-      .code-snippet__fix {
-        background-color: rgb(238, 238, 238);
       }
     }
 

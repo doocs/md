@@ -284,7 +284,7 @@ const isImgLoading = computed(() => unref(editorPanelCompRef.value?.isImgLoading
 </script>
 
 <template>
-  <div class="container flex flex-col">
+  <div class="editor-shell flex flex-col">
     <Progress v-if="isImgLoading" indeterminate class="absolute left-0 right-0 rounded-none" style="height: 2px;" />
     <EditorHeader
       @start-copy="startCopy"
@@ -293,7 +293,7 @@ const isImgLoading = computed(() => unref(editorPanelCompRef.value?.isImgLoading
 
     <main class="container-main flex flex-1 flex-col">
       <div
-        class="container-main-section border-radius-10 relative flex flex-1 overflow-hidden border-x border-b"
+        class="container-main-section relative flex flex-1 overflow-hidden rounded-[10px] border-x border-b"
       >
         <ResizablePanelGroup direction="horizontal">
           <ResizablePanel
@@ -435,7 +435,7 @@ const isImgLoading = computed(() => unref(editorPanelCompRef.value?.isImgLoading
 </style>
 
 <style lang="less" scoped>
-.container {
+.editor-shell {
   height: 100%;
   min-width: 100%;
   padding: 0;

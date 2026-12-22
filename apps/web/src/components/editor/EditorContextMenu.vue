@@ -221,24 +221,24 @@ function downloadAsSegmentedImages(maxSegmentHeight: number) {
             <Bold class="mr-2 h-4 w-4" />
             {{ t('menu.bold') }}
             <ContextMenuShortcut>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">B</kbd>
+              <kbd class="mx-1">{{ ctrlSign }}</kbd>
+              <kbd class="mx-1">B</kbd>
             </ContextMenuShortcut>
           </ContextMenuItem>
           <ContextMenuItem @click="addFormat(`${ctrlKey}-I`)">
             <Italic class="mr-2 h-4 w-4" />
             {{ t('menu.italic') }}
             <ContextMenuShortcut>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">I</kbd>
+              <kbd class="mx-1">{{ ctrlSign }}</kbd>
+              <kbd class="mx-1">I</kbd>
             </ContextMenuShortcut>
           </ContextMenuItem>
           <ContextMenuItem @click="addFormat(`${ctrlKey}-D`)">
             <Strikethrough class="mr-2 h-4 w-4" />
             {{ t('menu.strikethrough') }}
             <ContextMenuShortcut>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">D</kbd>
+              <kbd class="mx-1">{{ ctrlSign }}</kbd>
+              <kbd class="mx-1">D</kbd>
             </ContextMenuShortcut>
           </ContextMenuItem>
           <ContextMenuSeparator />
@@ -246,16 +246,16 @@ function downloadAsSegmentedImages(maxSegmentHeight: number) {
             <Link class="mr-2 h-4 w-4" />
             {{ t('menu.link') }}
             <ContextMenuShortcut>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">K</kbd>
+              <kbd class="mx-1">{{ ctrlSign }}</kbd>
+              <kbd class="mx-1">K</kbd>
             </ContextMenuShortcut>
           </ContextMenuItem>
           <ContextMenuItem @click="addFormat(`${ctrlKey}-E`)">
             <FileCode class="mr-2 h-4 w-4" />
             {{ t('menu.inlineCode') }}
             <ContextMenuShortcut>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">E</kbd>
+              <kbd class="mx-1">{{ ctrlSign }}</kbd>
+              <kbd class="mx-1">E</kbd>
             </ContextMenuShortcut>
           </ContextMenuItem>
         </ContextMenuSubContent>
@@ -275,8 +275,8 @@ function downloadAsSegmentedImages(maxSegmentHeight: number) {
             <component :is="icon" class="mr-2 h-4 w-4" />
             {{ label }}
             <ContextMenuShortcut>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ level }}</kbd>
+              <kbd class="mx-1">{{ ctrlSign }}</kbd>
+              <kbd class="mx-1">{{ level }}</kbd>
             </ContextMenuShortcut>
           </ContextMenuItem>
         </ContextMenuSubContent>
@@ -286,16 +286,16 @@ function downloadAsSegmentedImages(maxSegmentHeight: number) {
         <List class="mr-2 h-4 w-4" />
         {{ t('menu.unorderedList') }}
         <ContextMenuShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">U</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">U</kbd>
         </ContextMenuShortcut>
       </ContextMenuItem>
       <ContextMenuItem @click="addFormat(`${ctrlKey}-O`)">
         <ListOrdered class="mr-2 h-4 w-4" />
         {{ t('menu.orderedList') }}
         <ContextMenuShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">O</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">O</kbd>
         </ContextMenuShortcut>
       </ContextMenuItem>
 
@@ -351,9 +351,9 @@ function downloadAsSegmentedImages(maxSegmentHeight: number) {
         <Wand2 class="mr-2 h-4 w-4" />
         {{ t('menu.formatContent') }}
         <ContextMenuShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ altSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ shiftSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">F</kbd>
+          <kbd class="mx-1">{{ altSign }}</kbd>
+          <kbd class="mx-1">{{ shiftSign }}</kbd>
+          <kbd class="mx-1">F</kbd>
         </ContextMenuShortcut>
       </ContextMenuItem>
       <ContextMenuItem @click="resetContent()">
@@ -375,16 +375,16 @@ function downloadAsSegmentedImages(maxSegmentHeight: number) {
         <Copy class="mr-2 h-4 w-4" />
         {{ t('menu.copy') }}
         <ContextMenuShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">C</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">C</kbd>
         </ContextMenuShortcut>
       </ContextMenuItem>
       <ContextMenuItem @click="pasteFromClipboard">
         <ClipboardPaste class="mr-2 h-4 w-4" />
         {{ t('menu.paste') }}
         <ContextMenuShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">V</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">V</kbd>
         </ContextMenuShortcut>
       </ContextMenuItem>
     </ContextMenuContent>

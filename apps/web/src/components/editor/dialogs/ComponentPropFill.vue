@@ -72,7 +72,7 @@ const snippetPreview = computed(() => buildComponentSnippet(props.def, { ...valu
         >
           <Label :for="`fill-${def.id}-${prop.name}`" class="text-xs font-mono text-primary pt-0 sm:pt-2">
             {{ prop.name }}
-            <span v-if="prop.required" class="text-red-500 ml-0.5">*</span>
+            <span v-if="prop.required" class="text-destructive ml-0.5">*</span>
           </Label>
           <div class="space-y-1 min-w-0">
             <Select
