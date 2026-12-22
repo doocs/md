@@ -66,6 +66,8 @@ overrides:
   minimatch@^10: ^11.0.21
   minimatch@^5: ^11.0.21
   minimatch@^9: ^11.0.21
+  # GHSA-wp8c-jm64-5g84 / CVE-2026-133245 (dependabot/331): cheerio 1.2.0 pins parse5 ^7.3.0; 8.1.1 is the first patched release
+  parse5@<8.1.1: 8.1.1
   prettier: 'catalog:'
   qs: ^6.17.2
   querystring: npm:qs@^6.17.2
