@@ -18,17 +18,17 @@ overrides:
   '@codemirror/state': 'catalog:'
   '@codemirror/view': 'catalog:'
   # Pin typescript-eslint to one exact patch (eslint-plugin-command otherwise pulls 8.60.x).
-  '@typescript-eslint/eslint-plugin': 8.76.0
-  '@typescript-eslint/parser': 8.76.0
-  '@typescript-eslint/project-service': 8.76.0
-  '@typescript-eslint/rule-tester': 8.76.0
-  '@typescript-eslint/scope-manager': 8.76.0
-  '@typescript-eslint/tsconfig-utils': 8.76.0
-  '@typescript-eslint/type-utils': 8.76.0
-  '@typescript-eslint/types': 8.76.0
-  '@typescript-eslint/typescript-estree': 8.76.0
-  '@typescript-eslint/utils': 8.76.0
-  '@typescript-eslint/visitor-keys': 8.76.0
+  '@typescript-eslint/eslint-plugin': 8.77.0
+  '@typescript-eslint/parser': 8.77.0
+  '@typescript-eslint/project-service': 8.77.0
+  '@typescript-eslint/rule-tester': 8.77.0
+  '@typescript-eslint/scope-manager': 8.77.0
+  '@typescript-eslint/tsconfig-utils': 8.77.0
+  '@typescript-eslint/type-utils': 8.77.0
+  '@typescript-eslint/types': 8.77.0
+  '@typescript-eslint/typescript-estree': 8.77.0
+  '@typescript-eslint/utils': 8.77.0
+  '@typescript-eslint/visitor-keys': 8.77.0
   '@webext-core/isolated-element': 3.0.1
   # CVE-2026-39244 / GHSA-xcpc-8h2w-3j85 (dependabot/311): firefox-profile pins ~0.5.x
   adm-zip: ^0.6.1
@@ -38,34 +38,34 @@ overrides:
   # GHSA-27r3-jxmh-p828: express 5.3 depends on body-parser ^2.3.0
   body-parser: ^2.4.0
   confbox: 0.3.2
-  core-js: ^3.51.0
+  core-js: ^3.52.0
   cross-spawn@<7: ^7.0.6
   crypto-browserify: npm:empty-module@0.0.2
   # GHSA-4x64-245j-54h4 / GHSA-2xp8-p559-r942 / GHSA-9j36-46c5-8qff (dependabot/328-330):
   # cheerio-select 2.1 pins css-what 6.2.2; 8.1.0 is the first patched release
   css-what@<8.1.0: 8.1.0
-  dompurify: ^3.5.1
+  dompurify: ^3.5.2
   esbuild: '>=0.28.2'
   # CVE-2026-16221 / GHSA-v2hh-gcrm-f6hx (dependabot/314): ajv pins fast-uri ^3.0.1
   fast-uri: ^3.1.9
-  flatted@<3.4.0: ^3.4.4
+  flatted@<3.4.0: ^3.6.1
   glob@<8: ^13.0.7
   glob@^10: ^13.0.7
   glob@^11: ^11.1.0
-  hono: ^5.0.3
+  hono: ^5.0.4
   ini: '>=7.0.0'
-  js-yaml@^4: ^4.3.2
-  js-yaml@^5: ^5.6.0
+  js-yaml@^4: ^4.3.3
+  js-yaml@^5: ^5.6.1
   jsdom>undici: ^7.25.0
   # GHSA-238p-pmpm-9mq7: micromark-extension-math pins katex 0.16; 0.18.11 matches mermaid
   katex@<0.18.2: 0.18.11
   lodash-es: ^4.18.1
-  markdown-it: ^14.3.3
+  markdown-it: ^14.3.4
   # GHSA-g3hv-75wg-m249: no patched 10.x; 11.0.1 is the first fix
-  minimatch: ^11.0.13
-  minimatch@^10: ^11.0.13
-  minimatch@^5: ^11.0.13
-  minimatch@^9: ^11.0.13
+  minimatch: ^11.0.21
+  minimatch@^10: ^11.0.21
+  minimatch@^5: ^11.0.21
+  minimatch@^9: ^11.0.21
   prettier: 'catalog:'
   qs: ^6.17.2
   querystring: npm:qs@^6.17.2
@@ -75,7 +75,7 @@ overrides:
   sharp: ^0.35.6
   shell-quote: ^1.12.0
   source-map@0.8.0-beta.0: 0.7.4
-  tinyexec: 1.5.1
+  tinyexec: 1.6.0
   # GHSA-85c8-ppgw-ccpr / GHSA-5gmw-xhrv-c9v3: oxfmt 0.35 pins tinypool 2.1.0
   tinypool: 2.2.0
   tmp: '>=0.2.7'
@@ -88,7 +88,7 @@ overrides:
   why-is-node-running@^3: 3.2.3
   workbox-build>source-map: 0.7.4
   # GHSA-37g9-w4hg-h9qr: ping-flood memory exhaustion, fixed in 8.23.0
-  ws@<8.23.3: ^8.23.3
+  ws@<8.23.4: ^8.23.4
   yauzl: ^3.4.0
 
 patchedDependencies:
@@ -108,7 +108,7 @@ allowBuilds:
 
 # Shared direct-dep versions across the monorepo (reference with `catalog:`).
 catalog:
-  '@cloudflare/workers-types': ^5.20261216.1
+  '@cloudflare/workers-types': ^5.20261217.1
   '@codemirror/state': 6.7.6
   '@codemirror/view': 6.44.3
   '@types/node': ^26.6.12
@@ -118,9 +118,9 @@ catalog:
   tsx: ^4.23.16
   typescript: ~6.0.3
   uuid: ^14.0.3
-  vite: ^8.4.4
+  vite: ^8.4.5
   vitest: ^5.1.2
   # Exact pin: 4.136.1 GETs /workers/services/:name before create and fails first-time PR preview deploys.
   # Prefer latest 4.x now that workerd 1.20261123.1 postinstall matches the published binary.
-  wrangler: 4.175.0
+  wrangler: 4.176.0
   zod: ^4.6.7
