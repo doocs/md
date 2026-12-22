@@ -116,7 +116,7 @@ catalog:
   marked: ^18.4.2
   prettier: 2.8.8
   tsx: ^4.23.16
-  typescript: ~6.0.3
+  typescript: ~7.1.2
   uuid: ^14.0.3
   vite: ^8.4.5
   vitest: ^5.1.2
