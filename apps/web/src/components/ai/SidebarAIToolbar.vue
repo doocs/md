@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Bot, Clapperboard, Image as ImageIcon, Wand2 } from '@lucide/vue'
+import { Clapperboard, Image as ImageIcon, Wand2 } from '@lucide/vue'
 import { defineAsyncComponent } from 'vue'
+import AIIcon from '@/components/icons/AIIcon.vue'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { store } from '@/storage'
 import { useEditorStore } from '@/stores/editor'
@@ -208,7 +209,7 @@ onMounted(() => {
       v-if="!isExpanded"
       role="button"
       tabindex="0"
-      class="w-5 h-16 bg-gradient-to-b from-blue-500/90 to-purple-500/90 hover:from-blue-600/95 hover:to-purple-600/95 dark:from-blue-400/90 dark:to-purple-400/90 dark:hover:from-blue-500/95 dark:hover:to-purple-500/95 backdrop-blur-lg border-l border-y border-blue-300/50 dark:border-blue-600/50 cursor-pointer transition-all duration-200 flex items-center justify-center rounded-l-lg shadow-lg group utools-sidebar-edge"
+      class="ai-toolbar-handle w-6 h-16 bg-gradient-to-b from-blue-500/90 to-purple-500/90 hover:from-blue-600/95 hover:to-purple-600/95 dark:from-blue-400/90 dark:to-purple-400/90 dark:hover:from-blue-500/95 dark:hover:to-purple-500/95 backdrop-blur-lg border-l border-y border-blue-300/50 dark:border-blue-600/50 cursor-pointer transition-all duration-200 flex items-center justify-center rounded-l-lg shadow-lg group utools-sidebar-edge"
       :class="{ 'animate-pulse-hint': showSelectionHint }"
       :title="t('ai.toolbar.expand')"
       :aria-label="t('ai.toolbar.expand')"
@@ -217,7 +218,7 @@ onMounted(() => {
       @keydown.enter.prevent="toggleExpanded"
       @keydown.space.prevent="toggleExpanded"
     >
-      <Bot class="h-4 w-4 text-white drop-shadow-sm group-hover:scale-110 transition-transform duration-200" />
+      <AIIcon class="size-[18px] text-white drop-shadow-sm transition-transform duration-200 group-hover:scale-110" />
 
       <Transition name="hint-fade">
         <div
@@ -248,7 +249,7 @@ onMounted(() => {
             :aria-label="t('ai.toolbar.assistant')"
             @click="openAIChat"
           >
-            <Bot class="h-4 w-4" />
+            <AIIcon class="size-[18px]" />
           </button>
 
           <span class="text-[9px] text-gray-500 dark:text-gray-400 font-medium text-center leading-tight">
@@ -350,8 +351,12 @@ onMounted(() => {
 }
 
 .editor-ai-toolbar > div {
-  height: auto;
   min-height: fit-content;
+}
+
+/* Keep the collapsed handle at the designed hit area; `height: auto` used to collapse it to the icon. */
+.editor-ai-toolbar > .ai-toolbar-handle {
+  height: 4rem;
 }
 
 /* The shared AI shell stays open; only the panel inside cross-fades. */
@@ -431,7 +436,8 @@ onMounted(() => {
     transform-origin: right center;
   }
 
-  .editor-ai-toolbar .lucide {
+  .editor-ai-toolbar .lucide,
+  .editor-ai-toolbar .ai-icon {
     width: 1.125rem !important; /* h-4.5 w-4.5 */
     height: 1.125rem !important;
   }
@@ -507,7 +513,7 @@ onMounted(() => {
   background: rgb(255 255 255 / 0.95) !important;
 }
 
-.is-utools.dark .utools-sidebar-edge .lucide {
+.is-utools.dark .utools-sidebar-edge svg {
   color: rgb(0 0 0) !important;
 }
 
@@ -580,7 +586,7 @@ onMounted(() => {
   background-image: none !important;
 }
 
-.is-utools.dark .utools-ai-button .lucide {
+.is-utools.dark .utools-ai-button svg {
   color: rgb(0 0 0) !important;
 }
 </style>
