@@ -242,7 +242,7 @@ onMounted(() => {
         <div class="flex flex-col items-center gap-1 px-1">
           <button
             type="button"
-            class="ai-toolbar-action utools-ai-button"
+            class="ai-toolbar-action ai-toolbar-action-assistant utools-ai-button"
             :title="t('ai.toolbar.assistant')"
             :aria-label="t('ai.toolbar.assistant')"
             @click="openAIChat"
@@ -262,7 +262,7 @@ onMounted(() => {
         <div class="flex flex-col items-center gap-1 px-1">
           <button
             type="button"
-            class="ai-toolbar-action utools-ai-button"
+            class="ai-toolbar-action ai-toolbar-action-image utools-ai-button"
             :title="t('ai.toolbar.imageGen')"
             :aria-label="t('ai.toolbar.imageGen')"
             @click="openAIImageGenerator"
@@ -279,7 +279,7 @@ onMounted(() => {
         <div class="flex flex-col items-center gap-1 px-1">
           <button
             type="button"
-            class="ai-toolbar-action utools-ai-button"
+            class="ai-toolbar-action ai-toolbar-action-video utools-ai-button"
             :title="t('ai.video.title')"
             :aria-label="t('ai.video.title')"
             @click="uiStore.openVideo()"
@@ -296,7 +296,7 @@ onMounted(() => {
         <div v-if="hasSelectedText && isExpanded" class="flex flex-col items-center gap-1 px-1">
           <button
             type="button"
-            class="ai-toolbar-action utools-ai-button"
+            class="ai-toolbar-action ai-toolbar-action-toolbox utools-ai-button"
             :title="t('ai.toolbar.toolbox')"
             :aria-label="t('ai.toolbar.toolbox')"
             @click="openAIToolBox"
@@ -354,15 +354,30 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   border-radius: 0.5rem;
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
+  color: white;
   box-shadow: 0 1px 2px hsl(var(--foreground) / 0.12);
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.ai-toolbar-action-assistant {
+  background: linear-gradient(to bottom right, #3b82f6, #2563eb);
+}
+
+.ai-toolbar-action-image {
+  background: linear-gradient(to bottom right, #a855f7, #9333ea);
+}
+
+.ai-toolbar-action-video {
+  background: linear-gradient(to bottom right, #6366f1, #4f46e5);
+}
+
+.ai-toolbar-action-toolbox {
+  background: linear-gradient(to bottom right, #22c55e, #16a34a);
 }
 
 .ai-toolbar-action:hover {
   transform: scale(1.05);
-  background: hsl(var(--primary) / 0.9);
+  filter: brightness(0.95);
 }
 
 .ai-toolbar-action:active {
