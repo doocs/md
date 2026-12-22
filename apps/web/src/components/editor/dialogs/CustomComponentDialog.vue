@@ -206,7 +206,7 @@ async function copySnippet(def: CustomComponentDef) {
 
 function propTypeBadge(prop: ComponentPropDef) {
   if (prop.required)
-    return { label: t('component.required'), class: 'bg-red-50 text-red-600 border-red-200' }
+    return { label: t('component.required'), class: 'bg-destructive/10 text-destructive border-destructive/20' }
   if (prop.default !== undefined && prop.default !== '')
     return { label: t('component.optional'), class: 'bg-blue-50 text-blue-600 border-blue-200' }
   return { label: t('component.optional'), class: 'bg-muted text-muted-foreground border-border' }
@@ -766,7 +766,7 @@ watch(() => uiStore.isShowComponentDialog, (val) => {
                         <Button
                           variant="outline"
                           size="sm"
-                          class="h-7 px-2.5 text-xs gap-1 text-red-500 hover:text-red-600 hover:border-red-300"
+                          class="h-7 px-2.5 text-xs gap-1 text-destructive hover:text-destructive hover:border-destructive/40"
                           @click="openDeleteConfirm(def)"
                         >
                           <Trash2 class="size-3" />

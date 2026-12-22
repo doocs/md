@@ -147,7 +147,6 @@ async function discoverModels() {
       <Input
         v-model="endpoint"
         :placeholder="t('ai.config.apiEndpointPlaceholder')"
-        class="focus:border-gray-400 focus:ring-1 focus:ring-gray-300"
       />
     </div>
 
@@ -156,7 +155,6 @@ async function discoverModels() {
       <PasswordInput
         v-model="apiKey"
         :placeholder="t('ai.config.apiKeyPlaceholder')"
-        class="focus:border-gray-400 focus:ring-1 focus:ring-gray-300"
       />
     </div>
 
@@ -184,9 +182,9 @@ async function discoverModels() {
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger as-child>
-              <Info class="text-gray-500" :size="16" />
+              <Info class="text-muted-foreground" :size="16" />
             </TooltipTrigger>
-            <TooltipContent side="top" class="z-[250]">
+            <TooltipContent side="top" class="z-[var(--z-dialog-tooltip)]">
               <div>{{ t('ai.config.temperatureHint') }}</div>
             </TooltipContent>
           </Tooltip>
@@ -199,7 +197,6 @@ async function discoverModels() {
         min="0"
         max="2"
         :placeholder="t('ai.config.temperaturePlaceholder')"
-        class="focus:border-gray-400 focus:ring-1 focus:ring-gray-300"
       />
     </div>
 
@@ -211,7 +208,6 @@ async function discoverModels() {
         :min="MIN_CHAT_MAX_TOKENS"
         max="32768"
         :placeholder="t('ai.config.maxTokensPlaceholder')"
-        class="focus:border-gray-400 focus:ring-1 focus:ring-gray-300"
       />
     </div>
 
@@ -232,33 +228,8 @@ async function discoverModels() {
       </Button>
     </div>
 
-    <div v-if="testResult" class="mt-1 text-xs text-gray-500">
+    <div v-if="testResult" class="mt-1 text-xs text-muted-foreground">
       {{ testResult }}
     </div>
   </div>
 </template>
-
-<style scoped>
-@reference 'tailwindcss';
-
-.custom-scroll::-webkit-scrollbar {
-  width: 6px;
-}
-@media (pointer: coarse) {
-  .custom-scroll::-webkit-scrollbar {
-    width: 3px;
-  }
-}
-
-.custom-scroll::-webkit-scrollbar-thumb {
-  @apply rounded-full bg-gray-400/40 hover:bg-gray-400/60;
-  @apply dark:bg-gray-500/40 dark:hover:bg-gray-500/70;
-}
-.custom-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(156 163 175 / 0.4) transparent;
-}
-.dark .custom-scroll {
-  scrollbar-color: rgb(107 114 128 / 0.4) transparent;
-}
-</style>

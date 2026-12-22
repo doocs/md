@@ -91,7 +91,7 @@ watch(() => props.open, (newVal) => {
             <div
               class="w-full flex-1 gap-2 overflow-auto pl-7 text-sm" :class="{
                 'text-yellow-600': account.status === 'uploading',
-                'text-red-600': account.status === 'failed',
+                'text-destructive': account.status === 'failed',
                 'text-green-600': account.status === 'done',
               }"
             >

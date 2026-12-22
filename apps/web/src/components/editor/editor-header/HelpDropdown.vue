@@ -65,9 +65,9 @@ function openReleases() {
         <span class="min-w-0 flex-1">{{ t('menu.commandPalette') }}</span>
         <MenubarShortcut class="shrink-0 pl-4">
           <span class="inline-flex items-center gap-0.5">
-            <kbd class="bg-gray-2 px-1 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-            <kbd class="bg-gray-2 px-1 dark:bg-stone-9">{{ shiftSign }}</kbd>
-            <kbd class="bg-gray-2 px-1 dark:bg-stone-9">.</kbd>
+            <kbd class="px-1">{{ ctrlSign }}</kbd>
+            <kbd class="px-1">{{ shiftSign }}</kbd>
+            <kbd class="px-1">.</kbd>
           </span>
         </MenubarShortcut>
       </MenubarItem>
@@ -107,9 +107,9 @@ function openReleases() {
         <span class="min-w-0 flex-1">{{ t('menu.commandPalette') }}</span>
         <MenubarShortcut class="shrink-0 pl-4">
           <span class="inline-flex items-center gap-0.5">
-            <kbd class="bg-gray-2 px-1 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-            <kbd class="bg-gray-2 px-1 dark:bg-stone-9">{{ shiftSign }}</kbd>
-            <kbd class="bg-gray-2 px-1 dark:bg-stone-9">.</kbd>
+            <kbd class="px-1">{{ ctrlSign }}</kbd>
+            <kbd class="px-1">{{ shiftSign }}</kbd>
+            <kbd class="px-1">.</kbd>
           </span>
         </MenubarShortcut>
       </MenubarItem>
