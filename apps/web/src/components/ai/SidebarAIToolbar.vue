@@ -286,7 +286,7 @@ onMounted(() => {
           >
             <Clapperboard class="size-4" />
           </button>
-          <span class="text-center text-[10px] leading-tight font-medium text-muted-foreground">{{ t('ai.video.title') }}</span>
+          <span class="text-center text-[10px] leading-tight font-medium text-muted-foreground">{{ t('ai.toolbar.videoLabel') }}</span>
         </div>
 
         <div v-if="hasSelectedText && isExpanded" class="mx-1.5">
