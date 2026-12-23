@@ -14,6 +14,9 @@ export default {
       toolbox: `AI 润色`,
       toolboxLabel: `润色`,
     },
+    panel: {
+      loadFailed: `面板加载失败`,
+    },
     chat: {
       title: `AI 对话`,
       configParams: `配置参数`,

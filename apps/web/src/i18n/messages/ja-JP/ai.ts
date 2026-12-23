@@ -14,6 +14,9 @@ export default {
       toolbox: `AI 推敲`,
       toolboxLabel: `推敲`,
     },
+    panel: {
+      loadFailed: `パネルの読み込みに失敗しました`,
+    },
     chat: {
       title: `AI チャット`,
       configParams: `設定`,

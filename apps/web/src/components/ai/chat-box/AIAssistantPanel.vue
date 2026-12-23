@@ -414,7 +414,7 @@ async function sendMessage() {
 </script>
 
 <template>
-  <div class="ai-panel-body flex flex-1 flex-col min-h-0">
+  <div class="ai-panel-body flex flex-1 flex-col min-h-0" data-ai-panel="chat">
     <DialogHeader class="space-y-1 flex flex-col items-start">
       <div class="flex flex-wrap items-center gap-1 pr-6 max-sm:[&>button]:size-8">
         <p aria-hidden="true" class="text-lg font-semibold leading-none tracking-tight">

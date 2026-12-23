@@ -1,20 +1,28 @@
 <script setup lang="ts">
 import { Clapperboard, Image as ImageIcon, Wand2 } from '@lucide/vue'
-import { defineAsyncComponent } from 'vue'
 import AIIcon from '@/components/icons/AIIcon.vue'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { store } from '@/storage'
 import { useEditorStore } from '@/stores/editor'
 import { useUIStore } from '@/stores/ui'
+import { createAIPanel, prefetchAIPanels } from './createAIPanel'
+import { retryAIPanelKey } from './retryAIPanel'
 import { AIPolishPopover } from './tool-box'
 
 defineProps<{
   isMobile: boolean
   showEditor: boolean
 }>()
-const AIAssistantPanel = defineAsyncComponent(() => import('./chat-box/AIAssistantPanel.vue'))
-const AIImageGeneratorPanel = defineAsyncComponent(() => import('./image-generator/AIImageGeneratorPanel.vue'))
-const AIVideoPanel = defineAsyncComponent(() => import('./video/AIVideoPanel.vue'))
+const AIAssistantPanel = createAIPanel(() => import('./chat-box/AIAssistantPanel.vue'))
+const AIImageGeneratorPanel = createAIPanel(() => import('./image-generator/AIImageGeneratorPanel.vue'))
+const AIVideoPanel = createAIPanel(() => import('./video/AIVideoPanel.vue'))
+const panelRetryKey = ref(0)
+
+function retryAIPanel() {
+  panelRetryKey.value += 1
+}
+
+provide(retryAIPanelKey, retryAIPanel)
 
 const SELECTION_HINT_TIMEOUT_MS = 3000
 
@@ -33,9 +41,23 @@ const aiPanelOpen = computed({
 const aiPanelMode = computed(() => aiVideoDialogVisible.value ? `video` : aiImageDialogVisible.value ? `image` : `chat`)
 
 function focusAIPanelInput() {
-  nextTick(() => {
-    document.querySelector<HTMLTextAreaElement>(`[data-ai-panel-input]`)?.focus()
-  })
+  const mode = aiPanelMode.value
+  // Panel switches use an out-in transition, so the leaving panel still owns
+  // `[data-ai-panel-input]` for a short time. Focus only the incoming panel.
+  const deadline = performance.now() + 2000
+  const tryFocus = () => {
+    if (!aiPanelOpen.value || aiPanelMode.value !== mode)
+      return
+    const input = document.querySelector<HTMLTextAreaElement>(`[data-ai-panel="${mode}"] [data-ai-panel-input]`)
+    if (input) {
+      input.focus()
+      return
+    }
+    if (performance.now() < deadline)
+      requestAnimationFrame(tryFocus)
+  }
+
+  nextTick(tryFocus)
 }
 
 function onAIPanelAutoFocus(event: Event) {
@@ -138,6 +160,8 @@ function openAIToolBox() {
 }
 
 onMounted(() => {
+  prefetchAIPanels()
+
   if (store.getSync(`ai_video_jobs`))
     void import('@/stores/aiVideo').then(({ useVideoStore }) => useVideoStore())
 
@@ -325,9 +349,9 @@ onMounted(() => {
           {{ t(`ai.${aiPanelMode}.description`) }}
         </DialogDescription>
         <Transition name="ai-panel-switch" mode="out-in">
-          <AIAssistantPanel v-if="aiPanelMode === 'chat'" key="chat" />
-          <AIImageGeneratorPanel v-else-if="aiPanelMode === 'image'" key="image" />
-          <AIVideoPanel v-else key="video" />
+          <AIAssistantPanel v-if="aiPanelMode === 'chat'" :key="`chat-${panelRetryKey}`" />
+          <AIImageGeneratorPanel v-else-if="aiPanelMode === 'image'" :key="`image-${panelRetryKey}`" />
+          <AIVideoPanel v-else :key="`video-${panelRetryKey}`" />
         </Transition>
       </DialogContent>
     </Dialog>

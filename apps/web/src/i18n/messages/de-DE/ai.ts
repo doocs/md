@@ -14,6 +14,9 @@ export default {
       toolbox: `AI-Umschreiben`,
       toolboxLabel: `Polieren`,
     },
+    panel: {
+      loadFailed: `Panel konnte nicht geladen werden`,
+    },
     chat: {
       title: `AI-Chat`,
       configParams: `Einstellungen`,

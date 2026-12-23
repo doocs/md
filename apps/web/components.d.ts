@@ -19,6 +19,8 @@ declare module 'vue' {
     AIImageConfig: typeof import('./src/components/ai/image-generator/AIImageConfig.vue')['default']
     AIImageGeneratorPanel: typeof import('./src/components/ai/image-generator/AIImageGeneratorPanel.vue')['default']
     AIModelPicker: typeof import('./src/components/ai/AIModelPicker.vue')['default']
+    AIPanelError: typeof import('./src/components/ai/AIPanelError.vue')['default']
+    AIPanelLoading: typeof import('./src/components/ai/AIPanelLoading.vue')['default']
     AIVideoPanel: typeof import('./src/components/ai/video/AIVideoPanel.vue')['default']
     Alert: typeof import('./src/components/ui/alert/Alert.vue')['default']
     AlertDescription: typeof import('./src/components/ui/alert/AlertDescription.vue')['default']

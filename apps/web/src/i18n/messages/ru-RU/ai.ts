@@ -14,6 +14,9 @@ export default {
       toolbox: `Правка AI`,
       toolboxLabel: `Правка`,
     },
+    panel: {
+      loadFailed: `Не удалось загрузить панель`,
+    },
     chat: {
       title: `Чат AI`,
       configParams: `Настройки`,
