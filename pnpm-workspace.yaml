@@ -44,7 +44,15 @@ overrides:
   # GHSA-4x64-245j-54h4 / GHSA-2xp8-p559-r942 / GHSA-9j36-46c5-8qff (dependabot/328-330):
   # cheerio-select 2.1 pins css-what 6.2.2; 8.1.0 is the first patched release
   css-what@<8.1.0: 8.1.0
+  # GHSA-qx47-vpjg-465w / GHSA-42h4-gpjh-8xhf and related (dependabot/332):
+  # cheerio 1.2.0 and htmlparser2 10 pin the unpatched domhandler 5 / domutils 3 stack.
+  # 4.1.2 is the first patched domutils; htmlparser2 12 is required for that DOM.
+  # css-select 5 / cheerio-select 2 still read isTag from domutils, restored by the local patch.
+  dom-serializer@<3.2.0: 3.2.0
+  domelementtype@<3: 3.0.0
+  domhandler@<6: 6.0.1
   dompurify: ^3.5.2
+  domutils@<4.1.0: 4.1.2
   esbuild: '>=0.28.2'
   # CVE-2026-16221 / GHSA-v2hh-gcrm-f6hx (dependabot/314): ajv pins fast-uri ^3.0.1
   fast-uri: ^3.1.9
@@ -53,6 +61,7 @@ overrides:
   glob@^10: ^13.0.7
   glob@^11: ^11.1.0
   hono: ^5.0.4
+  htmlparser2@<12: 12.0.0
   ini: '>=7.0.0'
   js-yaml@^4: ^4.3.3
   js-yaml@^5: ^5.6.1
@@ -95,6 +104,7 @@ overrides:
 
 patchedDependencies:
   '@codemirror/view@6.44.3': patches/@codemirror__view@6.44.3.patch
+  domutils@4.1.2: patches/domutils@4.1.2.patch
   mermaid@12.4.1: patches/mermaid@12.4.1.patch
 
 allowBuilds:
