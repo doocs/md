@@ -393,7 +393,8 @@ function getTimeRemainingClass(index: number): string {
 </script>
 
 <template>
-  <div class="ai-panel-body flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+  <!-- Composer focus ring paints outside the field; clipping here cuts the left, right, and bottom edges. -->
+  <div class="ai-panel-body flex h-full min-h-0 flex-1 flex-col">
     <DialogHeader class="shrink-0 space-y-1 flex flex-col items-start pr-8">
       <div class="flex flex-wrap items-center gap-1 max-sm:[&>button]:size-8">
         <p aria-hidden="true" class="text-lg font-semibold leading-none tracking-tight">
