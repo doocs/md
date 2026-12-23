@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Copy, Loader2, Menu, Palette } from '@lucide/vue'
+import { Copy, Loader2, Menu, Palette, PanelLeft, Search } from '@lucide/vue'
+import { ctrlSign, shiftSign } from '@md/shared/configs'
 import { defineAsyncComponent } from 'vue'
 import { useEditorRefresh } from '@/composables/useEditorRefresh'
 import { delay } from '@/lib/delay'
@@ -17,7 +18,7 @@ import InsertDropdown from './InsertDropdown.vue'
 import StyleDropdown from './StyleDropdown.vue'
 
 const emit = defineEmits([`startCopy`, `endCopy`])
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const AboutDialog = defineAsyncComponent(() => import('./AboutDialog.vue'))
 const FundDialog = defineAsyncComponent(() => import('./FundDialog.vue'))
 const EditorStateDialog = defineAsyncComponent(() => import('@/components/editor/dialogs/EditorStateDialog.vue'))
@@ -39,7 +40,17 @@ const { editorRefresh } = useEditorRefresh()
 const { editor } = storeToRefs(editorStore)
 const { output } = storeToRefs(renderStore)
 const { primaryColor } = storeToRefs(themeStore)
-const { isOpenRightSlider, isShowSyncDialog, isShowAccountDialog, isShowShareDialog, isShowPdfExportDialog, isShowAboutDialog, isShowFundDialog, isShowEditorStateDialog, isShowPreferencesDialog, isShowMarkdownHelpDialog, isShowKeyboardShortcutsDialog, copyMode, copyRequest, copyRequestMode } = storeToRefs(uiStore)
+const { isOpenSidebar, isOpenInspector, isShowSyncDialog, isShowAccountDialog, isShowShareDialog, isShowPdfExportDialog, isShowAboutDialog, isShowFundDialog, isShowEditorStateDialog, isShowPreferencesDialog, isShowMarkdownHelpDialog, isShowKeyboardShortcutsDialog, copyMode, copyRequest, copyRequestMode } = storeToRefs(uiStore)
+
+const sidebarToggleTitle = computed(() => {
+  void locale.value
+  return t('header.toggleSidebar')
+})
+
+const inspectorToggleTitle = computed(() => {
+  void locale.value
+  return t('header.toggleInspector')
+})
 
 const isCopying = ref(false)
 
@@ -233,38 +244,67 @@ watch(copyRequest, (tick) => {
   <header
     class="header-container h-15 flex flex-wrap items-center justify-between px-5 relative"
   >
-    <div class="space-x-1 hidden md:flex">
-      <Menubar class="menubar border-0">
-        <FileDropdown />
-        <EditDropdown @copy="handleCopy" />
-        <FormatDropdown />
-        <InsertDropdown />
-        <StyleDropdown />
-        <HelpDropdown />
-      </Menubar>
-    </div>
+    <div class="flex min-w-0 items-center gap-1">
+      <div class="hidden items-center gap-1 md:flex">
+        <Button
+          variant="outline"
+          class="h-9 w-9 shrink-0 px-0"
+          :class="{ 'bg-accent text-accent-foreground': isOpenSidebar }"
+          :aria-label="t('header.toggleSidebar')"
+          :aria-pressed="isOpenSidebar"
+          :title="sidebarToggleTitle"
+          @click="uiStore.toggleSidebar()"
+        >
+          <PanelLeft class="h-4 w-4" />
+        </Button>
+        <Menubar class="menubar border-0">
+          <FileDropdown />
+          <EditDropdown @copy="handleCopy" />
+          <FormatDropdown />
+          <InsertDropdown />
+          <StyleDropdown />
+          <HelpDropdown />
+        </Menubar>
+      </div>
 
-    <div class="md:hidden">
-      <Menubar class="menubar border-0 p-0">
-        <MenubarMenu>
-          <MenubarTrigger class="p-0" :aria-label="t('header.menu')">
-            <Button variant="outline" size="icon" tabindex="-1" aria-hidden="true">
-              <Menu class="size-4" />
-            </Button>
-          </MenubarTrigger>
-          <MenubarContent align="start">
-            <FileDropdown :as-sub="true" />
-            <EditDropdown :as-sub="true" @copy="handleCopy" />
-            <FormatDropdown :as-sub="true" />
-            <InsertDropdown :as-sub="true" />
-            <StyleDropdown :as-sub="true" />
-            <HelpDropdown :as-sub="true" />
-          </MenubarContent>
-        </MenubarMenu>
-      </Menubar>
+      <div class="md:hidden">
+        <Menubar class="menubar border-0 p-0">
+          <MenubarMenu>
+            <MenubarTrigger class="p-0" :aria-label="t('header.menu')">
+              <Button variant="outline" size="icon" tabindex="-1" aria-hidden="true">
+                <Menu class="size-4" />
+              </Button>
+            </MenubarTrigger>
+            <MenubarContent align="start">
+              <FileDropdown :as-sub="true" />
+              <EditDropdown :as-sub="true" @copy="handleCopy" />
+              <FormatDropdown :as-sub="true" />
+              <InsertDropdown :as-sub="true" />
+              <StyleDropdown :as-sub="true" />
+              <HelpDropdown :as-sub="true" />
+            </MenubarContent>
+          </MenubarMenu>
+        </Menubar>
+      </div>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
+      <Button
+        variant="outline"
+        class="hidden h-9 items-center gap-2 px-3 text-sm text-muted-foreground lg:inline-flex"
+        :aria-label="t('menu.commandPalette')"
+        :title="t('menu.commandPalette')"
+        @click="uiStore.toggleShowCommandPalette(true)"
+      >
+        <Search class="h-4 w-4 shrink-0" />
+        <span class="hidden truncate xl:inline">{{ t('commandPalette.searchPlaceholder') }}</span>
+        <span class="ml-auto inline-flex shrink-0 items-center gap-0.5">
+          <kbd>{{ ctrlSign }}</kbd>
+          <kbd>{{ shiftSign }}</kbd>
+          <kbd>.</kbd>
+        </span>
+      </Button>
+
       <Button
         variant="outline"
         class="h-9 max-md:w-9 max-md:px-0"
@@ -283,9 +323,11 @@ watch(copyRequest, (tick) => {
       <Button
         variant="outline"
         class="h-9 max-md:w-9 max-md:px-0"
-        :class="{ 'bg-accent text-accent-foreground': isOpenRightSlider }"
-        :aria-label="t('header.style')"
-        @click="isOpenRightSlider = !isOpenRightSlider"
+        :class="{ 'bg-accent text-accent-foreground': isOpenInspector }"
+        :aria-label="t('header.toggleInspector')"
+        :aria-pressed="isOpenInspector"
+        :title="inspectorToggleTitle"
+        @click="uiStore.toggleInspector()"
       >
         <Palette class="h-4 w-4 md:hidden" />
         <span class="max-md:hidden">{{ t('header.style') }}</span>

@@ -1,4 +1,8 @@
 export default {
+  sidebar: {
+    posts: `Posts`,
+    folder: `Folder`,
+  },
   footer: {
     loginAccount: `Sign in`,
     accountWithLogin: `Account {'@'}{login}`,
@@ -93,6 +97,11 @@ export default {
     insertTable: `Insert table`,
     insertFormula: `Insert formula`,
     insertComponent: `Insert component`,
+    toggleSidebar: `Toggle left sidebar`,
+    toggleInspector: `Toggle right inspector`,
+    inspectorStyle: `Switch to Style tab`,
+    inspectorCss: `Switch to CSS tab`,
+    inspectorEmoji: `Switch to Emoji tab`,
   },
   slash: {
     group: {

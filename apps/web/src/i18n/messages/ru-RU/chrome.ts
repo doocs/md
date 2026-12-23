@@ -1,4 +1,8 @@
 export default {
+  sidebar: {
+    posts: `Статьи`,
+    folder: `Папка`,
+  },
   footer: {
     loginAccount: `Войти`,
     accountWithLogin: `Аккаунт {'@'}{login}`,
@@ -93,6 +97,11 @@ export default {
     insertTable: `Вставить таблицу`,
     insertFormula: `Вставить формулу`,
     insertComponent: `Вставить компонент`,
+    toggleSidebar: `Переключить левую панель`,
+    toggleInspector: `Переключить правый инспектор`,
+    inspectorStyle: `Перейти к вкладке «Стиль»`,
+    inspectorCss: `Перейти к вкладке CSS`,
+    inspectorEmoji: `Перейти к вкладке «Эмодзи»`,
   },
   slash: {
     group: {

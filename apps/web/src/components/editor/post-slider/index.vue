@@ -18,6 +18,14 @@ import {
   updatePostSliderMenuOpen,
 } from './postSliderMenu'
 
+const props = defineProps<{
+  searchMode?: boolean
+}>()
+
+const emit = defineEmits<{
+  'update:searchMode': [enabled: boolean]
+}>()
+
 const { t, locale } = useI18n()
 const confirmStore = useConfirmStore()
 
@@ -360,6 +368,13 @@ const showReplace = ref(true)
 const isRegex = ref(false)
 const isCaseSensitive = ref(false)
 
+function resetSearch() {
+  isSearching.value = false
+  searchQuery.value = ``
+  replaceQuery.value = ``
+  showReplace.value = false
+}
+
 function toggleSearch() {
   postSliderMenu.closeMenu()
   isSearching.value = !isSearching.value
@@ -367,18 +382,30 @@ function toggleSearch() {
     nextTick(() => searchInputRef.value?.focus())
   }
   else {
-    searchQuery.value = ``
-    replaceQuery.value = ``
-    showReplace.value = false
+    resetSearch()
   }
+  emit(`update:searchMode`, isSearching.value)
 }
 
 function closeSearch() {
-  isSearching.value = false
-  searchQuery.value = ``
-  replaceQuery.value = ``
-  showReplace.value = false
+  const wasSearching = isSearching.value
+  resetSearch()
+  if (wasSearching || props.searchMode)
+    emit(`update:searchMode`, false)
 }
+
+watch(() => props.searchMode, (enabled) => {
+  if (enabled === undefined || enabled === isSearching.value)
+    return
+  if (enabled) {
+    postSliderMenu.closeMenu()
+    isSearching.value = true
+    nextTick(() => searchInputRef.value?.focus())
+  }
+  else {
+    resetSearch()
+  }
+}, { immediate: true })
 
 // Debounced so each keystroke does not synchronously scan every post body.
 const debouncedSearchQuery = refDebounced(searchQuery, 250)

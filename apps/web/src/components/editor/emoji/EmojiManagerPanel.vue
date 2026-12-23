@@ -47,6 +47,12 @@ import { useUIStore } from '@/stores/ui'
 type InsertMode = 'small' | 'original'
 type TabId = 'unicode' | 'default' | 'user'
 
+const props = withDefaults(defineProps<{
+  embedded?: boolean
+}>(), {
+  embedded: false,
+})
+
 const INSERT_ALIGNS: EmojiAlign[] = [`left`, `center`, `right`]
 const ALIGN_ICONS = {
   left: AlignLeft,
@@ -330,7 +336,7 @@ const stickerCellClass = `h-full w-full overflow-hidden rounded-xl bg-background
     ]"
   >
     <div class="h-full flex flex-col bg-background">
-      <div class="shrink-0 border-b px-3 py-2">
+      <div v-if="!props.embedded" class="shrink-0 border-b px-3 py-2">
         <div class="flex items-center gap-2">
           <h2 class="min-w-0 flex-1 truncate text-sm font-semibold">
             {{ t('store.emoji.title') }}

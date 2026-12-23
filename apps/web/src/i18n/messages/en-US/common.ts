@@ -177,6 +177,8 @@ export default {
     copy: `Copy`,
     style: `Style`,
     emoji: `Emoji`,
+    toggleSidebar: `Toggle sidebar`,
+    toggleInspector: `Toggle inspector`,
   },
   toast: {
     copiedMarkdown: `Markdown source copied to clipboard.`,

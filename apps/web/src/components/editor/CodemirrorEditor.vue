@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { defineAsyncComponent, unref } from 'vue'
 import EditorPanel from '@/components/editor/EditorPanel.vue'
+import LeftSidebar from '@/components/editor/LeftSidebar.vue'
 import PreviewPanel from '@/components/editor/PreviewPanel.vue'
+import RightInspector from '@/components/editor/RightInspector.vue'
 import {
   ResizableHandle,
   ResizablePanel,
@@ -30,9 +32,10 @@ const uiStore = useUIStore()
 
 const {
   isMobile,
+  isOpenSidebar,
+  isOpenInspector,
   isOpenPostSlider,
   isOpenFolderPanel,
-  isOpenRightSlider,
   viewMode,
   enableScrollSync,
   isShowUploadImgDialog,
@@ -86,34 +89,12 @@ function handleUploadImage(file: File, cb?: any, applyUrl?: boolean) {
   editorPanelCompRef.value?.uploadImage(file, cb, applyUrl)
 }
 
-const CSS_PANEL_TARGET_SIZE = 25
-const RIGHT_PANEL_TARGET_SIZE = 30
-const EMOJI_PANEL_TARGET_SIZE = 30
-const EMOJI_PANEL_MIN_SIZE = 22
-const EMOJI_PANEL_MAX_SIZE = 50
-
-const cssPanelTargetSize = computed(() =>
-  !isMobile.value && uiStore.isShowCssEditor ? CSS_PANEL_TARGET_SIZE : 0)
-const rightPanelTargetSize = computed(() =>
-  !isMobile.value && isOpenRightSlider.value ? RIGHT_PANEL_TARGET_SIZE : 0)
-const emojiPanelTargetSize = computed(() =>
-  !isMobile.value && uiStore.isOpenEmojiManager ? EMOJI_PANEL_TARGET_SIZE : 0)
-const contentPanelTargetSize = computed(() =>
-  100 - cssPanelTargetSize.value - rightPanelTargetSize.value - emojiPanelTargetSize.value)
-
-// Side panels must keep a zero default so Reka can safely re-derive layouts;
-// their non-zero target sizes are applied imperatively after state changes.
-const hasSidePanel = computed(() =>
-  cssPanelTargetSize.value + rightPanelTargetSize.value + emojiPanelTargetSize.value > 0)
-
 const editorPanelConfig = computed(() => {
   const mode = viewMode.value
-  if (mode === `preview`) {
+  if (mode === `preview`)
     return { min: 0, max: 0 }
-  }
-  if (mode === `edit`) {
-    return hasSidePanel.value ? { min: 30, max: 85 } : { min: 100, max: 100 }
-  }
+  if (mode === `edit`)
+    return { min: 100, max: 100 }
   if (isMobile.value)
     return { min: 30, max: 70 }
   return { min: 15, max: 85 }
@@ -121,12 +102,10 @@ const editorPanelConfig = computed(() => {
 
 const previewPanelConfig = computed(() => {
   const mode = viewMode.value
-  if (mode === `edit`) {
+  if (mode === `edit`)
     return { min: 0, max: 0 }
-  }
-  if (mode === `preview`) {
-    return hasSidePanel.value ? { min: 20, max: 75 } : { min: 100, max: 100 }
-  }
+  if (mode === `preview`)
+    return { min: 100, max: 100 }
   if (isMobile.value)
     return { min: 30, max: 70 }
   return { min: 15, max: 85 }
@@ -134,57 +113,8 @@ const previewPanelConfig = computed(() => {
 
 const editorResizablePanelRef = ref<InstanceType<typeof ResizablePanel> | null>(null)
 const previewResizablePanelRef = ref<InstanceType<typeof ResizablePanel> | null>(null)
-const postSliderPanelRef = ref<InstanceType<typeof ResizablePanel> | null>(null)
-const cssEditorPanelRef = ref<InstanceType<typeof ResizablePanel> | null>(null)
-const rightSliderPanelRef = ref<InstanceType<typeof ResizablePanel> | null>(null)
-const emojiManagerPanelRef = ref<InstanceType<typeof ResizablePanel> | null>(null)
-const hasMountedEmojiManager = ref(uiStore.isOpenEmojiManager)
 
 type ResizablePanelRef = Ref<InstanceType<typeof ResizablePanel> | null>
-
-/**
- * Closing a panel on `collapse` unmounts its content and zeroes its constraints
- * while the pointer is still down. Reka keeps dispatching moves after that, so
- * dragging back widens an empty placeholder with no panel content. Defer the
- * close to the end of the drag and only close if the panel stayed collapsed.
- */
-function createDragAwareCollapse(panelRef: ResizablePanelRef, close: () => void) {
-  const dragging = ref(false)
-
-  function handleDragging(value: boolean) {
-    dragging.value = value
-    if (value)
-      return
-    let size = 0
-    try {
-      size = panelRef.value?.getSize() ?? 0
-    }
-    catch {
-      // Panel not registered in the group layout yet; treat as collapsed.
-      size = 0
-    }
-    if (size < 0.01)
-      close()
-  }
-
-  function handleCollapse() {
-    if (!dragging.value)
-      close()
-  }
-
-  return { dragging, handleDragging, handleCollapse }
-}
-
-const {
-  dragging: isDraggingRightSlider,
-  handleDragging: handleRightSliderDragging,
-  handleCollapse: handleRightSliderCollapse,
-} = createDragAwareCollapse(rightSliderPanelRef, () => { isOpenRightSlider.value = false })
-
-const {
-  handleDragging: handleEmojiManagerDragging,
-  handleCollapse: handleEmojiManagerCollapse,
-} = createDragAwareCollapse(emojiManagerPanelRef, () => { uiStore.isOpenEmojiManager = false })
 
 /**
  * reka-ui's imperative resize() throws when the group layout does not include
@@ -210,60 +140,29 @@ function resizePanelSafely(panelRef: ResizablePanelRef, size: number) {
 }
 
 function redistributePanelSizes() {
-  const cssTarget = cssPanelTargetSize.value
-  const rightTarget = rightPanelTargetSize.value
-  const emojiTarget = emojiPanelTargetSize.value
-  const contentSpace = contentPanelTargetSize.value
-
   const mode = viewMode.value
   if (mode === `edit`) {
-    resizePanelSafely(editorResizablePanelRef, contentSpace)
+    resizePanelSafely(editorResizablePanelRef, 100)
     resizePanelSafely(previewResizablePanelRef, 0)
   }
   else if (mode === `preview`) {
     resizePanelSafely(editorResizablePanelRef, 0)
-    resizePanelSafely(previewResizablePanelRef, contentSpace)
+    resizePanelSafely(previewResizablePanelRef, 100)
   }
   else {
-    const half = contentSpace / 2
-    resizePanelSafely(editorResizablePanelRef, half)
-    resizePanelSafely(previewResizablePanelRef, half)
+    resizePanelSafely(editorResizablePanelRef, 50)
+    resizePanelSafely(previewResizablePanelRef, 50)
   }
-
-  resizePanelSafely(cssEditorPanelRef, cssTarget)
-  resizePanelSafely(rightSliderPanelRef, rightTarget)
-  resizePanelSafely(emojiManagerPanelRef, emojiTarget)
 }
 
 watch(viewMode, redistributePanelSizes)
 
-watch(() => uiStore.isShowCssEditor, redistributePanelSizes)
-
-watch(isOpenRightSlider, redistributePanelSizes)
-
-watch(() => uiStore.isOpenEmojiManager, (open) => {
-  if (open)
-    hasMountedEmojiManager.value = true
+watch(isMobile, () => {
   nextTick(redistributePanelSizes)
-})
-
-watch(isOpenPostSlider, (open) => {
-  if (isMobile.value)
-    return
-  resizePanelSafely(postSliderPanelRef, open ? 20 : 0)
-})
-
-watch(isMobile, (mobile) => {
-  if (mobile)
-    resizePanelSafely(postSliderPanelRef, 0)
-  else if (isOpenPostSlider.value)
-    resizePanelSafely(postSliderPanelRef, 20)
 })
 
 onMounted(() => {
   redistributePanelSizes()
-  if (!isMobile.value && isOpenPostSlider.value)
-    resizePanelSafely(postSliderPanelRef, 20)
 
   // Warm the deferred chunk after startup so the first panel open is instant.
   if (`requestIdleCallback` in window)
@@ -295,118 +194,47 @@ const isImgLoading = computed(() => unref(editorPanelCompRef.value?.isImgLoading
       <div
         class="container-main-section border-radius-10 relative flex flex-1 overflow-hidden border-x border-b"
       >
-        <ResizablePanelGroup direction="horizontal">
+        <LeftSidebar v-if="!isMobile && isOpenSidebar" />
+
+        <ResizablePanelGroup direction="horizontal" class="min-w-0 flex-1">
           <ResizablePanel
-            ref="postSliderPanelRef"
-            class="post-slider-panel"
-            :default-size="!isMobile && isOpenPostSlider ? 20 : 0"
-            :max-size="!isMobile && isOpenPostSlider ? 30 : 0"
-            :min-size="!isMobile && isOpenPostSlider ? 18 : 0"
+            ref="editorResizablePanelRef"
+            :order="1"
+            :default-size="viewMode === 'preview' ? 0 : viewMode === 'edit' ? 100 : 50"
+            :min-size="editorPanelConfig.min"
+            :max-size="editorPanelConfig.max"
+            collapsible
+            :collapsed-size="0"
           >
-            <PostSlider v-if="isOpenPostSlider" />
+            <EditorPanel ref="editorPanelCompRef" />
           </ResizablePanel>
-          <ResizableHandle class="hidden md:block" />
+          <ResizableHandle v-show="viewMode === 'split'" />
+
           <ResizablePanel
-            class="folder-panel"
-            :default-size="!isMobile && isOpenFolderPanel ? 15 : 0"
-            :max-size="!isMobile && isOpenFolderPanel ? 25 : 0"
-            :min-size="!isMobile && isOpenFolderPanel ? 10 : 0"
+            ref="previewResizablePanelRef"
+            :order="2"
+            :default-size="viewMode === 'edit' ? 0 : viewMode === 'preview' ? 100 : 50"
+            :min-size="previewPanelConfig.min"
+            :max-size="previewPanelConfig.max"
+            collapsible
+            :collapsed-size="0"
           >
-            <FolderSourcePanel v-if="isOpenFolderPanel" />
-          </ResizablePanel>
-          <ResizableHandle v-show="!isMobile && isOpenFolderPanel" class="hidden md:block" />
-
-          <ResizablePanel :min-size="30">
-            <ResizablePanelGroup direction="horizontal">
-              <ResizablePanel
-                ref="editorResizablePanelRef"
-                :order="1"
-                :default-size="viewMode === 'preview' ? 0 : viewMode === 'edit' ? 100 : 50"
-                :min-size="editorPanelConfig.min"
-                :max-size="editorPanelConfig.max"
-                collapsible
-                :collapsed-size="0"
-              >
-                <EditorPanel ref="editorPanelCompRef" />
-              </ResizablePanel>
-              <ResizableHandle v-show="viewMode === 'split'" />
-
-              <ResizablePanel
-                ref="previewResizablePanelRef"
-                :order="2"
-                :default-size="viewMode === 'edit' ? 0 : viewMode === 'preview' ? 100 : 50"
-                :min-size="previewPanelConfig.min"
-                :max-size="previewPanelConfig.max"
-                collapsible
-                :collapsed-size="0"
-              >
-                <PreviewPanel
-                  ref="previewPanelCompRef"
-                  :back-light="backLight"
-                  :is-coping="isCoping"
-                  :on-content-click="handlePreviewContentClick"
-                />
-              </ResizablePanel>
-
-              <ResizableHandle v-show="!isMobile && uiStore.isShowCssEditor" class="hidden md:block" />
-              <ResizablePanel
-                ref="cssEditorPanelRef"
-                :order="3"
-                :default-size="0"
-                :min-size="!isMobile && uiStore.isShowCssEditor ? 10 : 0"
-                :max-size="!isMobile && uiStore.isShowCssEditor ? 60 : 0"
-                collapsible
-                :collapsed-size="0"
-              >
-                <CssEditor v-if="!isMobile && uiStore.isShowCssEditor" />
-              </ResizablePanel>
-
-              <ResizableHandle
-                v-show="!isMobile && isOpenRightSlider"
-                class="hidden md:block right-slider-handle"
-                @dragging="handleRightSliderDragging"
-              />
-              <ResizablePanel
-                ref="rightSliderPanelRef"
-                class="right-slider-panel"
-                :class="{ 'is-resizing': isDraggingRightSlider }"
-                :order="4"
-                :default-size="0"
-                :min-size="!isMobile && isOpenRightSlider ? 25 : 0"
-                :max-size="!isMobile && isOpenRightSlider ? 60 : 0"
-                collapsible
-                :collapsed-size="0"
-                @collapse="handleRightSliderCollapse"
-              >
-                <RightSlider v-if="!isMobile && isOpenRightSlider" />
-              </ResizablePanel>
-
-              <ResizableHandle
-                v-show="!isMobile && uiStore.isOpenEmojiManager"
-                class="hidden md:block right-slider-handle"
-                @dragging="handleEmojiManagerDragging"
-              />
-              <!-- Stable constraints avoid re-deriving defaults on every toggle. -->
-              <ResizablePanel
-                ref="emojiManagerPanelRef"
-                class="emoji-manager-panel"
-                :order="5"
-                :default-size="0"
-                :min-size="EMOJI_PANEL_MIN_SIZE"
-                :max-size="EMOJI_PANEL_MAX_SIZE"
-                collapsible
-                :collapsed-size="0"
-                @collapse="handleEmojiManagerCollapse"
-              >
-                <EmojiManagerPanel v-if="!isMobile && hasMountedEmojiManager" />
-              </ResizablePanel>
-            </ResizablePanelGroup>
-
-            <CssEditor v-if="isMobile" />
-            <RightSlider v-if="isMobile" />
-            <EmojiManagerPanel v-if="isMobile" />
+            <PreviewPanel
+              ref="previewPanelCompRef"
+              :back-light="backLight"
+              :is-coping="isCoping"
+              :on-content-click="handlePreviewContentClick"
+            />
           </ResizablePanel>
         </ResizablePanelGroup>
+
+        <RightInspector v-if="!isMobile && isOpenInspector" />
+
+        <PostSlider v-if="isMobile && isOpenPostSlider" />
+        <FolderSourcePanel v-if="isMobile && isOpenFolderPanel" />
+        <CssEditor v-if="isMobile" />
+        <RightSlider v-if="isMobile" />
+        <EmojiManagerPanel v-if="isMobile" />
       </div>
 
       <UploadImgDialog v-if="isShowUploadImgDialog" @upload-image="handleUploadImage" />
@@ -443,27 +271,5 @@ const isImgLoading = computed(() => unref(editorPanelCompRef.value?.isImgLoading
 
 .container-main {
   overflow: hidden;
-}
-
-.right-slider-panel {
-  transition: flex-grow 300ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Dragging must follow the pointer directly; the open/close easing only applies
-   to imperative resizes, otherwise the panel lags behind the cursor. */
-.right-slider-panel.is-resizing {
-  transition: none;
-}
-
-.post-slider-panel {
-  transition: flex-grow 300ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.folder-panel {
-  transition: flex-grow 300ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.right-slider-handle {
-  transition: opacity 300ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 </style>

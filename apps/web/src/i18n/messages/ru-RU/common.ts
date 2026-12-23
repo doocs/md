@@ -177,6 +177,8 @@ export default {
     copy: `Копировать`,
     style: `Стиль`,
     emoji: `Эмодзи`,
+    toggleSidebar: `Переключить боковую панель`,
+    toggleInspector: `Переключить инспектор`,
   },
   toast: {
     copiedMarkdown: `Исходный Markdown скопирован в буфер обмена.`,

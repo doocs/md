@@ -1,4 +1,8 @@
 export default {
+  sidebar: {
+    posts: `Articles`,
+    folder: `Dossier`,
+  },
   footer: {
     loginAccount: `Se connecter`,
     accountWithLogin: `Compte {'@'}{login}`,
@@ -93,6 +97,11 @@ export default {
     insertTable: `Insérer un tableau`,
     insertFormula: `Insérer une formule`,
     insertComponent: `Insérer un composant`,
+    toggleSidebar: `Basculer la barre latérale gauche`,
+    toggleInspector: `Basculer l'inspecteur droit`,
+    inspectorStyle: `Aller à l'onglet Style`,
+    inspectorCss: `Aller à l'onglet CSS`,
+    inspectorEmoji: `Aller à l'onglet Emoji`,
   },
   slash: {
     group: {
