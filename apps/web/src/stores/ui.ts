@@ -6,6 +6,14 @@ import { addPrefix } from '@/storage/prefix'
 export type InspectorTab = 'style' | 'css' | 'emoji'
 export type SidebarTab = 'posts' | 'folder' | 'outline' | 'search'
 
+export const SIDEBAR_DEFAULT_WIDTH = 232
+export const SIDEBAR_MIN_WIDTH = 200
+export const SIDEBAR_MAX_WIDTH = 420
+export const INSPECTOR_DEFAULT_WIDTH = 280
+export const INSPECTOR_MIN_WIDTH = 240
+export const INSPECTOR_MAX_WIDTH = 480
+export const WORKBENCH_MIN_MAIN_WIDTH = 480
+
 /** Global UI state: dark mode, sidebars, dialogs, view mode, etc. */
 export const useUIStore = defineStore(`ui`, () => {
   const isDark = useDark()
@@ -25,6 +33,8 @@ export const useUIStore = defineStore(`ui`, () => {
   const isOpenFolderPanel = store.reactive(addPrefix(`is_open_folder_panel`), false)
   const isOpenSidebar = store.reactive(addPrefix(`is_open_sidebar`), false)
   const activeSidebarTab = store.reactive<SidebarTab>(addPrefix(`active_sidebar_tab`), `posts`)
+  const sidebarWidth = store.reactive(addPrefix(`sidebar_width`), SIDEBAR_DEFAULT_WIDTH)
+  const inspectorWidth = store.reactive(addPrefix(`inspector_width`), INSPECTOR_DEFAULT_WIDTH)
 
   const isMobile = store.reactive(`isMobile`, false)
 
@@ -421,6 +431,8 @@ export const useUIStore = defineStore(`ui`, () => {
     isOpenEmojiManager,
     isOpenSidebar,
     activeSidebarTab,
+    sidebarWidth,
+    inspectorWidth,
     openSidebarTab,
     closeSidebar,
     toggleSidebar,

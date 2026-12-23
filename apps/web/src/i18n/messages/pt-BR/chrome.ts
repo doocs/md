@@ -2,6 +2,8 @@ export default {
   sidebar: {
     posts: `Artigos`,
     folder: `Pasta`,
+    resizeSidebar: `Redimensionar barra lateral`,
+    resizeInspector: `Redimensionar inspetor`,
   },
   footer: {
     loginAccount: `Entrar`,

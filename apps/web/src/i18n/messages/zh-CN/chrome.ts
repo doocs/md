@@ -2,6 +2,8 @@ export default {
   sidebar: {
     posts: `文章`,
     folder: `目录`,
+    resizeSidebar: `调整侧边栏宽度`,
+    resizeInspector: `调整检查器宽度`,
   },
   footer: {
     loginAccount: `登录账户`,

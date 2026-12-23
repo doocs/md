@@ -2,6 +2,8 @@ export default {
   sidebar: {
     posts: `Artículos`,
     folder: `Carpeta`,
+    resizeSidebar: `Cambiar ancho de la barra lateral`,
+    resizeInspector: `Cambiar ancho del inspector`,
   },
   footer: {
     loginAccount: `Iniciar sesión`,

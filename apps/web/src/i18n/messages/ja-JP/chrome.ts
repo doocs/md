@@ -2,6 +2,8 @@ export default {
   sidebar: {
     posts: `記事`,
     folder: `フォルダ`,
+    resizeSidebar: `サイドバーの幅を調整`,
+    resizeInspector: `インスペクターの幅を調整`,
   },
   footer: {
     loginAccount: `ログイン`,

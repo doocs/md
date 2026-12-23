@@ -2,6 +2,8 @@ export default {
   sidebar: {
     posts: `Beiträge`,
     folder: `Ordner`,
+    resizeSidebar: `Breite der Seitenleiste ändern`,
+    resizeInspector: `Breite des Inspektors ändern`,
   },
   footer: {
     loginAccount: `Anmelden`,

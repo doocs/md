@@ -2,6 +2,8 @@ export default {
   sidebar: {
     posts: `Articles`,
     folder: `Dossier`,
+    resizeSidebar: `Redimensionner la barre latérale`,
+    resizeInspector: `Redimensionner l’inspecteur`,
   },
   footer: {
     loginAccount: `Se connecter`,

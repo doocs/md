@@ -2,6 +2,8 @@ export default {
   sidebar: {
     posts: `文章`,
     folder: `目錄`,
+    resizeSidebar: `調整側邊欄寬度`,
+    resizeInspector: `調整檢查器寬度`,
   },
   footer: {
     loginAccount: `登入賬戶`,

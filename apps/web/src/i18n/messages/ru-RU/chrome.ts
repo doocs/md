@@ -2,6 +2,8 @@ export default {
   sidebar: {
     posts: `Статьи`,
     folder: `Папка`,
+    resizeSidebar: `Изменить ширину боковой панели`,
+    resizeInspector: `Изменить ширину инспектора`,
   },
   footer: {
     loginAccount: `Войти`,

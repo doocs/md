@@ -2,6 +2,8 @@ export default {
   sidebar: {
     posts: `Posts`,
     folder: `Folder`,
+    resizeSidebar: `Resize sidebar`,
+    resizeInspector: `Resize inspector`,
   },
   footer: {
     loginAccount: `Sign in`,
