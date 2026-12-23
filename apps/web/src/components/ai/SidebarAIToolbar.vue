@@ -41,17 +41,23 @@ const aiPanelOpen = computed({
 const aiPanelMode = computed(() => aiVideoDialogVisible.value ? `video` : aiImageDialogVisible.value ? `image` : `chat`)
 
 function focusAIPanelInput() {
-  const tryFocus = (attemptsLeft: number) => {
-    const input = document.querySelector<HTMLTextAreaElement>(`[data-ai-panel-input]`)
+  const mode = aiPanelMode.value
+  // Panel switches use an out-in transition, so the leaving panel still owns
+  // `[data-ai-panel-input]` for a short time. Focus only the incoming panel.
+  const deadline = performance.now() + 2000
+  const tryFocus = () => {
+    if (!aiPanelOpen.value || aiPanelMode.value !== mode)
+      return
+    const input = document.querySelector<HTMLTextAreaElement>(`[data-ai-panel="${mode}"] [data-ai-panel-input]`)
     if (input) {
       input.focus()
       return
     }
-    if (attemptsLeft > 0)
-      requestAnimationFrame(() => tryFocus(attemptsLeft - 1))
+    if (performance.now() < deadline)
+      requestAnimationFrame(tryFocus)
   }
 
-  nextTick(() => tryFocus(30))
+  nextTick(tryFocus)
 }
 
 function onAIPanelAutoFocus(event: Event) {
