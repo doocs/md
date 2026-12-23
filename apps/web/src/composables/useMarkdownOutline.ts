@@ -2,6 +2,7 @@ import type { ViewUpdate } from '@codemirror/view'
 import type { MarkdownHeading } from '@/lib/markdown/headings'
 import { Compartment } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
+import { createSharedComposable } from '@vueuse/core'
 import { jumpToLine } from '@/lib/markdown/headingNavigation'
 import { computeHeadingBreadcrumbs, extractMarkdownHeadings, rangeCanAffectHeadingStructure } from '@/lib/markdown/headings'
 import { useEditorStore } from '@/stores/editor'
@@ -22,7 +23,7 @@ function headingScanNeeded(update: ViewUpdate): boolean {
   return needed
 }
 
-export function useMarkdownOutline() {
+function useMarkdownOutlineState() {
   const editorStore = useEditorStore()
   const postStore = usePostStore()
   const { editor } = storeToRefs(editorStore)
@@ -93,7 +94,7 @@ export function useMarkdownOutline() {
     })
   })
 
-  onBeforeUnmount(() => {
+  onScopeDispose(() => {
     if (!attachedView.value)
       return
     detachView(attachedView.value)
@@ -123,3 +124,5 @@ export function useMarkdownOutline() {
     jumpToHeading,
   }
 }
+
+export const useMarkdownOutline = createSharedComposable(useMarkdownOutlineState)

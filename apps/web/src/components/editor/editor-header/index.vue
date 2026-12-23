@@ -10,6 +10,7 @@ import { useExportStore } from '@/stores/export'
 import { useRenderStore } from '@/stores/render'
 import { useThemeStore } from '@/stores/theme'
 import { useUIStore } from '@/stores/ui'
+import { preloadSidePanels } from '../panel-loaders'
 import EditDropdown from './EditDropdown.vue'
 import FileDropdown from './FileDropdown.vue'
 import FormatDropdown from './FormatDropdown.vue'
@@ -53,6 +54,10 @@ const inspectorToggleTitle = computed(() => {
 })
 
 const isCopying = ref(false)
+
+function warmSidePanels() {
+  void preloadSidePanels()
+}
 
 const { copy: copyContent } = useClipboard({
   legacy: true,
@@ -253,6 +258,8 @@ watch(copyRequest, (tick) => {
           :aria-label="t('header.toggleSidebar')"
           :aria-pressed="isOpenSidebar"
           :title="sidebarToggleTitle"
+          @pointerenter="warmSidePanels"
+          @focus="warmSidePanels"
           @click="uiStore.toggleSidebar()"
         >
           <PanelLeft class="h-4 w-4" />
@@ -327,6 +334,8 @@ watch(copyRequest, (tick) => {
         :aria-label="t('header.toggleInspector')"
         :aria-pressed="isOpenInspector"
         :title="inspectorToggleTitle"
+        @pointerenter="warmSidePanels"
+        @focus="warmSidePanels"
         @click="uiStore.toggleInspector()"
       >
         <Palette class="h-4 w-4 md:hidden" />

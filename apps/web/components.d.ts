@@ -143,6 +143,7 @@ declare module 'vue' {
     NumberFieldDecrement: typeof import('./src/components/ui/number-field/NumberFieldDecrement.vue')['default']
     NumberFieldIncrement: typeof import('./src/components/ui/number-field/NumberFieldIncrement.vue')['default']
     NumberFieldInput: typeof import('./src/components/ui/number-field/NumberFieldInput.vue')['default']
+    OutlineList: typeof import('./src/components/editor/OutlineList.vue')['default']
     PanelCard: typeof import('./src/components/shared/panel-dialog/PanelCard.vue')['default']
     PanelDialog: typeof import('./src/components/shared/panel-dialog/PanelDialog.vue')['default']
     PanelSegmented: typeof import('./src/components/shared/panel-dialog/PanelSegmented.vue')['default']

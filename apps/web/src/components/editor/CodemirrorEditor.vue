@@ -13,11 +13,19 @@ import { useCursorSync } from '@/composables/useCursorSync'
 import { useScrollSync } from '@/composables/useScrollSync'
 import { useUIStore } from '@/stores/ui'
 
-const PostSlider = defineAsyncComponent(() => import('@/components/editor/post-slider/index.vue'))
-const FolderSourcePanel = defineAsyncComponent(() => import('@/components/editor/folder-source-panel/index.vue'))
-const CssEditor = defineAsyncComponent(() => import('@/components/editor/CssEditor.vue'))
-const RightSlider = defineAsyncComponent(() => import('@/components/editor/RightSlider.vue'))
-const loadEmojiManagerPanel = () => import('@/components/editor/emoji/EmojiManagerPanel.vue')
+import {
+  loadCssEditor,
+  loadEmojiManagerPanel,
+  loadFolderSourcePanel,
+  loadPostSliderPanel,
+  loadRightSlider,
+  preloadSidePanels,
+} from './panel-loaders'
+
+const PostSlider = defineAsyncComponent(loadPostSliderPanel)
+const FolderSourcePanel = defineAsyncComponent(loadFolderSourcePanel)
+const CssEditor = defineAsyncComponent(loadCssEditor)
+const RightSlider = defineAsyncComponent(loadRightSlider)
 const EmojiManagerPanel = defineAsyncComponent(loadEmojiManagerPanel)
 const UploadImgDialog = defineAsyncComponent(() => import('@/components/editor/dialogs/UploadImgDialog.vue'))
 const TableEditDialog = defineAsyncComponent(() => import('@/components/editor/dialogs/TableEditDialog.vue'))
@@ -164,19 +172,15 @@ watch(isMobile, () => {
 onMounted(() => {
   redistributePanelSizes()
 
-  // Warm the deferred chunk after startup so the first panel open is instant.
-  if (`requestIdleCallback` in window)
-    window.requestIdleCallback(() => void loadEmojiManagerPanel(), { timeout: 2000 })
-  else
-    setTimeout(() => void loadEmojiManagerPanel(), 600)
-
-  // Warm up the async post-slider chunk while idle: fetches the chunk in prod,
-  // and in dev finishes the on-demand transform before the user opens the panel.
-  const preloadPostSlider = () => { void import('@/components/editor/post-slider/index.vue') }
-  if (typeof window.requestIdleCallback === `function`)
-    window.requestIdleCallback(() => preloadPostSlider())
-  else
-    setTimeout(preloadPostSlider, 3000)
+  // Start warming sidebar panels right after first paint so the initial
+  // open/tab switch does not wait for a dynamic import.
+  const warmSidePanels = () => { void preloadSidePanels() }
+  requestAnimationFrame(() => {
+    if (typeof window.requestIdleCallback === `function`)
+      window.requestIdleCallback(warmSidePanels, { timeout: 300 })
+    else
+      setTimeout(warmSidePanels, 100)
+  })
 })
 
 const isImgLoading = computed(() => unref(editorPanelCompRef.value?.isImgLoading) ?? false)

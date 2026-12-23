@@ -2,6 +2,7 @@
 import type { InspectorTab } from '@/stores/ui'
 import { X } from '@lucide/vue'
 import { defineAsyncComponent } from 'vue'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useSidebarResize } from '@/composables/useSidebarResize'
 import {
   INSPECTOR_MAX_WIDTH,
@@ -9,10 +10,11 @@ import {
   useUIStore,
   WORKBENCH_MIN_MAIN_WIDTH,
 } from '@/stores/ui'
+import { loadCssEditor, loadEmojiManagerPanel, loadRightSlider } from './panel-loaders'
 
-const RightSlider = defineAsyncComponent(() => import('./RightSlider.vue'))
-const CssEditor = defineAsyncComponent(() => import('./CssEditor.vue'))
-const EmojiManagerPanel = defineAsyncComponent(() => import('./emoji/EmojiManagerPanel.vue'))
+const RightSlider = defineAsyncComponent(loadRightSlider)
+const CssEditor = defineAsyncComponent(loadCssEditor)
+const EmojiManagerPanel = defineAsyncComponent(loadEmojiManagerPanel)
 
 const uiStore = useUIStore()
 const { t, locale } = useI18n()
@@ -56,6 +58,14 @@ const tabs = computed<{ id: InspectorTab, label: string }[]>(() => {
   ]
 })
 
+const inspectorTabsModel = computed<string | number>({
+  get: () => activeInspectorTab.value,
+  set: (tab) => {
+    if (tab === `style` || tab === `css` || tab === `emoji`)
+      uiStore.openInspectorTab(tab)
+  },
+})
+
 const hasMountedStyle = ref(false)
 const hasMountedCss = ref(false)
 const hasMountedEmoji = ref(false)
@@ -77,69 +87,57 @@ watch(activeInspectorTab, (tab) => {
     :aria-label="t('header.toggleInspector')"
   >
     <div class="right-inspector-panel relative flex h-full shrink-0 flex-col border-l border-border bg-background">
-      <div class="flex h-10 shrink-0 items-center gap-1 border-b border-border px-2">
-        <div
-          role="tablist"
-          class="flex h-full min-w-0 flex-1 items-center"
-        >
-          <button
-            v-for="tab in tabs"
-            :key="tab.id"
-            type="button"
-            role="tab"
-            :aria-selected="activeInspectorTab === tab.id"
-            class="relative flex h-full min-w-0 flex-1 items-center justify-center px-2 text-xs transition-colors duration-150"
-            :class="activeInspectorTab === tab.id
-              ? 'text-foreground font-medium'
-              : 'text-muted-foreground hover:text-foreground'"
-            @click="uiStore.openInspectorTab(tab.id)"
+      <Tabs
+        v-model="inspectorTabsModel"
+        :unmount-on-hide="false"
+        class="flex min-h-0 flex-1 flex-col"
+      >
+        <div class="flex h-10 shrink-0 items-center gap-1 border-b border-border px-2">
+          <TabsList class="sidebar-tabs flex h-full min-w-0 flex-1 items-center justify-center rounded-none bg-transparent p-0 text-muted-foreground">
+            <TabsTrigger
+              v-for="tab in tabs"
+              :key="tab.id"
+              :value="tab.id"
+              class="sidebar-tab relative h-full min-w-0 flex-1 items-center justify-center rounded-none bg-transparent p-0 text-xs font-normal shadow-none transition-colors duration-150 hover:text-foreground data-[state=active]:bg-transparent data-[state=active]:font-medium data-[state=active]:text-foreground data-[state=active]:shadow-none"
+            >
+              <span class="truncate">{{ tab.label }}</span>
+            </TabsTrigger>
+          </TabsList>
+          <Button
+            variant="ghost"
+            size="icon"
+            class="size-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
+            :aria-label="t('common.close')"
+            :title="t('common.close')"
+            @click="uiStore.closeInspector()"
           >
-            <span class="truncate">{{ tab.label }}</span>
-            <span
-              v-if="activeInspectorTab === tab.id"
-              class="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-primary"
-            />
-          </button>
+            <X class="size-3.5" />
+          </Button>
         </div>
-        <button
-          type="button"
-          class="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground"
-          :aria-label="t('common.close')"
-          :title="t('common.close')"
-          @click="uiStore.closeInspector()"
-        >
-          <X class="size-3.5" />
-        </button>
-      </div>
 
-      <div class="relative min-h-0 flex-1 overflow-hidden">
-        <Transition name="tab-panel">
-          <div
-            v-show="activeInspectorTab === 'style'"
-            class="absolute inset-0 min-h-0 overflow-hidden"
+        <div class="relative min-h-0 flex-1 overflow-hidden">
+          <TabsContent
+            value="style"
+            class="tab-panel-content absolute inset-0 mt-0 min-h-0 overflow-hidden ring-offset-0 focus-visible:outline-hidden focus-visible:ring-0 focus-visible:ring-offset-0"
           >
             <RightSlider v-if="hasMountedStyle" />
-          </div>
-        </Transition>
+          </TabsContent>
 
-        <Transition name="tab-panel">
-          <div
-            v-show="activeInspectorTab === 'css'"
-            class="absolute inset-0 min-h-0 overflow-hidden"
+          <TabsContent
+            value="css"
+            class="tab-panel-content absolute inset-0 mt-0 min-h-0 overflow-hidden ring-offset-0 focus-visible:outline-hidden focus-visible:ring-0 focus-visible:ring-offset-0"
           >
             <CssEditor v-if="hasMountedCss" embedded />
-          </div>
-        </Transition>
+          </TabsContent>
 
-        <Transition name="tab-panel">
-          <div
-            v-show="activeInspectorTab === 'emoji'"
-            class="absolute inset-0 min-h-0 overflow-hidden"
+          <TabsContent
+            value="emoji"
+            class="tab-panel-content absolute inset-0 mt-0 min-h-0 overflow-hidden ring-offset-0 focus-visible:outline-hidden focus-visible:ring-0 focus-visible:ring-offset-0"
           >
             <EmojiManagerPanel v-if="hasMountedEmoji" embedded />
-          </div>
-        </Transition>
-      </div>
+          </TabsContent>
+        </div>
+      </Tabs>
 
       <div
         role="separator"
@@ -181,30 +179,9 @@ watch(activeInspectorTab, (tab) => {
   width: 0;
 }
 
-.tab-panel-enter-active,
-.tab-panel-leave-active {
-  transition: opacity 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.tab-panel-enter-from {
-  opacity: 0;
-  transform: translateY(4px);
-}
-
-.tab-panel-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
-}
-
-.tab-panel-leave-active {
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .sidebar-collapse.sidebar-right-enter-active,
-  .sidebar-collapse.sidebar-right-leave-active,
-  .tab-panel-enter-active,
-  .tab-panel-leave-active {
+  .sidebar-collapse.sidebar-right-leave-active {
     transition: none;
   }
 }

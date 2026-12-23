@@ -2,6 +2,7 @@
 import type { SidebarTab } from '@/stores/ui'
 import { ListTree, Search } from '@lucide/vue'
 import { defineAsyncComponent } from 'vue'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useMarkdownOutline } from '@/composables/useMarkdownOutline'
 import { useSidebarResize } from '@/composables/useSidebarResize'
 import {
@@ -10,9 +11,11 @@ import {
   useUIStore,
   WORKBENCH_MIN_MAIN_WIDTH,
 } from '@/stores/ui'
+import OutlineList from './OutlineList.vue'
+import { loadFolderSourcePanel, loadPostSliderPanel } from './panel-loaders'
 
-const PostSlider = defineAsyncComponent(() => import('./post-slider/index.vue'))
-const FolderSourcePanel = defineAsyncComponent(() => import('./folder-source-panel/index.vue'))
+const PostSlider = defineAsyncComponent(loadPostSliderPanel)
+const FolderSourcePanel = defineAsyncComponent(loadFolderSourcePanel)
 
 const uiStore = useUIStore()
 const { t, locale } = useI18n()
@@ -57,6 +60,14 @@ const textTabs = computed<{ id: Exclude<SidebarTab, `search`>, label: string }[]
   ]
 })
 
+const sidebarTabsModel = computed<string | number>({
+  get: () => (activeSidebarTab.value === `search` ? `posts` : activeSidebarTab.value),
+  set: (tab) => {
+    if (tab === `posts` || tab === `folder` || tab === `outline`)
+      uiStore.openSidebarTab(tab)
+  },
+})
+
 const hasMountedPosts = ref(false)
 const hasMountedFolder = ref(false)
 
@@ -71,14 +82,6 @@ function onSearchModeChange(enabled: boolean) {
   if (activeSidebarTab.value === `search` || activeSidebarTab.value === `posts`)
     uiStore.openSidebarTab(enabled ? `search` : `posts`)
 }
-
-function outlineLevelClass(level: number) {
-  if (level <= 1)
-    return `font-semibold`
-  if (level === 2)
-    return `font-medium`
-  return ``
-}
 </script>
 
 <template>
@@ -88,99 +91,79 @@ function outlineLevelClass(level: number) {
     :aria-label="t('header.toggleSidebar')"
   >
     <div class="left-sidebar-panel relative flex h-full shrink-0 flex-col border-r border-border bg-background">
-      <div class="flex h-10 shrink-0 items-center gap-1 border-b border-border px-2">
-        <div
-          role="tablist"
-          class="flex h-full min-w-0 flex-1 items-center"
-        >
-          <button
-            v-for="tab in textTabs"
-            :key="tab.id"
-            type="button"
+      <Tabs
+        v-model="sidebarTabsModel"
+        :unmount-on-hide="false"
+        class="flex min-h-0 flex-1 flex-col"
+      >
+        <div class="flex h-10 shrink-0 items-center gap-1 border-b border-border px-2">
+          <TabsList class="sidebar-tabs flex h-full min-w-0 flex-1 items-center justify-center rounded-none bg-transparent p-0 text-muted-foreground">
+            <TabsTrigger
+              v-for="tab in textTabs"
+              :key="tab.id"
+              :value="tab.id"
+              class="sidebar-tab relative h-full min-w-0 flex-1 items-center justify-center rounded-none bg-transparent p-0 text-xs font-normal shadow-none transition-colors duration-150 hover:text-foreground data-[state=active]:bg-transparent data-[state=active]:font-medium data-[state=active]:text-foreground data-[state=active]:shadow-none"
+            >
+              <span class="truncate">{{ tab.label }}</span>
+            </TabsTrigger>
+          </TabsList>
+          <Button
+            variant="ghost"
+            size="icon"
             role="tab"
-            :aria-selected="activeSidebarTab === tab.id"
-            class="relative flex h-full min-w-0 flex-1 items-center justify-center px-2 text-xs transition-colors duration-150"
-            :class="activeSidebarTab === tab.id
-              ? 'text-foreground font-medium'
-              : 'text-muted-foreground hover:text-foreground'"
-            @click="uiStore.openSidebarTab(tab.id)"
+            :aria-selected="activeSidebarTab === 'search'"
+            class="size-7 shrink-0 rounded-md"
+            :class="activeSidebarTab === 'search'
+              ? 'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary'
+              : 'text-muted-foreground hover:bg-accent hover:text-foreground'"
+            :aria-label="t('common.search')"
+            :title="t('common.search')"
+            @click="uiStore.openSidebarTab('search')"
           >
-            <span class="truncate">{{ tab.label }}</span>
-            <span
-              v-if="activeSidebarTab === tab.id"
-              class="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-primary"
-            />
-          </button>
+            <Search class="size-3.5" />
+          </Button>
         </div>
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="activeSidebarTab === 'search'"
-          class="inline-flex size-7 shrink-0 items-center justify-center rounded-md transition-colors"
-          :class="activeSidebarTab === 'search'
-            ? 'text-primary bg-primary/10'
-            : 'text-muted-foreground hover:bg-accent hover:text-foreground'"
-          :aria-label="t('common.search')"
-          :title="t('common.search')"
-          @click="uiStore.openSidebarTab('search')"
-        >
-          <Search class="size-3.5" />
-        </button>
-      </div>
 
-      <div class="relative min-h-0 flex-1 overflow-hidden">
-        <Transition name="tab-panel">
-          <div
-            v-show="activeSidebarTab === 'posts' || activeSidebarTab === 'search'"
-            class="absolute inset-0 min-h-0 overflow-hidden"
+        <div class="relative min-h-0 flex-1 overflow-hidden">
+          <TabsContent
+            value="posts"
+            class="tab-panel-content absolute inset-0 mt-0 min-h-0 overflow-hidden ring-offset-0 focus-visible:outline-hidden focus-visible:ring-0 focus-visible:ring-offset-0"
           >
             <PostSlider
               v-if="hasMountedPosts"
               :search-mode="activeSidebarTab === 'search'"
               @update:search-mode="onSearchModeChange"
             />
-          </div>
-        </Transition>
+          </TabsContent>
 
-        <Transition name="tab-panel">
-          <div
-            v-show="activeSidebarTab === 'folder'"
-            class="absolute inset-0 min-h-0 overflow-hidden"
+          <TabsContent
+            value="folder"
+            class="tab-panel-content absolute inset-0 mt-0 min-h-0 overflow-hidden ring-offset-0 focus-visible:outline-hidden focus-visible:ring-0 focus-visible:ring-offset-0"
           >
             <FolderSourcePanel v-if="hasMountedFolder" />
-          </div>
-        </Transition>
+          </TabsContent>
 
-        <Transition name="tab-panel">
-          <div
-            v-show="activeSidebarTab === 'outline'"
-            class="absolute inset-0 flex min-h-0 flex-col"
+          <TabsContent
+            value="outline"
+            class="tab-panel-content absolute inset-0 mt-0 flex min-h-0 flex-col overflow-hidden ring-offset-0 focus-visible:outline-hidden focus-visible:ring-0 focus-visible:ring-offset-0"
           >
-            <div class="min-h-0 flex-1 overflow-y-auto py-1">
-              <div v-if="headings.length">
-                <button
-                  v-for="item in headings"
-                  :key="`${item.line}-${item.level}`"
-                  type="button"
-                  class="group flex w-full items-start px-2 py-1 text-left text-[13px] transition-colors hover:bg-accent"
-                  :class="activeHeadingLine === item.line ? 'bg-accent/60' : ''"
-                  :style="{ paddingLeft: `${8 + (item.level - 1) * 16}px` }"
-                  :title="item.title"
-                  @click="jumpToHeading(item.line)"
-                >
-                  <span class="line-clamp-2" :class="outlineLevelClass(item.level)">{{ item.title }}</span>
-                </button>
-              </div>
-              <div v-else class="flex flex-col items-center justify-center gap-2 px-4 py-12 text-center">
-                <ListTree class="size-5 text-muted-foreground/40" />
-                <p class="text-xs text-muted-foreground">
-                  {{ t('footer.noHeadings') }}
-                </p>
-              </div>
+            <OutlineList
+              v-if="headings.length"
+              :headings="headings"
+              :active-heading-line="activeHeadingLine"
+              :clamp-lines="2"
+              class="min-h-0 flex-1"
+              @select="jumpToHeading"
+            />
+            <div v-else class="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 px-4 py-12 text-center">
+              <ListTree class="size-5 text-muted-foreground/40" />
+              <p class="text-xs text-muted-foreground">
+                {{ t('footer.noHeadings') }}
+              </p>
             </div>
-          </div>
-        </Transition>
-      </div>
+          </TabsContent>
+        </div>
+      </Tabs>
 
       <div
         role="separator"
@@ -222,30 +205,9 @@ function outlineLevelClass(level: number) {
   width: 0;
 }
 
-.tab-panel-enter-active,
-.tab-panel-leave-active {
-  transition: opacity 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.tab-panel-enter-from {
-  opacity: 0;
-  transform: translateY(4px);
-}
-
-.tab-panel-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
-}
-
-.tab-panel-leave-active {
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .sidebar-collapse.sidebar-left-enter-active,
-  .sidebar-collapse.sidebar-left-leave-active,
-  .tab-panel-enter-active,
-  .tab-panel-leave-active {
+  .sidebar-collapse.sidebar-left-leave-active {
     transition: none;
   }
 }
