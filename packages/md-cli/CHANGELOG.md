@@ -1,5 +1,15 @@
 # @doocs/md-cli
 
+## 2.3.0
+
+### Minor Changes
+
+- Ship the latest AI panel updates, including the loading state for chat, image, and video panels.
+
+### Patch Changes
+
+- Restore AI composer focus ring corners, space the AI chat description from quick commands, and pick up the patched domutils dependency used when inlining WeChat styles.
+
 ## 2.2.0
 
 ### Minor Changes
