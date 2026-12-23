@@ -194,7 +194,9 @@ const isImgLoading = computed(() => unref(editorPanelCompRef.value?.isImgLoading
       <div
         class="container-main-section border-radius-10 relative flex flex-1 overflow-hidden border-x border-b"
       >
-        <LeftSidebar v-if="!isMobile && isOpenSidebar" />
+        <Transition name="sidebar-left">
+          <LeftSidebar v-if="!isMobile && isOpenSidebar" />
+        </Transition>
 
         <ResizablePanelGroup direction="horizontal" class="min-w-0 flex-1">
           <ResizablePanel
@@ -228,7 +230,9 @@ const isImgLoading = computed(() => unref(editorPanelCompRef.value?.isImgLoading
           </ResizablePanel>
         </ResizablePanelGroup>
 
-        <RightInspector v-if="!isMobile && isOpenInspector" />
+        <Transition name="sidebar-right">
+          <RightInspector v-if="!isMobile && isOpenInspector" />
+        </Transition>
 
         <PostSlider v-if="isMobile && isOpenPostSlider" />
         <FolderSourcePanel v-if="isMobile && isOpenFolderPanel" />

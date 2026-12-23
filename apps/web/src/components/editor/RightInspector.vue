@@ -37,54 +37,75 @@ watch(activeInspectorTab, (tab) => {
 
 <template>
   <aside
-    class="right-inspector h-full w-[280px] shrink-0 flex flex-col border-l border-border bg-background"
+    class="right-inspector sidebar-collapse flex h-full w-[280px] shrink-0 justify-end overflow-hidden"
     :aria-label="t('header.toggleInspector')"
   >
-    <div class="flex h-10 shrink-0 items-center gap-1 border-b border-border px-2">
-      <div
-        role="tablist"
-        class="flex h-full min-w-0 flex-1 items-center"
-      >
-        <button
-          v-for="tab in tabs"
-          :key="tab.id"
-          type="button"
-          role="tab"
-          :aria-selected="activeInspectorTab === tab.id"
-          class="relative flex h-full min-w-0 flex-1 items-center justify-center px-2 text-xs transition-colors duration-150"
-          :class="activeInspectorTab === tab.id
-            ? 'text-foreground font-medium'
-            : 'text-muted-foreground hover:text-foreground'"
-          @click="uiStore.openInspectorTab(tab.id)"
+    <div class="flex h-full w-[280px] shrink-0 flex-col border-l border-border bg-background">
+      <div class="flex h-10 shrink-0 items-center gap-1 border-b border-border px-2">
+        <div
+          role="tablist"
+          class="flex h-full min-w-0 flex-1 items-center"
         >
-          <span class="truncate">{{ tab.label }}</span>
-          <span
-            v-if="activeInspectorTab === tab.id"
-            class="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-primary"
-          />
+          <button
+            v-for="tab in tabs"
+            :key="tab.id"
+            type="button"
+            role="tab"
+            :aria-selected="activeInspectorTab === tab.id"
+            class="relative flex h-full min-w-0 flex-1 items-center justify-center px-2 text-xs transition-colors duration-150"
+            :class="activeInspectorTab === tab.id
+              ? 'text-foreground font-medium'
+              : 'text-muted-foreground hover:text-foreground'"
+            @click="uiStore.openInspectorTab(tab.id)"
+          >
+            <span class="truncate">{{ tab.label }}</span>
+            <span
+              v-if="activeInspectorTab === tab.id"
+              class="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-primary"
+            />
+          </button>
+        </div>
+        <button
+          type="button"
+          class="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground"
+          :aria-label="t('common.close')"
+          :title="t('common.close')"
+          @click="uiStore.closeInspector()"
+        >
+          <X class="size-3.5" />
         </button>
       </div>
-      <button
-        type="button"
-        class="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground"
-        :aria-label="t('common.close')"
-        :title="t('common.close')"
-        @click="uiStore.closeInspector()"
-      >
-        <X class="size-3.5" />
-      </button>
-    </div>
 
-    <div class="relative min-h-0 flex-1 overflow-hidden">
-      <div v-show="activeInspectorTab === 'style'" class="h-full min-h-0 overflow-hidden">
-        <RightSlider v-if="hasMountedStyle" />
-      </div>
-      <div v-show="activeInspectorTab === 'css'" class="h-full min-h-0 overflow-hidden">
-        <CssEditor v-if="hasMountedCss" embedded />
-      </div>
-      <div v-show="activeInspectorTab === 'emoji'" class="h-full min-h-0 overflow-hidden">
-        <EmojiManagerPanel v-if="hasMountedEmoji" embedded />
+      <div class="relative min-h-0 flex-1 overflow-hidden">
+        <div v-show="activeInspectorTab === 'style'" class="h-full min-h-0 overflow-hidden">
+          <RightSlider v-if="hasMountedStyle" />
+        </div>
+        <div v-show="activeInspectorTab === 'css'" class="h-full min-h-0 overflow-hidden">
+          <CssEditor v-if="hasMountedCss" embedded />
+        </div>
+        <div v-show="activeInspectorTab === 'emoji'" class="h-full min-h-0 overflow-hidden">
+          <EmojiManagerPanel v-if="hasMountedEmoji" embedded />
+        </div>
       </div>
     </div>
   </aside>
 </template>
+
+<style scoped>
+.sidebar-collapse.sidebar-right-enter-active,
+.sidebar-collapse.sidebar-right-leave-active {
+  transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sidebar-collapse.sidebar-right-enter-from,
+.sidebar-collapse.sidebar-right-leave-to {
+  width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-collapse.sidebar-right-enter-active,
+  .sidebar-collapse.sidebar-right-leave-active {
+    transition: none;
+  }
+}
+</style>
