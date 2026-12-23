@@ -521,7 +521,7 @@ async function sendMessage() {
 
     <div
       v-if="!configVisible"
-      class="mb-3 flex flex-wrap gap-2 overflow-x-auto pb-1"
+      class="mt-4 mb-3 flex flex-wrap gap-2 overflow-x-auto pb-1"
     >
       <template v-if="quickCmdStore.commands.length">
         <Button
