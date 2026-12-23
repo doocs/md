@@ -887,7 +887,7 @@ watch(
                 <div class="min-h-[auto] md:min-h-[64px]">
                   <div class="mb-2 flex flex-col gap-2 sm:mb-2 sm:flex-row sm:items-center sm:justify-between md:mb-0">
                     <span class="shrink-0 text-sm font-medium md:w-[120px] md:text-right">
-                      <span class="mr-1 text-red-500">*</span>{{ t('marketplace.fieldCss') }}
+                      <span class="mr-1 text-destructive">*</span>{{ t('marketplace.fieldCss') }}
                     </span>
                     <Select
                       :key="importSchemeSelectKey"
@@ -918,7 +918,7 @@ watch(
                       class="min-h-40 w-full font-mono text-xs"
                       rows="10"
                     />
-                    <p v-if="errorMessage" class="mt-1 text-[12px] text-red-500">
+                    <p v-if="errorMessage" class="mt-1 text-[12px] text-destructive">
                       {{ errorMessage }}
                     </p>
                   </div>

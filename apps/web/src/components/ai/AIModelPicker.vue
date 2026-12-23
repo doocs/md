@@ -103,7 +103,7 @@ function onOpenChange(value: boolean) {
             </Button>
           </span>
         </TooltipTrigger>
-        <TooltipContent side="top" class="z-[250]">
+        <TooltipContent side="top" class="z-[var(--z-dialog-tooltip)]">
           {{ needConfigLabel }}
         </TooltipContent>
       </Tooltip>

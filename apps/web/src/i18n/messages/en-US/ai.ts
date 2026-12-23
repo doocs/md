@@ -5,13 +5,17 @@ export default {
     video,
     toolbar: {
       expand: `Expand AI toolbar`,
-      openToolboxHint: `Click to open AI toolbox`,
-      assistant: `AI Assistant`,
-      assistantLabel: `Assistant`,
-      imageGen: `AI Image Gen`,
+      openToolboxHint: `Click to open AI rewrite`,
+      assistant: `AI Chat`,
+      assistantLabel: `Chat`,
+      imageGen: `AI Image`,
       imageGenLabel: `Image`,
-      toolbox: `AI Toolbox`,
-      toolboxLabel: `Toolbox`,
+      videoLabel: `Video`,
+      toolbox: `AI Rewrite`,
+      toolboxLabel: `Rewrite`,
+    },
+    panel: {
+      loadFailed: `Failed to load panel`,
     },
     chat: {
       title: `AI Chat`,

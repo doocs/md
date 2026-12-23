@@ -5,13 +5,17 @@ export default {
     video,
     toolbar: {
       expand: `AI ツールバーを展開`,
-      openToolboxHint: `クリックして AI ツールボックスを開く`,
-      assistant: `AI アシスタント`,
-      assistantLabel: `アシスタント`,
-      imageGen: `AI 画像生成`,
+      openToolboxHint: `クリックして AI 推敲を開く`,
+      assistant: `AI チャット`,
+      assistantLabel: `チャット`,
+      imageGen: `AI 画像`,
       imageGenLabel: `画像`,
-      toolbox: `AI ツールボックス`,
-      toolboxLabel: `ツールボックス`,
+      videoLabel: `動画`,
+      toolbox: `AI 推敲`,
+      toolboxLabel: `推敲`,
+    },
+    panel: {
+      loadFailed: `パネルの読み込みに失敗しました`,
     },
     chat: {
       title: `AI チャット`,

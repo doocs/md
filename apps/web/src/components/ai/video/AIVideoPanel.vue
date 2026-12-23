@@ -138,7 +138,7 @@ function removeShot(shot: Scene) {
 </script>
 
 <template>
-  <div class="video-panel flex min-h-0 flex-1 flex-col gap-3 text-sm">
+  <div class="video-panel flex min-h-0 flex-1 flex-col gap-3 text-sm" data-ai-panel="video">
     <DialogHeader class="shrink-0 space-y-1 flex flex-col items-start pr-8">
       <div class="flex flex-wrap items-center gap-1 max-sm:[&>button]:size-8">
         <p aria-hidden="true" class="text-lg font-semibold leading-none tracking-tight">

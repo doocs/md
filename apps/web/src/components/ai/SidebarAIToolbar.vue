@@ -1,19 +1,28 @@
 <script setup lang="ts">
-import { Bot, Clapperboard, Image as ImageIcon, Wand2 } from '@lucide/vue'
-import { defineAsyncComponent } from 'vue'
+import { Clapperboard, Image as ImageIcon, Wand2 } from '@lucide/vue'
+import AIIcon from '@/components/icons/AIIcon.vue'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { store } from '@/storage'
 import { useEditorStore } from '@/stores/editor'
 import { useUIStore } from '@/stores/ui'
+import { createAIPanel, prefetchAIPanels } from './createAIPanel'
+import { retryAIPanelKey } from './retryAIPanel'
 import { AIPolishPopover } from './tool-box'
 
 defineProps<{
   isMobile: boolean
   showEditor: boolean
 }>()
-const AIAssistantPanel = defineAsyncComponent(() => import('./chat-box/AIAssistantPanel.vue'))
-const AIImageGeneratorPanel = defineAsyncComponent(() => import('./image-generator/AIImageGeneratorPanel.vue'))
-const AIVideoPanel = defineAsyncComponent(() => import('./video/AIVideoPanel.vue'))
+const AIAssistantPanel = createAIPanel(() => import('./chat-box/AIAssistantPanel.vue'))
+const AIImageGeneratorPanel = createAIPanel(() => import('./image-generator/AIImageGeneratorPanel.vue'))
+const AIVideoPanel = createAIPanel(() => import('./video/AIVideoPanel.vue'))
+const panelRetryKey = ref(0)
+
+function retryAIPanel() {
+  panelRetryKey.value += 1
+}
+
+provide(retryAIPanelKey, retryAIPanel)
 
 const SELECTION_HINT_TIMEOUT_MS = 3000
 
@@ -32,9 +41,23 @@ const aiPanelOpen = computed({
 const aiPanelMode = computed(() => aiVideoDialogVisible.value ? `video` : aiImageDialogVisible.value ? `image` : `chat`)
 
 function focusAIPanelInput() {
-  nextTick(() => {
-    document.querySelector<HTMLTextAreaElement>(`[data-ai-panel-input]`)?.focus()
-  })
+  const mode = aiPanelMode.value
+  // Panel switches use an out-in transition, so the leaving panel still owns
+  // `[data-ai-panel-input]` for a short time. Focus only the incoming panel.
+  const deadline = performance.now() + 2000
+  const tryFocus = () => {
+    if (!aiPanelOpen.value || aiPanelMode.value !== mode)
+      return
+    const input = document.querySelector<HTMLTextAreaElement>(`[data-ai-panel="${mode}"] [data-ai-panel-input]`)
+    if (input) {
+      input.focus()
+      return
+    }
+    if (performance.now() < deadline)
+      requestAnimationFrame(tryFocus)
+  }
+
+  nextTick(tryFocus)
 }
 
 function onAIPanelAutoFocus(event: Event) {
@@ -137,6 +160,8 @@ function openAIToolBox() {
 }
 
 onMounted(() => {
+  prefetchAIPanels()
+
   if (store.getSync(`ai_video_jobs`))
     void import('@/stores/aiVideo').then(({ useVideoStore }) => useVideoStore())
 
@@ -201,14 +226,14 @@ onMounted(() => {
   <!-- @mousedown.prevent keeps editor focus and selection highlight -->
   <div
     v-if="(!isMobile || (isMobile && showEditor))"
-    class="editor-ai-toolbar absolute top-1/2 -translate-y-1/2 right-0 z-30 transition-all duration-300 ease-out"
+    class="editor-ai-toolbar absolute top-1/2 -translate-y-1/2 right-0 z-[var(--z-toolbar)] transition-all duration-300 ease-out"
     @mousedown.prevent
   >
     <div
       v-if="!isExpanded"
       role="button"
       tabindex="0"
-      class="w-5 h-16 bg-gradient-to-b from-blue-500/90 to-purple-500/90 hover:from-blue-600/95 hover:to-purple-600/95 dark:from-blue-400/90 dark:to-purple-400/90 dark:hover:from-blue-500/95 dark:hover:to-purple-500/95 backdrop-blur-lg border-l border-y border-blue-300/50 dark:border-blue-600/50 cursor-pointer transition-all duration-200 flex items-center justify-center rounded-l-lg shadow-lg group utools-sidebar-edge"
+      class="ai-toolbar-handle group flex h-16 w-6 cursor-pointer items-center justify-center rounded-l-lg border-y border-l border-blue-300/50 bg-gradient-to-b from-blue-500/90 to-purple-500/90 shadow-lg backdrop-blur-lg transition-all duration-200 hover:from-blue-600/95 hover:to-purple-600/95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:border-blue-600/50 dark:from-blue-400/90 dark:to-purple-400/90 dark:hover:from-blue-500/95 dark:hover:to-purple-500/95 utools-sidebar-edge"
       :class="{ 'animate-pulse-hint': showSelectionHint }"
       :title="t('ai.toolbar.expand')"
       :aria-label="t('ai.toolbar.expand')"
@@ -217,13 +242,12 @@ onMounted(() => {
       @keydown.enter.prevent="toggleExpanded"
       @keydown.space.prevent="toggleExpanded"
     >
-      <Bot class="h-4 w-4 text-white drop-shadow-sm group-hover:scale-110 transition-transform duration-200" />
+      <AIIcon class="size-[18px] text-white drop-shadow-sm transition-transform duration-200 group-hover:scale-110" />
 
       <Transition name="hint-fade">
         <div
           v-if="showSelectionHint"
-          class="hint-bubble absolute right-full mr-3 px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white text-sm font-medium rounded-lg shadow-xl whitespace-nowrap pointer-events-none animate-bounce-gentle z-50"
-          style="top: 50%; transform: translateY(-50%);"
+          class="hint-bubble pointer-events-none absolute top-1/2 right-full z-[var(--z-menu)] mr-3 -translate-y-1/2 animate-bounce-gentle whitespace-nowrap rounded-lg bg-gradient-to-r from-blue-500 to-purple-500 px-4 py-2 text-sm font-medium text-white shadow-xl"
         >
           <div class="relative flex items-center gap-2">
             <Wand2 class="h-4 w-4" />
@@ -236,34 +260,33 @@ onMounted(() => {
 
     <div
       v-else
-      class="bg-white/95 dark:bg-gray-900/95 backdrop-blur-lg border-l border-gray-200/50 dark:border-gray-700/50 shadow-lg overflow-hidden transition-all duration-300 w-12 rounded-l-md"
-      :style="{ height: 'auto' }"
+      class="ai-toolbar-rail w-12 overflow-hidden rounded-l-md border-l border-border/50 bg-card/95 shadow-lg backdrop-blur-lg transition-all duration-300"
     >
       <div class="flex flex-col py-2 gap-2">
         <div class="flex flex-col items-center gap-1 px-1">
           <button
             type="button"
-            class="group relative w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-md hover:shadow-lg transform hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center utools-ai-button"
+            class="ai-toolbar-action ai-toolbar-action-assistant utools-ai-button"
             :title="t('ai.toolbar.assistant')"
             :aria-label="t('ai.toolbar.assistant')"
             @click="openAIChat"
           >
-            <Bot class="h-4 w-4" />
+            <AIIcon class="size-[18px]" />
           </button>
 
-          <span class="text-[9px] text-gray-500 dark:text-gray-400 font-medium text-center leading-tight">
+          <span class="text-center text-[10px] leading-tight font-medium text-muted-foreground">
             {{ t('ai.toolbar.assistantLabel') }}
           </span>
         </div>
 
         <div class="mx-1.5">
-          <div class="h-px bg-gray-200/50 dark:bg-gray-700/50" />
+          <div class="h-px bg-border/50" />
         </div>
 
         <div class="flex flex-col items-center gap-1 px-1">
           <button
             type="button"
-            class="group relative w-7 h-7 rounded-lg bg-gradient-to-br from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white shadow-md hover:shadow-lg transform hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center utools-ai-button"
+            class="ai-toolbar-action ai-toolbar-action-image utools-ai-button"
             :title="t('ai.toolbar.imageGen')"
             :aria-label="t('ai.toolbar.imageGen')"
             @click="openAIImageGenerator"
@@ -271,33 +294,33 @@ onMounted(() => {
             <ImageIcon class="h-4 w-4" />
           </button>
 
-          <span class="text-[9px] text-gray-500 dark:text-gray-400 font-medium text-center leading-tight">
+          <span class="text-center text-[10px] leading-tight font-medium text-muted-foreground">
             {{ t('ai.toolbar.imageGenLabel') }}
           </span>
         </div>
 
-        <div class="mx-1.5 h-px bg-gray-200/50 dark:bg-gray-700/50" />
+        <div class="mx-1.5 h-px bg-border/50" />
         <div class="flex flex-col items-center gap-1 px-1">
           <button
             type="button"
-            class="utools-ai-button flex size-7 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-md transition-transform hover:scale-105"
+            class="ai-toolbar-action ai-toolbar-action-video utools-ai-button"
             :title="t('ai.video.title')"
             :aria-label="t('ai.video.title')"
             @click="uiStore.openVideo()"
           >
             <Clapperboard class="size-4" />
           </button>
-          <span class="text-center text-[9px] leading-tight font-medium text-muted-foreground">{{ t('ai.video.title') }}</span>
+          <span class="text-center text-[10px] leading-tight font-medium text-muted-foreground">{{ t('ai.toolbar.videoLabel') }}</span>
         </div>
 
         <div v-if="hasSelectedText && isExpanded" class="mx-1.5">
-          <div class="h-px bg-gray-200/50 dark:bg-gray-700/50" />
+          <div class="h-px bg-border/50" />
         </div>
 
         <div v-if="hasSelectedText && isExpanded" class="flex flex-col items-center gap-1 px-1">
           <button
             type="button"
-            class="group relative w-7 h-7 rounded-lg bg-gradient-to-br from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white shadow-md hover:shadow-lg transform hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center utools-ai-button"
+            class="ai-toolbar-action ai-toolbar-action-toolbox utools-ai-button"
             :title="t('ai.toolbar.toolbox')"
             :aria-label="t('ai.toolbar.toolbox')"
             @click="openAIToolBox"
@@ -305,7 +328,7 @@ onMounted(() => {
             <Wand2 class="h-4 w-4" />
           </button>
 
-          <span class="text-[9px] text-gray-500 dark:text-gray-400 font-medium text-center leading-tight">
+          <span class="text-center text-[10px] leading-tight font-medium text-muted-foreground">
             {{ t('ai.toolbar.toolboxLabel') }}
           </span>
         </div>
@@ -326,9 +349,9 @@ onMounted(() => {
           {{ t(`ai.${aiPanelMode}.description`) }}
         </DialogDescription>
         <Transition name="ai-panel-switch" mode="out-in">
-          <AIAssistantPanel v-if="aiPanelMode === 'chat'" key="chat" />
-          <AIImageGeneratorPanel v-else-if="aiPanelMode === 'image'" key="image" />
-          <AIVideoPanel v-else key="video" />
+          <AIAssistantPanel v-if="aiPanelMode === 'chat'" :key="`chat-${panelRetryKey}`" />
+          <AIImageGeneratorPanel v-else-if="aiPanelMode === 'image'" :key="`image-${panelRetryKey}`" />
+          <AIVideoPanel v-else :key="`video-${panelRetryKey}`" />
         </Transition>
       </DialogContent>
     </Dialog>
@@ -343,15 +366,60 @@ onMounted(() => {
 
 <style scoped>
 .editor-ai-toolbar {
-  z-index: 30;
-  contain: layout style;
+  z-index: var(--z-toolbar);
   pointer-events: auto;
   max-width: calc(100% - 0.5rem);
 }
 
+.ai-toolbar-action {
+  display: flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  color: white;
+  box-shadow: 0 1px 2px hsl(var(--foreground) / 0.12);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.ai-toolbar-action-assistant {
+  background: linear-gradient(to bottom right, #3b82f6, #2563eb);
+}
+
+.ai-toolbar-action-image {
+  background: linear-gradient(to bottom right, #a855f7, #9333ea);
+}
+
+.ai-toolbar-action-video {
+  background: linear-gradient(to bottom right, #6366f1, #4f46e5);
+}
+
+.ai-toolbar-action-toolbox {
+  background: linear-gradient(to bottom right, #22c55e, #16a34a);
+}
+
+.ai-toolbar-action:hover {
+  transform: scale(1.05);
+  filter: brightness(0.95);
+}
+
+.ai-toolbar-action:active {
+  transform: scale(0.95);
+}
+
+.ai-toolbar-action:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring));
+}
+
 .editor-ai-toolbar > div {
-  height: auto;
   min-height: fit-content;
+}
+
+/* Keep the collapsed handle at the designed hit area; `height: auto` used to collapse it to the icon. */
+.editor-ai-toolbar > .ai-toolbar-handle {
+  height: 4rem;
 }
 
 /* The shared AI shell stays open; only the panel inside cross-fades. */
@@ -431,21 +499,25 @@ onMounted(() => {
     transform-origin: right center;
   }
 
-  .editor-ai-toolbar .lucide {
+  .editor-ai-toolbar .lucide,
+  .editor-ai-toolbar .ai-icon {
     width: 1.125rem !important; /* h-4.5 w-4.5 */
     height: 1.125rem !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .transition-all,
-  .transform {
-    transition: none !important;
+  .editor-ai-toolbar,
+  .ai-toolbar-handle,
+  .ai-toolbar-action,
+  .ai-toolbar-rail {
+    transition: none;
   }
 
-  .hover\:scale-105:hover,
-  .active\:scale-95:active {
-    transform: none !important;
+  .ai-toolbar-action:hover,
+  .ai-toolbar-action:active,
+  .ai-toolbar-handle .ai-icon {
+    transform: none;
   }
 
   .backdrop-blur-lg {
@@ -453,39 +525,10 @@ onMounted(() => {
   }
 }
 
-@media (max-height: 500px) {
-  .min-h-\[120px\] {
-    min-height: 80px;
-  }
-
-  .min-h-\[80px\] {
-    min-height: 60px;
-  }
-}
-
 @supports (backdrop-filter: blur(16px)) {
   .backdrop-blur-lg {
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-  }
-}
-
-.bg-gradient-to-br {
-  background-attachment: fixed;
-}
-
-.group:hover > div {
-  animation: fadeIn 0.2s ease-out;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateX(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
   }
 }
 
@@ -507,7 +550,7 @@ onMounted(() => {
   background: rgb(255 255 255 / 0.95) !important;
 }
 
-.is-utools.dark .utools-sidebar-edge .lucide {
+.is-utools.dark .utools-sidebar-edge svg {
   color: rgb(0 0 0) !important;
 }
 
@@ -580,7 +623,7 @@ onMounted(() => {
   background-image: none !important;
 }
 
-.is-utools.dark .utools-ai-button .lucide {
+.is-utools.dark .utools-ai-button svg {
   color: rgb(0 0 0) !important;
 }
 </style>

@@ -378,7 +378,7 @@ function getTimeRemainingClass(index: number): string {
   const remaining = EXPIRY_TIME - elapsed
 
   if (remaining <= 0) {
-    return `text-red-500 font-medium`
+    return `text-destructive font-medium`
   }
   else if (remaining < 10 * 60 * 1000) { // less than 10 minutes
     return `text-orange-500 font-medium`
@@ -393,7 +393,8 @@ function getTimeRemainingClass(index: number): string {
 </script>
 
 <template>
-  <div class="ai-panel-body flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+  <!-- Composer focus ring paints outside the field; clipping here cuts the left, right, and bottom edges. -->
+  <div class="ai-panel-body flex h-full min-h-0 flex-1 flex-col" data-ai-panel="image">
     <DialogHeader class="shrink-0 space-y-1 flex flex-col items-start pr-8">
       <div class="flex flex-wrap items-center gap-1 max-sm:[&>button]:size-8">
         <p aria-hidden="true" class="text-lg font-semibold leading-none tracking-tight">
@@ -600,14 +601,14 @@ function getTimeRemainingClass(index: number): string {
 
       <div class="relative shrink-0">
         <div
-          class="bg-background border-border flex flex-col items-baseline gap-2 border rounded-xl px-3 py-2 pr-12 shadow-inner"
+          class="bg-background border-border flex flex-col items-baseline gap-2 overflow-hidden border rounded-xl px-3 py-2 pr-12 shadow-inner focus-within:ring-2 focus-within:ring-ring"
         >
           <Textarea
             v-model="prompt"
             data-ai-panel-input
             :placeholder="t('ai.image.inputPlaceholder')"
             rows="2"
-            class="custom-scroll min-h-16 w-full resize-none border-none bg-transparent p-0 focus-visible:outline-hidden focus:outline-hidden focus-visible:ring-0 focus:ring-0 focus-visible:ring-offset-0 focus:ring-offset-0 focus-visible:ring-transparent focus:ring-transparent"
+            class="custom-scroll min-h-16 w-full resize-none rounded-none border-none bg-transparent p-0 focus-visible:outline-hidden focus-visible:ring-0 focus-visible:ring-offset-0"
             @keydown="handleKeydown"
           />
 
@@ -661,36 +662,6 @@ function getTimeRemainingClass(index: number): string {
 </template>
 
 <style scoped>
-.custom-scroll::-webkit-scrollbar {
-  width: 6px;
-}
-@media (pointer: coarse) {
-  .custom-scroll::-webkit-scrollbar {
-    width: 3px;
-  }
-}
-
-.custom-scroll::-webkit-scrollbar-thumb {
-  border-radius: 9999px;
-  background-color: rgba(156, 163, 175, 0.4);
-}
-
-.custom-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(156, 163, 175, 0.6);
-}
-
-html.dark .custom-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(107, 114, 128, 0.4);
-}
-
-html.dark .custom-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(107, 114, 128, 0.7);
-}
-
-.custom-scroll {
-  scrollbar-width: thin;
-}
-
 /* Stage height is leftover dialog space. Pin the image to that box so a fixed
    height cannot overflow upward and hide the top of the picture. */
 .image-well {

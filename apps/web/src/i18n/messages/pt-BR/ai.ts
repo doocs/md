@@ -5,13 +5,17 @@ export default {
     video,
     toolbar: {
       expand: `Expandir a barra de AI`,
-      openToolboxHint: `Clique para abrir a caixa de ferramentas de AI`,
-      assistant: `Assistente de AI`,
-      assistantLabel: `Assistente`,
-      imageGen: `Geração de imagens com AI`,
+      openToolboxHint: `Clique para abrir a reescrita com AI`,
+      assistant: `Chat de AI`,
+      assistantLabel: `Chat`,
+      imageGen: `Imagem com AI`,
       imageGenLabel: `Imagem`,
-      toolbox: `Caixa de ferramentas de AI`,
-      toolboxLabel: `Ferramentas`,
+      videoLabel: `Vídeo`,
+      toolbox: `Reescrita com AI`,
+      toolboxLabel: `Revisar`,
+    },
+    panel: {
+      loadFailed: `Falha ao carregar o painel`,
     },
     chat: {
       title: `Conversa com AI`,

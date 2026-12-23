@@ -5,13 +5,17 @@ export default {
     video,
     toolbar: {
       expand: `AI-Leiste ausklappen`,
-      openToolboxHint: `Klicken, um die AI-Werkzeugkiste zu öffnen`,
-      assistant: `AI-Assistent`,
-      assistantLabel: `Assistent`,
-      imageGen: `AI-Bilderzeugung`,
+      openToolboxHint: `Klicken, um AI-Umschreiben zu öffnen`,
+      assistant: `AI-Chat`,
+      assistantLabel: `Chat`,
+      imageGen: `AI-Bild`,
       imageGenLabel: `Bild`,
-      toolbox: `AI-Werkzeugkiste`,
-      toolboxLabel: `Werkzeugkiste`,
+      videoLabel: `Video`,
+      toolbox: `AI-Umschreiben`,
+      toolboxLabel: `Polieren`,
+    },
+    panel: {
+      loadFailed: `Panel konnte nicht geladen werden`,
     },
     chat: {
       title: `AI-Chat`,

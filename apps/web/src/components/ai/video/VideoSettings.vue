@@ -61,7 +61,7 @@ function setProvider(value: unknown) {
             <SelectTrigger>
               <SelectValue>{{ providers[provider].name }}</SelectValue>
             </SelectTrigger>
-            <SelectContent class="z-[250]">
+            <SelectContent class="z-[var(--z-dialog-tooltip)]">
               <SelectItem v-for="(service, key) in providers" :key="key" :value="key">
                 {{ service.name }}
               </SelectItem>
@@ -74,7 +74,7 @@ function setProvider(value: unknown) {
             <SelectTrigger>
               <SelectValue>{{ settings.model }}</SelectValue>
             </SelectTrigger>
-            <SelectContent class="z-[250]">
+            <SelectContent class="z-[var(--z-dialog-tooltip)]">
               <SelectItem v-for="model in preset.models" :key="model" :value="model">
                 {{ model }}
               </SelectItem>
@@ -89,7 +89,7 @@ function setProvider(value: unknown) {
             <SelectTrigger>
               <SelectValue>{{ t('ai.video.seconds', { n: settings.duration }) }}</SelectValue>
             </SelectTrigger>
-            <SelectContent class="z-[250]">
+            <SelectContent class="z-[var(--z-dialog-tooltip)]">
               <SelectItem v-for="n in preset.durations" :key="n" :value="String(n)">
                 {{ t('ai.video.seconds', { n }) }}
               </SelectItem>
@@ -102,7 +102,7 @@ function setProvider(value: unknown) {
             <SelectTrigger>
               <SelectValue>{{ settings.ratio }}</SelectValue>
             </SelectTrigger>
-            <SelectContent class="z-[250]">
+            <SelectContent class="z-[var(--z-dialog-tooltip)]">
               <SelectItem v-for="ratio in preset.ratios" :key="ratio" :value="ratio">
                 {{ ratio }}
               </SelectItem>
@@ -115,7 +115,7 @@ function setProvider(value: unknown) {
             <SelectTrigger>
               <SelectValue>{{ settings.resolution }}</SelectValue>
             </SelectTrigger>
-            <SelectContent class="z-[250]">
+            <SelectContent class="z-[var(--z-dialog-tooltip)]">
               <SelectItem v-for="size in preset.resolutions" :key="size" :value="size">
                 {{ size }}
               </SelectItem>
@@ -131,7 +131,7 @@ function setProvider(value: unknown) {
           <SelectTrigger>
             <SelectValue>{{ providers[provider].name }}</SelectValue>
           </SelectTrigger>
-          <SelectContent class="z-[250]">
+          <SelectContent class="z-[var(--z-dialog-tooltip)]">
             <SelectItem v-for="(service, key) in providers" :key="key" :value="key">
               {{ service.name }}
             </SelectItem>

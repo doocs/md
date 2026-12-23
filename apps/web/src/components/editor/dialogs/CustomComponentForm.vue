@@ -194,7 +194,7 @@ function getPropDefaultPlaceholder(type: string): string {
     <div class="space-y-1.5">
       <Label for="comp-name">
         {{ t('component.nameLabel') }}
-        <span class="text-red-500 ml-0.5">*</span>
+        <span class="text-destructive ml-0.5">*</span>
         <span class="text-muted-foreground text-xs font-normal ml-1">{{ t('component.nameHint') }}</span>
       </Label>
       <Input
@@ -203,7 +203,7 @@ function getPropDefaultPlaceholder(type: string): string {
         :placeholder="t('component.namePlaceholder')"
         :class="{ 'border-red-500': formErrors.name }"
       />
-      <p v-if="formErrors.name" class="text-sm text-red-500">
+      <p v-if="formErrors.name" class="text-sm text-destructive">
         {{ formErrors.name }}
       </p>
     </div>
@@ -284,7 +284,7 @@ function getPropDefaultPlaceholder(type: string): string {
               <Button
                 variant="ghost"
                 size="icon"
-                class="size-7 text-muted-foreground hover:text-red-500"
+                class="size-7 text-muted-foreground hover:text-destructive"
                 :aria-label="t('common.delete')"
                 :title="t('common.delete')"
                 @click="removePropRow(idx)"
@@ -306,7 +306,7 @@ function getPropDefaultPlaceholder(type: string): string {
     <div class="space-y-1.5">
       <Label for="comp-template">
         {{ t('component.htmlTemplate') }}
-        <span class="text-red-500 ml-0.5">*</span>
+        <span class="text-destructive ml-0.5">*</span>
       </Label>
       <Textarea
         id="comp-template"
@@ -315,7 +315,7 @@ function getPropDefaultPlaceholder(type: string): string {
         class="font-mono text-sm resize-none h-44"
         :class="{ 'border-red-500': formErrors.template }"
       />
-      <p v-if="formErrors.template" class="text-sm text-red-500">
+      <p v-if="formErrors.template" class="text-sm text-destructive">
         {{ formErrors.template }}
       </p>
       <div class="text-xs text-muted-foreground space-y-0.5">

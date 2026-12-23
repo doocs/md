@@ -180,7 +180,7 @@ function onUpdate(val: boolean) {
                 :placeholder="t('template.namePlaceholder')"
                 :class="{ 'border-red-500': formErrors.name }"
               />
-              <p v-if="formErrors.name" class="text-sm text-red-500">
+              <p v-if="formErrors.name" class="text-sm text-destructive">
                 {{ formErrors.name }}
               </p>
             </div>

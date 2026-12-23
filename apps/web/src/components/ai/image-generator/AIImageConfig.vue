@@ -3,6 +3,7 @@ import { Info } from '@lucide/vue'
 import { DEFAULT_SERVICE_TYPE } from '@md/shared/constants'
 import AIModelPicker from '@/components/ai/AIModelPicker.vue'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
 import {
@@ -173,20 +174,20 @@ const styleOptions = computed(() => [
 
     <div>
       <Label class="mb-1 block text-sm font-medium">{{ t('ai.imageConfig.apiEndpoint') }}</Label>
-      <input
+      <Input
         v-model="endpoint"
         type="url"
-        class="w-full mt-1 rounded-md border bg-background p-2 transition-colors focus:border-primary focus:ring-2 focus:ring-primary"
+        class="mt-1"
         :placeholder="t('ai.imageConfig.apiEndpointPlaceholder')"
         :readonly="type !== 'custom'"
-      >
+      />
     </div>
 
     <div v-if="type !== 'default'">
       <Label class="mb-1 block text-sm font-medium">{{ t('ai.imageConfig.apiKey') }}</Label>
       <PasswordInput
         v-model="apiKey"
-        class="w-full mt-1 focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+        class="mt-1 w-full"
         :placeholder="t('ai.imageConfig.apiKeyPlaceholder')"
       />
     </div>
@@ -319,7 +320,7 @@ const styleOptions = computed(() => [
       </Button>
     </div>
 
-    <div v-if="testResult" class="mt-1 text-xs text-gray-500">
+    <div v-if="testResult" class="mt-1 text-xs text-muted-foreground">
       {{ testResult }}
     </div>
   </div>

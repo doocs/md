@@ -101,16 +101,16 @@ function openReplace() {
         <Undo2 class="mr-2 h-4 w-4" />
         {{ t('menu.undo') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">Z</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">Z</kbd>
         </MenubarShortcut>
       </MenubarItem>
       <MenubarItem @click="redo()">
         <Redo2 class="mr-2 h-4 w-4" />
         {{ t('menu.redo') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">Y</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">Y</kbd>
         </MenubarShortcut>
       </MenubarItem>
 
@@ -141,8 +141,8 @@ function openReplace() {
           <MenubarItem @click="copyToClipboard()">
             {{ t('menu.copySelection') }}
             <MenubarShortcut>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">C</kbd>
+              <kbd class="mx-1">{{ ctrlSign }}</kbd>
+              <kbd class="mx-1">C</kbd>
             </MenubarShortcut>
           </MenubarItem>
         </MenubarSubContent>
@@ -151,8 +151,8 @@ function openReplace() {
         <ClipboardPaste class="mr-2 h-4 w-4" />
         {{ t('menu.paste') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">V</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">V</kbd>
         </MenubarShortcut>
       </MenubarItem>
 
@@ -162,9 +162,9 @@ function openReplace() {
         <WandSparkles class="mr-2 h-4 w-4" />
         {{ t('menu.formatContent') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ altSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ shiftSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">F</kbd>
+          <kbd class="mx-1">{{ altSign }}</kbd>
+          <kbd class="mx-1">{{ shiftSign }}</kbd>
+          <kbd class="mx-1">F</kbd>
         </MenubarShortcut>
       </MenubarItem>
 
@@ -185,16 +185,16 @@ function openReplace() {
         <Search class="mr-2 h-4 w-4" />
         {{ t('menu.find') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">F</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">F</kbd>
         </MenubarShortcut>
       </MenubarItem>
       <MenubarItem @click="openReplace()">
         <Replace class="mr-2 h-4 w-4" />
         {{ t('menu.replace') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">H</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">H</kbd>
         </MenubarShortcut>
       </MenubarItem>
     </MenubarSubContent>
@@ -209,16 +209,16 @@ function openReplace() {
         <Undo2 class="mr-2 h-4 w-4" />
         {{ t('menu.undo') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">Z</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">Z</kbd>
         </MenubarShortcut>
       </MenubarItem>
       <MenubarItem @click="redo()">
         <Redo2 class="mr-2 h-4 w-4" />
         {{ t('menu.redo') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">Y</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">Y</kbd>
         </MenubarShortcut>
       </MenubarItem>
 
@@ -249,8 +249,8 @@ function openReplace() {
           <MenubarItem @click="copyToClipboard()">
             {{ t('menu.copySelection') }}
             <MenubarShortcut>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-              <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">C</kbd>
+              <kbd class="mx-1">{{ ctrlSign }}</kbd>
+              <kbd class="mx-1">C</kbd>
             </MenubarShortcut>
           </MenubarItem>
         </MenubarSubContent>
@@ -259,8 +259,8 @@ function openReplace() {
         <ClipboardPaste class="mr-2 h-4 w-4" />
         {{ t('menu.paste') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">V</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">V</kbd>
         </MenubarShortcut>
       </MenubarItem>
 
@@ -270,9 +270,9 @@ function openReplace() {
         <WandSparkles class="mr-2 h-4 w-4" />
         {{ t('menu.formatContent') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ altSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ shiftSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">F</kbd>
+          <kbd class="mx-1">{{ altSign }}</kbd>
+          <kbd class="mx-1">{{ shiftSign }}</kbd>
+          <kbd class="mx-1">F</kbd>
         </MenubarShortcut>
       </MenubarItem>
 
@@ -293,16 +293,16 @@ function openReplace() {
         <Search class="mr-2 h-4 w-4" />
         {{ t('menu.find') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">F</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">F</kbd>
         </MenubarShortcut>
       </MenubarItem>
       <MenubarItem @click="openReplace()">
         <Replace class="mr-2 h-4 w-4" />
         {{ t('menu.replace') }}
         <MenubarShortcut>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1 bg-gray-2 dark:bg-stone-9">H</kbd>
+          <kbd class="mx-1">{{ ctrlSign }}</kbd>
+          <kbd class="mx-1">H</kbd>
         </MenubarShortcut>
       </MenubarItem>
     </MenubarContent>

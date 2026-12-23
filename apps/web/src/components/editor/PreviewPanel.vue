@@ -306,14 +306,14 @@ defineExpose({
   opacity: 0.7;
 }
 
-.output_night .diagram-download-btn {
+.dark .output_night .diagram-download-btn {
   background: rgba(30, 32, 38, 0.88);
   border-color: rgba(255, 255, 255, 0.1);
   color: #b8bcc8;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 0 0 0.5px rgba(255, 255, 255, 0.04);
 }
 
-.output_night .diagram-download-btn:hover {
+.dark .output_night .diagram-download-btn:hover {
   background: rgba(50, 53, 62, 0.96);
   border-color: rgba(255, 255, 255, 0.18);
   color: #fff;

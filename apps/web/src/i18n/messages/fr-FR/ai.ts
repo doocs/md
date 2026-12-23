@@ -5,13 +5,17 @@ export default {
     video,
     toolbar: {
       expand: `Déplier la barre d'outils AI`,
-      openToolboxHint: `Clique pour ouvrir la boîte à outils AI`,
-      assistant: `Assistant AI`,
-      assistantLabel: `Assistant`,
-      imageGen: `Génération d'images AI`,
+      openToolboxHint: `Clique pour ouvrir la réécriture AI`,
+      assistant: `Chat AI`,
+      assistantLabel: `Chat`,
+      imageGen: `Image AI`,
       imageGenLabel: `Image`,
-      toolbox: `Boîte à outils AI`,
-      toolboxLabel: `Outils`,
+      videoLabel: `Vidéo`,
+      toolbox: `Réécriture AI`,
+      toolboxLabel: `Réécrire`,
+    },
+    panel: {
+      loadFailed: `Échec du chargement du panneau`,
     },
     chat: {
       title: `Chat AI`,
