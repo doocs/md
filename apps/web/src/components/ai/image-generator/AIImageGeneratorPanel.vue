@@ -600,14 +600,14 @@ function getTimeRemainingClass(index: number): string {
 
       <div class="relative shrink-0">
         <div
-          class="bg-background border-border flex flex-col items-baseline gap-2 border rounded-xl px-3 py-2 pr-12 shadow-inner focus-within:ring-2 focus-within:ring-ring"
+          class="bg-background border-border flex flex-col items-baseline gap-2 overflow-hidden border rounded-xl px-3 py-2 pr-12 shadow-inner focus-within:ring-2 focus-within:ring-ring"
         >
           <Textarea
             v-model="prompt"
             data-ai-panel-input
             :placeholder="t('ai.image.inputPlaceholder')"
             rows="2"
-            class="custom-scroll min-h-16 w-full resize-none border-none bg-transparent p-0 focus-visible:outline-hidden focus-visible:ring-0"
+            class="custom-scroll min-h-16 w-full resize-none rounded-none border-none bg-transparent p-0 focus-visible:outline-hidden focus-visible:ring-0 focus-visible:ring-offset-0"
             @keydown="handleKeydown"
           />
 
