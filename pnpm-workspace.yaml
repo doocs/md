@@ -60,7 +60,7 @@ overrides:
   glob@<8: ^13.0.7
   glob@^10: ^13.0.7
   glob@^11: ^11.1.0
-  hono: ^5.0.4
+  hono: ^5.0.5
   htmlparser2@<12: 12.0.0
   ini: '>=7.0.0'
   js-yaml@^4: ^4.3.3
@@ -71,17 +71,17 @@ overrides:
   lodash-es: ^4.18.1
   markdown-it: ^14.3.4
   # GHSA-g3hv-75wg-m249: no patched 10.x; 11.0.1 is the first fix
-  minimatch: ^11.0.21
-  minimatch@^10: ^11.0.21
-  minimatch@^5: ^11.0.21
-  minimatch@^9: ^11.0.21
+  minimatch: ^11.0.22
+  minimatch@^10: ^11.0.22
+  minimatch@^5: ^11.0.22
+  minimatch@^9: ^11.0.22
   # GHSA-wp8c-jm64-5g84 / CVE-2026-133245 (dependabot/331): cheerio 1.2.0 pins parse5 ^7.3.0; 8.1.1 is the first patched release
   parse5@<8.1.1: 8.1.1
   prettier: 'catalog:'
   qs: ^6.17.2
   querystring: npm:qs@^6.17.2
   semver: ^7.8.6
-  serialize-javascript@<7.0.3: ^7.1.5
+  serialize-javascript@<7.0.3: ^7.1.6
   # GHSA sharp/libvips (dependabot/313): miniflare/wrangler pin sharp 0.34.5
   sharp: ^0.35.6
   shell-quote: ^1.12.0
@@ -103,7 +103,7 @@ overrides:
   yauzl: ^3.4.0
 
 patchedDependencies:
-  '@codemirror/view@6.44.3': patches/@codemirror__view@6.44.3.patch
+  '@codemirror/view@6.44.5': patches/@codemirror__view@6.44.5.patch
   domutils@4.1.2: patches/domutils@4.1.2.patch
   mermaid@12.4.1: patches/mermaid@12.4.1.patch
 
@@ -122,17 +122,17 @@ allowBuilds:
 catalog:
   '@cloudflare/workers-types': ^5.20261217.1
   '@codemirror/state': 6.7.6
-  '@codemirror/view': 6.44.3
+  '@codemirror/view': 6.44.5
   '@types/node': ^26.6.12
   isomorphic-dompurify: ^4.10.0
-  marked: ^18.4.2
+  marked: ^18.4.4
   prettier: 2.8.8
   tsx: ^4.23.16
   typescript: ~6.0.3
   uuid: ^14.0.3
-  vite: ^8.4.5
+  vite: ^8.4.6
   vitest: ^5.1.2
   # Exact pin: 4.136.1 GETs /workers/services/:name before create and fails first-time PR preview deploys.
   # Prefer latest 4.x now that workerd 1.20261123.1 postinstall matches the published binary.
-  wrangler: 4.176.0
+  wrangler: 4.177.0
   zod: ^4.6.7
