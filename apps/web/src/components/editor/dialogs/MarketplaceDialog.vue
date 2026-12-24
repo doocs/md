@@ -706,7 +706,7 @@ watch(
                   :disabled="isAppliedTheme(theme.marketplaceId)"
                   @click="applyInstalledTheme(theme.marketplaceId)"
                 >
-                  {{ isAppliedTheme(theme.marketplaceId) ? t('marketplace.inUse') : t('marketplace.apply') }}
+                  {{ t('marketplace.apply') }}
                 </Button>
                 <Button
                   size="sm"
