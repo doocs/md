@@ -278,12 +278,14 @@ function onUninstallTheme(marketplaceId: string, name: string) {
   })
 }
 
-function applyInstalledTheme(marketplaceId: string) {
-  themeStore.theme = marketplaceThemeKey(marketplaceId)
-  const installed = installedThemes.value[marketplaceThemeKey(marketplaceId)]
-  if (installed?.primaryColor)
-    themeStore.primaryColor = installed.primaryColor
-  themeStore.applyCurrentTheme()
+function isAppliedTheme(marketplaceId: string): boolean {
+  return themeStore.theme === marketplaceThemeKey(marketplaceId)
+}
+
+async function applyInstalledTheme(marketplaceId: string) {
+  const ok = await marketplaceStore.applyInstalledTheme(marketplaceId)
+  if (ok)
+    isShowMarketplaceDialog.value = false
 }
 
 function importCssFromScheme(
@@ -674,20 +676,36 @@ watch(
                 v-for="theme in installedThemeList"
                 :key="theme.marketplaceId"
                 class="flex items-center gap-3 rounded-xl border p-3"
+                :class="isAppliedTheme(theme.marketplaceId) && 'border-primary/40 ring-1 ring-primary/20'"
               >
                 <div
                   class="size-10 shrink-0 rounded-lg border"
                   :style="{ background: theme.primaryColor || 'hsl(var(--muted))' }"
                 />
                 <div class="min-w-0 flex-1">
-                  <div class="font-medium">
-                    {{ theme.name }}
+                  <div class="flex items-center gap-2">
+                    <div class="truncate font-medium">
+                      {{ theme.name }}
+                    </div>
+                    <span
+                      v-if="isAppliedTheme(theme.marketplaceId)"
+                      class="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] text-primary"
+                    >
+                      <Check class="size-3" />
+                      {{ t('marketplace.inUse') }}
+                    </span>
                   </div>
                   <div class="text-xs text-muted-foreground">
                     {{ t('marketplace.byAuthor', { login: theme.authorLogin }) }}
                   </div>
                 </div>
-                <Button size="sm" variant="outline" class="h-8" @click="applyInstalledTheme(theme.marketplaceId)">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  class="h-8"
+                  :disabled="isAppliedTheme(theme.marketplaceId)"
+                  @click="applyInstalledTheme(theme.marketplaceId)"
+                >
                   {{ t('marketplace.apply') }}
                 </Button>
                 <Button
