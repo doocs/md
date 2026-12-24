@@ -278,6 +278,24 @@ export const useMarketplaceStore = defineStore(`marketplace`, () => {
     }
   }
 
+  async function applyInstalledTheme(marketplaceId: string): Promise<boolean> {
+    const key = marketplaceThemeKey(marketplaceId)
+    const installed = installedThemes.value[key]
+    if (!installed) {
+      toast.error(t(`marketplace.applyFailed`))
+      return false
+    }
+
+    const themeStore = useThemeStore()
+    themeStore.theme = key
+    if (installed.primaryColor)
+      themeStore.primaryColor = installed.primaryColor
+    await themeStore.applyCurrentTheme()
+    useRenderStore().render(useEditorStore().getContent())
+    toast.success(t(`marketplace.applyThemeSuccess`, { name: installed.name }))
+    return true
+  }
+
   function uninstallTheme(marketplaceId: string): void {
     const key = marketplaceThemeKey(marketplaceId)
     const next = { ...installedThemes.value }
@@ -436,6 +454,7 @@ export const useMarketplaceStore = defineStore(`marketplace`, () => {
     fetchPending,
     fetchDetail,
     installItem,
+    applyInstalledTheme,
     uninstallTheme,
     uninstallComponent,
     publishTheme,
