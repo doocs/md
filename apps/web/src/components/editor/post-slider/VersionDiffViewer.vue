@@ -166,8 +166,8 @@ onMounted(() => {
           {{ t('versionDiff.showAll') }}
         </button>
       </div>
-      <span class="text-green-600 dark:text-green-400">+{{ stats.ins }}</span>
-      <span class="text-red-600 dark:text-red-400">-{{ stats.del }}</span>
+      <span class="text-emerald-600 dark:text-emerald-400">+{{ stats.ins }}</span>
+      <span class="text-destructive">-{{ stats.del }}</span>
     </div>
 
     <div v-if="isIdentical" class="flex-1 flex items-center justify-center text-sm text-muted-foreground">
@@ -197,8 +197,8 @@ onMounted(() => {
             <span
               class="select-none shrink-0 w-5 text-center text-muted-foreground/40"
               :class="{
-                'text-green-600/60 dark:text-green-400/60': line.rowType === 'insert',
-                'text-red-600/60 dark:text-red-400/60': line.rowType === 'delete',
+                'text-emerald-600/60 dark:text-emerald-400/60': line.rowType === 'insert',
+                'text-destructive/60': line.rowType === 'delete',
               }"
             >{{ line.rowType === 'insert' ? '+' : line.rowType === 'delete' ? '−' : '' }}</span>
             <pre class="flex-1 px-2 whitespace-pre-wrap break-all"><template v-for="(span, si) in line.spans" :key="si"><span :class="{ 'bg-green-500/20 rounded-sm': span.type === 'insert', 'bg-red-500/20 rounded-sm line-through decoration-red-500/40': span.type === 'delete' }">{{ span.text }}</span></template><span v-if="line.spans.length === 0" /></pre>

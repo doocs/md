@@ -84,7 +84,7 @@ function onOpenChange(value: boolean) {
         v-else
         v-model="model"
         :placeholder="placeholder"
-        class="h-10 focus:border-gray-400 focus:ring-1 focus:ring-gray-300"
+        class="h-10"
         data-testid="ai-model-input"
       />
     </div>

@@ -90,9 +90,9 @@ watch(() => props.open, (newVal) => {
             </div>
             <div
               class="w-full flex-1 gap-2 overflow-auto pl-7 text-sm" :class="{
-                'text-yellow-600': account.status === 'uploading',
+                'text-amber-600 dark:text-amber-400': account.status === 'uploading',
                 'text-destructive': account.status === 'failed',
-                'text-green-600': account.status === 'done',
+                'text-emerald-600 dark:text-emerald-400': account.status === 'done',
               }"
             >
               <template v-if="account.status === 'uploading'">
@@ -108,7 +108,7 @@ watch(() => props.open, (newVal) => {
                 <a
                   v-if="account.editResp.draftLink"
                   :href="account.editResp.draftLink"
-                  class="ml-2 text-blue-500 hover:underline"
+                  class="ml-2 text-primary hover:underline"
                   referrerPolicy="no-referrer"
                   target="_blank" rel="noopener noreferrer"
                 >{{ t('postTask.viewDraft') }}</a>

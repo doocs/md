@@ -208,7 +208,7 @@ function propTypeBadge(prop: ComponentPropDef) {
   if (prop.required)
     return { label: t('component.required'), class: 'bg-destructive/10 text-destructive border-destructive/20' }
   if (prop.default !== undefined && prop.default !== '')
-    return { label: t('component.optional'), class: 'bg-blue-50 text-blue-600 border-blue-200' }
+    return { label: t('component.optional'), class: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800' }
   return { label: t('component.optional'), class: 'bg-muted text-muted-foreground border-border' }
 }
 

@@ -681,7 +681,7 @@ onUnmounted(() => {
   width: 14px;
   height: 14px;
   border-radius: 9999px;
-  border: 1px solid rgb(0 0 0 / 0.08);
+  border: 1px solid hsl(var(--border));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
 }
 

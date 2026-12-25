@@ -193,7 +193,7 @@ function onUpdate(val: boolean) {
                 id="template-name"
                 v-model="formData.name"
                 :placeholder="t('template.namePlaceholder')"
-                :class="{ 'border-red-500': formErrors.name }"
+                :class="{ 'border-destructive': formErrors.name }"
               />
               <p v-if="formErrors.name" class="text-sm text-destructive">
                 {{ formErrors.name }}

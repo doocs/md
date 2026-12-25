@@ -325,7 +325,7 @@ const stickerCellClass = `h-full w-full overflow-hidden rounded-xl bg-background
 <template>
   <div
     :class="[
-      isMobile ? 'fixed inset-0 z-50 bg-background' : 'h-full overflow-hidden',
+      isMobile ? 'fixed inset-0 z-[var(--z-mobile-drawer)] bg-background' : 'h-full overflow-hidden',
       isMobile && !isOpen ? 'translate-x-full pointer-events-none' : '',
     ]"
   >

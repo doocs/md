@@ -40,7 +40,7 @@ const { editorRefresh } = useEditorRefresh()
 const { editor } = storeToRefs(editorStore)
 const { output } = storeToRefs(renderStore)
 const { primaryColor } = storeToRefs(themeStore)
-const { isOpenRightSlider, isShowSyncDialog, isShowAccountDialog, isShowShareDialog, isShowPdfExportDialog, isShowAboutDialog, isShowFundDialog, isShowEditorStateDialog, isShowPreferencesDialog, isShowMarkdownHelpDialog, isShowKeyboardShortcutsDialog, copyMode, copyRequest, copyRequestMode } = storeToRefs(uiStore)
+const { isMobile, isOpenRightSlider, isShowSyncDialog, isShowAccountDialog, isShowShareDialog, isShowPdfExportDialog, isShowAboutDialog, isShowFundDialog, isShowEditorStateDialog, isShowPreferencesDialog, isShowMarkdownHelpDialog, isShowKeyboardShortcutsDialog, copyMode, copyRequest, copyRequestMode } = storeToRefs(uiStore)
 
 const isCopying = ref(false)
 
@@ -256,10 +256,11 @@ watch(copyRequest, (tick) => {
     <div class="md:hidden">
       <Menubar class="menubar border-0 p-0">
         <MenubarMenu>
-          <MenubarTrigger class="p-0" :aria-label="t('header.menu')">
-            <Button variant="outline" size="icon" tabindex="-1" aria-hidden="true">
-              <Menu class="size-4" />
-            </Button>
+          <MenubarTrigger
+            class="h-9 w-9 justify-center rounded-md border border-input bg-background p-0 hover:bg-accent hover:text-accent-foreground"
+            :aria-label="t('header.menu')"
+          >
+            <Menu class="size-4" />
           </MenubarTrigger>
           <MenubarContent align="start">
             <FileDropdown :as-sub="true" />
@@ -288,7 +289,7 @@ watch(copyRequest, (tick) => {
         <span class="max-md:hidden">{{ t('header.copy') }}</span>
       </Button>
 
-      <PostInfo class="hidden md:inline-flex" />
+      <PostInfo v-if="!isMobile" />
 
       <Button
         variant="outline"
@@ -418,8 +419,7 @@ kbd {
     width: 100%;
 
     > * {
-      width: 100%;
-      justify-content: flex-start;
+      justify-content: center;
     }
   }
 }

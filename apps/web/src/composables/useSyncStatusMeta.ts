@@ -36,10 +36,10 @@ function buildSyncStatusMeta(
       return {
         label: t('store.sync.synced'),
         hint: t('store.sync.syncedHint'),
-        dotClass: `bg-green-500`,
+        dotClass: `bg-emerald-500`,
         icon: CloudCheck,
-        iconClass: `text-green-600 dark:text-green-400`,
-        footerIconClass: `text-green-500`,
+        iconClass: `text-emerald-600 dark:text-emerald-400`,
+        footerIconClass: `text-emerald-500`,
       }
     case `error`:
       return {

@@ -14,7 +14,7 @@ const progressRootProps = computed(() => {
 <template>
   <div
     v-if="indeterminate"
-    class="relative overflow-hidden bg-blackA9 rounded-full w-full h-4 sm:h-5"
+    class="relative overflow-hidden bg-muted rounded-full w-full h-4 sm:h-5"
     role="progressbar"
     aria-valuemin="0"
     aria-valuemax="100"
@@ -26,7 +26,7 @@ const progressRootProps = computed(() => {
     v-else
     v-bind="progressRootProps"
     :model-value="modelValue"
-    class="relative overflow-hidden bg-blackA9 rounded-full w-full h-4 sm:h-5"
+    class="relative overflow-hidden bg-muted rounded-full w-full h-4 sm:h-5"
     style="transform: translateZ(0)"
   >
     <ProgressIndicator

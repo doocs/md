@@ -254,14 +254,14 @@ const isThemeCompact = computed(() => themeGridWidth.value > 0 && themeGridWidth
 <template>
   <div
     v-if="isMobile && isOpenRightSlider"
-    class="fixed inset-0 bg-black/50 z-40"
+    class="fixed inset-0 bg-black/50 z-[var(--z-mobile-scrim)]"
     @click="isOpenRightSlider = false"
   />
 
   <div
     class="h-full overflow-hidden"
     :class="{
-      'fixed top-0 right-0 w-full h-full z-55 bg-background border-l shadow-lg mobile-right-drawer': isMobile,
+      'fixed top-0 right-0 w-full h-full z-[var(--z-mobile-drawer)] bg-background border-l shadow-lg mobile-right-drawer': isMobile,
       'animate': isMobile && enableAnimation,
     }"
     :style="isMobile ? { transform: isOpenRightSlider ? 'translateX(0)' : 'translateX(100%)' } : undefined"

@@ -381,13 +381,13 @@ function getTimeRemainingClass(index: number): string {
     return `text-destructive font-medium`
   }
   else if (remaining < 10 * 60 * 1000) { // less than 10 minutes
-    return `text-orange-500 font-medium`
+    return `text-orange-500 dark:text-orange-400 font-medium`
   }
   else if (remaining < 30 * 60 * 1000) { // less than 30 minutes
-    return `text-yellow-600`
+    return `text-amber-600 dark:text-amber-400`
   }
   else {
-    return `text-green-600`
+    return `text-emerald-600 dark:text-emerald-400`
   }
 }
 </script>

@@ -3,7 +3,7 @@ import type { VideoJob } from '@/lib/video/queue'
 import type { Scene } from '@/stores/aiVideo'
 import { Clapperboard, Image as ImageIcon, Loader2, MessageCircle, Plus, Settings, Trash2 } from '@lucide/vue'
 import { useObjectUrl } from '@vueuse/core'
-import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { DialogHeader } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
@@ -318,9 +318,9 @@ function removeShot(shot: Scene) {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{{ t('common.cancel') }}</AlertDialogCancel>
-          <Button @click="confirmation?.accept(); confirmation = undefined">
+          <AlertDialogAction @click="confirmation?.accept(); confirmation = undefined">
             {{ t('common.confirm') }}
-          </Button>
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

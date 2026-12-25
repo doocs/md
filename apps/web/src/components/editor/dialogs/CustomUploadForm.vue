@@ -63,7 +63,7 @@ function formCustomSave() {
 <template>
   <div class="flex flex-col flex-1 overflow-hidden">
     <div class="flex-1 overflow-y-auto p-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden space-y-4">
-      <div class="h-60 border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col overflow-y-auto">
+      <div class="h-60 border border-border rounded-lg flex flex-col overflow-y-auto">
         <div
           ref="formCustomTextarea"
           class="flex-1 custom-codemirror"

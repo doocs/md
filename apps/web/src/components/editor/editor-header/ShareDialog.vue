@@ -483,7 +483,7 @@ watch(isProUser, (pro) => {
                   class="font-mono text-xs"
                 />
                 <Button variant="outline" size="icon" :aria-label="t('share.copyLink')" :title="t('share.copyLink')" @click="copyText(shareUrl, 'link')">
-                  <Check v-if="copiedLink" class="size-4 text-green-600" />
+                  <Check v-if="copiedLink" class="size-4 text-emerald-600 dark:text-emerald-400" />
                   <Copy v-else class="size-4" />
                 </Button>
                 <Button variant="outline" size="icon" :aria-label="t('share.openPreview')" :title="t('share.openPreview')" @click="openSharePage">
@@ -502,7 +502,7 @@ watch(isProUser, (pro) => {
                   class="font-mono text-xs"
                 />
                 <Button variant="outline" size="icon" :aria-label="t('share.copyPassword')" :title="t('share.copyPassword')" @click="copyText(sharePassword, 'password')">
-                  <Check v-if="copiedPassword" class="size-4 text-green-600" />
+                  <Check v-if="copiedPassword" class="size-4 text-emerald-600 dark:text-emerald-400" />
                   <Copy v-else class="size-4" />
                 </Button>
               </div>

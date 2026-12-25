@@ -272,6 +272,16 @@ export function useCommandPalette() {
       })
     }
 
+    if (!uiStore.isMobile) {
+      commands.push({
+        id: `publish-article`,
+        label: t(`postInfo.publish`),
+        group: t(`commandPalette.group.file`),
+        keywords: [`发布`, `publish`, `同步`, `平台`],
+        action: () => { uiStore.toggleShowPublishDialog(true) },
+      })
+    }
+
     return commands
   }
 

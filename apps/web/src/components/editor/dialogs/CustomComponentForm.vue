@@ -201,7 +201,7 @@ function getPropDefaultPlaceholder(type: string): string {
         id="comp-name"
         v-model="formData.name"
         :placeholder="t('component.namePlaceholder')"
-        :class="{ 'border-red-500': formErrors.name }"
+        :class="{ 'border-destructive': formErrors.name }"
       />
       <p v-if="formErrors.name" class="text-sm text-destructive">
         {{ formErrors.name }}
@@ -313,7 +313,7 @@ function getPropDefaultPlaceholder(type: string): string {
         v-model="formData.template"
         :placeholder="TEMPLATE_PLACEHOLDER"
         class="font-mono text-sm resize-none h-44"
-        :class="{ 'border-red-500': formErrors.template }"
+        :class="{ 'border-destructive': formErrors.template }"
       />
       <p v-if="formErrors.template" class="text-sm text-destructive">
         {{ formErrors.template }}
@@ -335,7 +335,7 @@ function getPropDefaultPlaceholder(type: string): string {
       </div>
       <div
         v-if="isShowPreview"
-        class="rounded-lg border bg-white dark:bg-card p-3 text-sm overflow-x-auto"
+        class="rounded-lg border bg-background p-3 text-sm overflow-x-auto"
         v-html="previewHtml || PREVIEW_FALLBACK_HTML"
       />
     </div>

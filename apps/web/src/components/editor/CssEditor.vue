@@ -349,7 +349,7 @@ function exportCurrentTheme() {
 <template>
   <div
     v-if="isMobile && uiStore.isShowCssEditor"
-    class="fixed inset-0 bg-black/50 z-40"
+    class="fixed inset-0 bg-black/50 z-[var(--z-mobile-scrim)]"
     @click="uiStore.isShowCssEditor = false"
   />
 
@@ -357,7 +357,7 @@ function exportCurrentTheme() {
     v-show="isMobile ? uiStore.isShowCssEditor : true"
     class="cssEditor-wrapper h-full flex flex-col overflow-y-auto"
     :class="{
-      'fixed top-0 right-0 w-full h-full z-100 bg-background border-l shadow-lg mobile-css-editor': isMobile,
+      'fixed top-0 right-0 w-full h-full z-[var(--z-mobile-drawer)] bg-background border-l shadow-lg mobile-css-editor': isMobile,
       'animate': isMobile && enableAnimation,
     }"
     :style="isMobile ? { transform: uiStore.isShowCssEditor ? 'translateX(0)' : 'translateX(100%)' } : undefined"
@@ -553,7 +553,7 @@ function exportCurrentTheme() {
     <Teleport to="body">
       <div
         v-if="showContextMenu"
-        class="fixed z-50 min-w-[120px] rounded-md border border-border bg-background p-1 shadow-md animate-in fade-in-0 zoom-in-95"
+        class="fixed z-[calc(var(--z-mobile-drawer)+1)] min-w-[120px] rounded-md border border-border bg-background p-1 shadow-md animate-in fade-in-0 zoom-in-95"
         :style="{ left: `${contextMenuPos.x}px`, top: `${contextMenuPos.y}px` }"
         @click.stop
       >

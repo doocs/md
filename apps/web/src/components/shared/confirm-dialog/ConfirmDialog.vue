@@ -19,8 +19,8 @@ const confirmStore = useConfirmStore()
 <template>
   <AlertDialog v-model:open="confirmStore.isOpen">
     <AlertDialogContent
-      overlay-class="z-[999]"
-      class="z-[1000]"
+      overlay-class="z-[var(--z-confirm)]"
+      class="z-[calc(var(--z-confirm)+1)]"
     >
       <AlertDialogHeader>
         <AlertDialogTitle class="text-lg font-semibold">

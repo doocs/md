@@ -271,7 +271,7 @@ const styleOptions = computed(() => [
     </div>
 
     <div v-if="type === 'default'" class="flex items-start gap-2 p-3 bg-blue-50 dark:bg-blue-950/30 rounded-md text-sm">
-      <Info class="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
+      <Info class="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
       <div class="text-blue-700 dark:text-blue-300">
         <p class="font-medium">
           {{ t('ai.imageConfig.defaultServiceTitle') }}
@@ -281,7 +281,7 @@ const styleOptions = computed(() => [
     </div>
 
     <div v-else-if="type === 'custom'" class="flex items-start gap-2 p-3 bg-orange-50 dark:bg-orange-950/30 rounded-md text-sm">
-      <Info class="h-4 w-4 text-orange-500 mt-0.5 flex-shrink-0" />
+      <Info class="h-4 w-4 text-orange-500 dark:text-orange-400 mt-0.5 flex-shrink-0" />
       <div class="text-orange-700 dark:text-orange-300">
         <p class="font-medium">
           {{ t('ai.imageConfig.customServiceTitle') }}

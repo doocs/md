@@ -98,6 +98,16 @@ export const useUIStore = defineStore(`ui`, () => {
 
   const isShowImportMdDialog = ref(false)
   const toggleShowImportMdDialog = useToggle(isShowImportMdDialog)
+
+  const isShowPublishDialog = ref(false)
+  function toggleShowPublishDialog(value?: boolean) {
+    // COSE is a desktop browser extension, so keep publish unavailable on mobile.
+    if (isMobile.value) {
+      isShowPublishDialog.value = false
+      return
+    }
+    isShowPublishDialog.value = value ?? !isShowPublishDialog.value
+  }
   /** URL from ?open= query; import dialog auto-imports when opened with this set. */
   const importMdOpenUrl = ref<string | null>(null)
 
@@ -246,6 +256,11 @@ export const useUIStore = defineStore(`ui`, () => {
     const wasMobile = isMobile.value
     isMobile.value = window.innerWidth <= 768
 
+    if (!wasMobile && isMobile.value) {
+      // Publish depends on the COSE browser extension, which mobile browsers cannot use.
+      isShowPublishDialog.value = false
+    }
+
     if (!wasMobile && isMobile.value && viewMode.value === `split`) {
       // Desktop → mobile while split: collapse to edit and remember for restore
       viewMode.value = `edit`
@@ -300,6 +315,8 @@ export const useUIStore = defineStore(`ui`, () => {
     closeFormulaEditor,
     isShowImportMdDialog,
     toggleShowImportMdDialog,
+    isShowPublishDialog,
+    toggleShowPublishDialog,
     importMdOpenUrl,
     isShowLocalImageUpload,
     toggleShowLocalImageUpload,

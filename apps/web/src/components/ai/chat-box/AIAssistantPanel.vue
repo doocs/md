@@ -604,7 +604,7 @@ async function sendMessage() {
           >
             <Check
               v-if="copiedIndex === index"
-              class="h-3 w-3 text-green-600"
+              class="h-3 w-3 text-emerald-600 dark:text-emerald-400"
             />
             <Copy v-else class="text-muted-foreground h-3 w-3" />
           </Button>
@@ -619,7 +619,7 @@ async function sendMessage() {
           >
             <Check
               v-if="insertedIndex === index"
-              class="h-3 w-3 text-green-600"
+              class="h-3 w-3 text-emerald-600 dark:text-emerald-400"
             />
             <FilePlus2 v-else class="text-muted-foreground h-3 w-3" />
           </Button>

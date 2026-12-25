@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Post, PostAccount } from '@md/shared/types'
 import { Check, ChevronDown, ChevronRight, Info, Loader2, Minus } from '@lucide/vue'
-import { CheckboxIndicator, CheckboxRoot, Primitive } from 'reka-ui'
+import { Primitive } from 'reka-ui'
+import { Checkbox } from '@/components/ui/checkbox'
 import { accountHandle, isSignedInAccount } from '@/lib/post/account-label'
 import { extractPublishDraft } from '@/lib/post/publish-draft'
 import { useEditorStore } from '@/stores/editor'
@@ -20,7 +21,7 @@ const renderStore = useRenderStore()
 const { output } = storeToRefs(renderStore)
 
 const uiStore = useUIStore()
-const { isMobile } = storeToRefs(uiStore)
+const { isMobile, isShowPublishDialog } = storeToRefs(uiStore)
 
 // COSE has no Firefox listing yet, so only Chromium-based browsers can install it from a store.
 const EXTENSION_STORE_URLS = {
@@ -415,13 +416,24 @@ function post() {
   form.value.accounts = allAccounts.value.filter(a => a.checked && isSignedInAccount(a))
   postTaskDialogVisible.value = true
   dialogVisible.value = false
+  isShowPublishDialog.value = false
 }
 
 function onUpdate(val: boolean) {
-  if (!val) {
-    dialogVisible.value = false
-  }
+  dialogVisible.value = val
+  isShowPublishDialog.value = val
 }
+
+watch(isShowPublishDialog, (open) => {
+  dialogVisible.value = open
+})
+
+watch(isMobile, (mobile) => {
+  if (!mobile)
+    return
+  dialogVisible.value = false
+  isShowPublishDialog.value = false
+})
 
 function getPlatformUrl(type: string): string {
   const urls: Record<string, string> = {
@@ -568,7 +580,7 @@ onBeforeMount(() => {
 <template>
   <div v-bind="$attrs">
     <Dialog v-model:open="dialogVisible" @update:open="onUpdate">
-      <DialogTrigger>
+      <DialogTrigger as-child>
         <Button v-if="!isMobile" variant="outline" class="h-9">
           {{ t('postInfo.publish') }}
         </Button>
@@ -658,16 +670,14 @@ onBeforeMount(() => {
                       <span class="text-xs">({{ category.accounts.length }})</span>
                     </div>
                     <div class="flex items-center gap-1 ml-2">
-                      <CheckboxRoot
+                      <Checkbox
                         :model-value="isCategoryAllSelected(category.accounts) ? true : isCategoryIndeterminate(category.accounts) ? 'indeterminate' : false"
-                        class="bg-background hover:bg-muted h-[18px] w-[18px] flex shrink-0 appearance-none items-center justify-center border border-gray-300 rounded-[3px] outline-hidden"
+                        class="h-[18px] w-[18px]"
                         @click.stop="toggleCategorySelectAll(category.accounts)"
                       >
-                        <CheckboxIndicator>
-                          <Check v-if="isCategoryAllSelected(category.accounts)" class="h-3 w-3" />
-                          <Minus v-else-if="isCategoryIndeterminate(category.accounts)" class="h-3 w-3" />
-                        </CheckboxIndicator>
-                      </CheckboxRoot>
+                        <Check v-if="isCategoryAllSelected(category.accounts)" class="h-3 w-3" />
+                        <Minus v-else-if="isCategoryIndeterminate(category.accounts)" class="h-3 w-3" />
+                      </Checkbox>
                       <span class="text-xs text-muted-foreground">{{ t('common.selectAll') }}</span>
                     </div>
                   </div>
@@ -677,15 +687,11 @@ onBeforeMount(() => {
                       :key="account.uid"
                       class="flex min-w-0 items-center gap-2"
                     >
-                      <CheckboxRoot
+                      <Checkbox
                         v-model="account.checked"
                         :disabled="!isSignedInAccount(account)"
-                        class="bg-background hover:bg-muted h-[18px] w-[18px] flex shrink-0 appearance-none items-center justify-center border border-gray-300 rounded-[3px] outline-hidden disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        <CheckboxIndicator>
-                          <Check v-if="account.checked" class="h-3 w-3" />
-                        </CheckboxIndicator>
-                      </CheckboxRoot>
+                        class="h-[18px] w-[18px]"
+                      />
                       <img
                         v-if="account.icon"
                         :src="account.icon"

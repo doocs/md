@@ -228,7 +228,7 @@ function onOpenChange(val: boolean) {
               >
               <FileImage class="h-3.5 w-3.5 shrink-0" />
               <span class="truncate" :title="path">{{ path }}</span>
-              <span v-if="uploadResults[path]" class="ml-auto shrink-0 text-green-600">
+              <span v-if="uploadResults[path]" class="ml-auto shrink-0 text-emerald-600 dark:text-emerald-400">
                 <Check class="h-3.5 w-3.5" />
               </span>
               <span v-else-if="uploadErrors[path]" class="ml-auto shrink-0 text-destructive" :title="uploadErrors[path]">
@@ -265,14 +265,14 @@ function onOpenChange(val: boolean) {
             {{ t('common.skip') }}
           </Button>
           <div class="flex gap-2">
+            <Button variant="outline" @click="handleUpload">
+              {{ t('localImage.reupload') }}
+            </Button>
             <Button
               v-if="Object.keys(uploadResults).length > 0"
               @click="handleApply"
             >
               {{ t('common.done') }}
-            </Button>
-            <Button variant="outline" @click="handleUpload">
-              {{ t('localImage.reupload') }}
             </Button>
           </div>
         </div>
