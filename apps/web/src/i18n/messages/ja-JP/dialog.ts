@@ -260,7 +260,7 @@ export default {
     },
     showAIToolbox: {
       label: `AI ツールバー`,
-      hint: `エディター右側に AI アシスタント、画像生成、ツールボックスを表示`,
+      hint: `アクティビティバーに AI 入口を表示し、チャット、画像生成、推敲に使う`,
     },
     imageReupload: {
       label: `画像の再アップロード`,

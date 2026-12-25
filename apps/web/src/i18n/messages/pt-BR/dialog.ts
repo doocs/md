@@ -260,7 +260,7 @@ export default {
     },
     showAIToolbox: {
       label: `Barra de AI`,
-      hint: `Mostra o assistente de AI, o gerador de imagens e a caixa de ferramentas na borda do editor`,
+      hint: `Mostra o acesso de AI na barra de atividades para chat, imagens e polimento`,
     },
     imageReupload: {
       label: `Reenvio de imagens`,

@@ -260,7 +260,7 @@ export default {
     },
     showAIToolbox: {
       label: `AI-Leiste`,
-      hint: `AI-Assistent, Bildgenerator und Werkzeugkiste am Editorrand anzeigen`,
+      hint: `AI-Einstieg in der Aktivitätsleiste für Chat, Bilder und Überarbeitung anzeigen`,
     },
     imageReupload: {
       label: `Bilder erneut hochladen`,

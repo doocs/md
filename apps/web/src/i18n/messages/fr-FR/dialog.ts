@@ -260,7 +260,7 @@ export default {
     },
     showAIToolbox: {
       label: `Barre d'outils AI`,
-      hint: `Affiche l'assistant AI, le générateur d'images et la boîte à outils au bord de l'éditeur`,
+      hint: `Affiche l'accès AI dans la barre d'activité pour le chat, les images et la reformulation`,
     },
     imageReupload: {
       label: `Retéléversement d'images`,

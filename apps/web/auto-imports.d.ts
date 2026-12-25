@@ -129,6 +129,7 @@ declare global {
   const refThrottled: typeof import('@vueuse/shared').refThrottled
   const refWithControl: typeof import('@vueuse/shared').refWithControl
   const resolveComponent: typeof import('vue').resolveComponent
+  const resolveCurrentPostId: typeof import('./src/stores/post-current').resolveCurrentPostId
   const resolveEndpointUrl: typeof import('./src/composables/useAIFetch').resolveEndpointUrl
   const scene: typeof import('./src/stores/aiVideo').scene
   const setActivePinia: typeof import('pinia').setActivePinia
@@ -223,6 +224,7 @@ declare global {
   const useEditorDocumentActions: typeof import('./src/composables/useEditorDocumentActions').useEditorDocumentActions
   const useEditorFormat: typeof import('./src/composables/useEditorFormat').useEditorFormat
   const useEditorRefresh: typeof import('./src/composables/useEditorRefresh').useEditorRefresh
+  const useEditorStatus: typeof import('./src/composables/useEditorStatus').useEditorStatus
   const useEditorStore: typeof import('./src/stores/editor').useEditorStore
   const useElementBounding: typeof import('@vueuse/core').useElementBounding
   const useElementByPoint: typeof import('@vueuse/core').useElementByPoint
@@ -320,6 +322,7 @@ declare global {
   const useScrollSync: typeof import('./src/composables/useScrollSync').useScrollSync
   const useSessionStorage: typeof import('@vueuse/core').useSessionStorage
   const useShare: typeof import('@vueuse/core').useShare
+  const useSidebarHotkey: typeof import('./src/composables/useSidebarHotkey').useSidebarHotkey
   const useSlashCommand: typeof import('./src/composables/useSlashCommand').useSlashCommand
   const useSlashMenuPosition: typeof import('./src/composables/useSlashMenuPosition').useSlashMenuPosition
   const useSlashMenuScrollHint: typeof import('./src/composables/useSlashMenuScrollHint').useSlashMenuScrollHint
@@ -421,6 +424,9 @@ declare global {
   // @ts-ignore
   export type { SyncStatus } from './src/stores/sync'
   import('./src/stores/sync')
+  // @ts-ignore
+  export type { SidebarView, RightSidebarView } from './src/stores/ui'
+  import('./src/stores/ui')
   // @ts-ignore
   export type { SlashCommandGroup, SlashCommandItem } from './src/composables/slashCommands'
   import('./src/composables/slashCommands')

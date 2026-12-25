@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import type { ViewUpdate } from '@codemirror/view'
-import type { MarkdownHeading } from '@/lib/markdown/headings'
-import { StateEffect } from '@codemirror/state'
-import { EditorView } from '@codemirror/view'
+import type { EditorView } from '@codemirror/view'
 import { ArrowUpDown, BookOpen, Clock, Columns2, Ellipsis, Eye, FileText, Keyboard, LogIn, Monitor, Moon, PenLine, Pilcrow, Share2, Smartphone, Sun, Type, User } from '@lucide/vue'
 import NotificationBell from '@/components/editor/editor-header/NotificationBell.vue'
 import FooterDocumentSwitcher from '@/components/editor/footer/FooterDocumentSwitcher.vue'
@@ -19,13 +16,13 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { useEditorStatus } from '@/composables/useEditorStatus'
 import { useSyncFooterMeta } from '@/composables/useSyncStatusMeta'
 import { formatRelativeTime } from '@/lib/format/relative-time'
 import {
   clampGoToLineValue,
   jumpToLine,
 } from '@/lib/markdown/headingNavigation'
-import { computeHeadingBreadcrumbs, extractMarkdownHeadings, rangeCanAffectHeadingStructure } from '@/lib/markdown/headings'
 import { isAccountUiEnabled } from '@/services/account/config'
 import { isShareUiEnabled } from '@/services/share/client'
 import { isSyncUiEnabled } from '@/services/sync/client'
@@ -83,10 +80,17 @@ function toggleTheme() {
   uiStore.toggleDark()
 }
 
-const cursorLine = ref(1)
-const cursorCol = ref(1)
-const selectionLength = ref(0)
-const totalLines = ref(1)
+const {
+  cursorLine,
+  cursorCol,
+  selectionLength,
+  totalLines,
+  breadcrumbs,
+  allHeadings,
+  activeHeadingLine,
+  jumpToHeading,
+  refreshCursor,
+} = useEditorStatus()
 
 const isGoToLineActive = ref(false)
 const goToLineInput = ref(``)
@@ -105,92 +109,12 @@ function goToLine() {
   const target = clampGoToLineValue(goToLineInput.value, totalLines.value)
   jumpToLine(view as EditorView, target)
   isGoToLineActive.value = false
-  updateCursorInfo(view as EditorView, { rebuildHeadings: true })
+  refreshCursor({ rebuildHeadings: true })
 }
 
 function cancelGoToLine() {
   isGoToLineActive.value = false
   editor.value?.focus()
-}
-
-const attachedViews = new WeakSet()
-
-const breadcrumbs = ref<MarkdownHeading[]>([])
-const allHeadings = ref<MarkdownHeading[]>([])
-
-function headingScanNeeded(update: ViewUpdate): boolean {
-  // A new or removed line shifts every heading below it.
-  if (update.startState.doc.lines !== update.state.doc.lines)
-    return true
-
-  let needed = false
-  update.changes.iterChanges((fromA, toA, fromB, toB) => {
-    if (needed)
-      return
-    needed = rangeCanAffectHeadingStructure(update.startState.doc, fromA, toA)
-      || rangeCanAffectHeadingStructure(update.state.doc, fromB, toB)
-  })
-  return needed
-}
-
-function updateCursorInfo(view: EditorView, options: { rebuildHeadings?: boolean } = {}) {
-  const state = view.state
-  const main = state.selection.main
-  const line = state.doc.lineAt(main.head)
-  cursorLine.value = line.number
-  cursorCol.value = main.head - line.from + 1
-  totalLines.value = state.doc.lines
-  selectionLength.value = Math.abs(main.to - main.from)
-
-  if (options.rebuildHeadings) {
-    allHeadings.value = extractMarkdownHeadings(state.doc)
-  }
-  breadcrumbs.value = computeHeadingBreadcrumbs(allHeadings.value, line.number)
-}
-
-watch(editor, (view) => {
-  if (!view || attachedViews.has(view))
-    return
-
-  attachedViews.add(view)
-
-  updateCursorInfo(view as EditorView, { rebuildHeadings: true })
-
-  const extension = EditorView.updateListener.of((update) => {
-    if (update.docChanged) {
-      updateCursorInfo(update.view, { rebuildHeadings: headingScanNeeded(update) })
-    }
-    else if (update.selectionSet) {
-      updateCursorInfo(update.view)
-    }
-  })
-
-  view.dispatch({
-    effects: StateEffect.appendConfig.of(extension),
-  })
-}, { immediate: true })
-
-watch(currentPost, () => {
-  nextTick(() => {
-    if (editor.value) {
-      updateCursorInfo(editor.value as EditorView, { rebuildHeadings: true })
-    }
-  })
-})
-
-const activeHeadingLine = computed(() => {
-  if (breadcrumbs.value.length === 0)
-    return -1
-  return breadcrumbs.value[breadcrumbs.value.length - 1].line
-})
-
-function jumpToHeading(line: number) {
-  const view = editor.value
-  if (!view)
-    return
-  jumpToLine(view as EditorView, line)
-  updateCursorInfo(view as EditorView)
-  nextTick(() => editor.value?.focus())
 }
 
 function onOutlineDismiss() {
@@ -263,7 +187,7 @@ const showDeviceToggle = computed(() => viewMode.value !== `edit` && !isMobile.v
 
 <template>
   <footer
-    class="flex select-none items-center overflow-hidden px-3 py-1 text-xs text-muted-foreground max-md:px-4 max-md:py-1.5 max-md:pb-[max(0.375rem,env(safe-area-inset-bottom,0px))]"
+    class="status-bar flex h-6 select-none items-center overflow-hidden border-t border-border px-2 text-[11px] text-muted-foreground max-md:h-auto max-md:px-3 max-md:py-1 max-md:pb-[max(0.375rem,env(safe-area-inset-bottom,0px))]"
   >
     <TooltipProvider :delay-duration="300">
       <div class="flex shrink-0 items-center gap-2 sm:gap-3">
@@ -552,3 +476,9 @@ const showDeviceToggle = computed(() => viewMode.value !== `edit` && !isMobile.v
     </TooltipProvider>
   </footer>
 </template>
+
+<style scoped>
+.status-bar {
+  background: hsl(var(--statusbar));
+}
+</style>

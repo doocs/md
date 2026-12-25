@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Copy, Loader2, Menu, Palette } from '@lucide/vue'
+import { Copy, ListTree, Loader2, Menu, Palette, PanelLeft } from '@lucide/vue'
 import { defineAsyncComponent } from 'vue'
+import AIIcon from '@/components/icons/AIIcon.vue'
 import { useEditorRefresh } from '@/composables/useEditorRefresh'
 import { delay } from '@/lib/delay'
 import { stripUnresolvedAsyncPlaceholders } from '@/lib/preview/preview-ready'
@@ -16,6 +17,7 @@ import FormatDropdown from './FormatDropdown.vue'
 import HelpDropdown from './HelpDropdown.vue'
 import InsertDropdown from './InsertDropdown.vue'
 import StyleDropdown from './StyleDropdown.vue'
+import logo from '/mpmd/logo.svg'
 
 const emit = defineEmits([`startCopy`, `endCopy`])
 const { t } = useI18n()
@@ -40,7 +42,7 @@ const { editorRefresh } = useEditorRefresh()
 const { editor } = storeToRefs(editorStore)
 const { output } = storeToRefs(renderStore)
 const { primaryColor } = storeToRefs(themeStore)
-const { isMobile, isOpenRightSlider, isShowSyncDialog, isShowAccountDialog, isShowShareDialog, isShowPdfExportDialog, isShowAboutDialog, isShowFundDialog, isShowEditorStateDialog, isShowPreferencesDialog, isShowMarkdownHelpDialog, isShowKeyboardShortcutsDialog, copyMode, copyRequest, copyRequestMode } = storeToRefs(uiStore)
+const { isMobile, isOpenRightSlider, showAIToolbox, isShowSyncDialog, isShowAccountDialog, isShowShareDialog, isShowPdfExportDialog, isShowAboutDialog, isShowFundDialog, isShowEditorStateDialog, isShowPreferencesDialog, isShowMarkdownHelpDialog, isShowKeyboardShortcutsDialog, copyMode, copyRequest, copyRequestMode } = storeToRefs(uiStore)
 
 const isCopying = ref(false)
 
@@ -240,24 +242,52 @@ watch(copyRequest, (tick) => {
 
 <template>
   <header
-    class="header-container h-15 flex flex-wrap items-center justify-between px-5 relative"
+    class="header-container flex h-9 items-center justify-between gap-2 px-2 relative"
   >
-    <div class="space-x-1 hidden md:flex">
-      <Menubar class="menubar border-0">
-        <FileDropdown />
-        <EditDropdown @copy="handleCopy" />
-        <FormatDropdown />
-        <InsertDropdown />
-        <StyleDropdown />
-        <HelpDropdown />
-      </Menubar>
+    <div class="flex min-w-0 items-center gap-1">
+      <button
+        type="button"
+        class="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground md:hidden"
+        :aria-label="t('layout.posts')"
+        @click="uiStore.setSidebarView('posts')"
+      >
+        <PanelLeft class="size-4" />
+      </button>
+      <button
+        type="button"
+        class="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground md:hidden"
+        :aria-label="t('layout.outline')"
+        @click="uiStore.setSidebarView('outline')"
+      >
+        <ListTree class="size-4" />
+      </button>
+      <button
+        v-if="showAIToolbox"
+        type="button"
+        class="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground md:hidden"
+        :aria-label="t('layout.ai')"
+        @click="uiStore.setSidebarView('ai')"
+      >
+        <AIIcon class="size-4" />
+      </button>
+      <img :src="logo" alt="" class="hidden size-4 md:block">
+      <div class="hidden md:flex">
+        <Menubar class="menubar h-7 border-0 bg-transparent p-0">
+          <FileDropdown />
+          <EditDropdown @copy="handleCopy" />
+          <FormatDropdown />
+          <InsertDropdown />
+          <StyleDropdown />
+          <HelpDropdown />
+        </Menubar>
+      </div>
     </div>
 
     <div class="md:hidden">
       <Menubar class="menubar border-0 p-0">
         <MenubarMenu>
           <MenubarTrigger
-            class="h-9 w-9 justify-center rounded-md border border-input bg-background p-0 hover:bg-accent hover:text-accent-foreground"
+            class="h-7 w-7 justify-center rounded-md p-0 hover:bg-accent hover:text-accent-foreground"
             :aria-label="t('header.menu')"
           >
             <Menu class="size-4" />
@@ -274,32 +304,32 @@ watch(copyRequest, (tick) => {
       </Menubar>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex items-center gap-1">
       <Button
-        variant="outline"
-        class="h-9 max-md:w-9 max-md:px-0"
+        variant="ghost"
+        class="h-7 max-md:w-7 max-md:px-0"
         :disabled="isCopying"
         :aria-busy="isCopying"
         :aria-label="t('menu.copyWechat')"
         :title="t('menu.copyWechat')"
         @click="copyToWeChat"
       >
-        <Loader2 v-if="isCopying" class="h-4 w-4 animate-spin md:mr-2" />
-        <Copy v-else class="h-4 w-4 md:hidden" />
-        <span class="max-md:hidden">{{ t('header.copy') }}</span>
+        <Loader2 v-if="isCopying" class="h-3.5 w-3.5 animate-spin md:mr-1.5" />
+        <Copy v-else class="h-3.5 w-3.5 md:hidden" />
+        <span class="max-md:hidden text-xs">{{ t('header.copy') }}</span>
       </Button>
 
       <PostInfo v-if="!isMobile" />
 
       <Button
-        variant="outline"
-        class="h-9 max-md:w-9 max-md:px-0"
+        variant="ghost"
+        class="h-7 max-md:w-7 max-md:px-0"
         :class="{ 'bg-accent text-accent-foreground': isOpenRightSlider }"
         :aria-label="t('header.style')"
         @click="isOpenRightSlider = !isOpenRightSlider"
       >
-        <Palette class="h-4 w-4 md:hidden" />
-        <span class="max-md:hidden">{{ t('header.style') }}</span>
+        <Palette class="h-3.5 w-3.5 md:hidden" />
+        <span class="max-md:hidden text-xs">{{ t('header.style') }}</span>
       </Button>
     </div>
   </header>
@@ -318,43 +348,30 @@ watch(copyRequest, (tick) => {
 
 <style lang="less" scoped>
 .header-container {
-  background: hsl(var(--background) / 0.95);
+  background: hsl(var(--titlebar));
   border-bottom: 1px solid hsl(var(--border));
-  backdrop-filter: blur(12px);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 50;
-
-  @media (max-width: 768px) {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
 }
 
 .menubar {
   user-select: none;
 
   :deep([data-radix-menubar-trigger]) {
-    font-size: 0.875rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    padding: 0.5rem 0.875rem;
-    border-radius: 6px;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    transition: background-color 0.15s ease, color 0.15s ease;
     position: relative;
 
     &:hover {
       background: hsl(var(--accent) / 0.8);
       color: hsl(var(--accent-foreground));
-      transform: translateY(-1px);
     }
 
     &[data-state='open'] {
       background: hsl(var(--accent));
       color: hsl(var(--accent-foreground));
-      box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
-    }
-
-    &:active {
-      transform: translateY(0);
     }
   }
 

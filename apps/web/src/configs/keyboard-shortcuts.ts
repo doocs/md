@@ -22,6 +22,7 @@ export function buildKeyboardShortcutCategories(): ShortcutCategory[] {
       items: [
         { label: t(`menu.commandPalette`), keys: mod(shiftSign, `.`) },
         { label: t(`menu.preferences`), keys: mod(`,`) },
+        { label: t(`keyboard.toggleSidebar`), keys: mod(shiftSign, `B`) },
         { label: t(`keyboard.slashCommand`), keys: [`/`] },
         { label: t(`keyboard.closeSearchPanel`), keys: [`Esc`] },
       ],

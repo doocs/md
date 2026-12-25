@@ -581,7 +581,7 @@ onBeforeMount(() => {
   <div v-bind="$attrs">
     <Dialog v-model:open="dialogVisible" @update:open="onUpdate">
       <DialogTrigger as-child>
-        <Button v-if="!isMobile" variant="outline" class="h-9">
+        <Button v-if="!isMobile" variant="ghost" class="h-7 px-2 text-xs">
           {{ t('postInfo.publish') }}
         </Button>
       </DialogTrigger>

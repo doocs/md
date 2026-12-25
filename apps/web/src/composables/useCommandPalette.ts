@@ -123,6 +123,31 @@ export function useCommandPalette() {
         action: () => { uiStore.isOpenFolderPanel = !uiStore.isOpenFolderPanel },
       },
       {
+        id: `toggle-sidebar`,
+        label: t(`keyboard.toggleSidebar`),
+        group: t(`commandPalette.group.panel`),
+        keywords: [`侧边栏`, `sidebar`, `折叠`],
+        shortcut: [ctrlSign, shiftSign, `B`],
+        action: () => { uiStore.toggleSidebar() },
+      },
+      {
+        id: `open-outline-sidebar`,
+        label: t(`layout.outline`),
+        group: t(`commandPalette.group.panel`),
+        keywords: [`大纲`, `目录`, `outline`, `toc`],
+        action: () => { uiStore.setSidebarView(`outline`) },
+      },
+      {
+        id: `open-ai-sidebar`,
+        label: t(`layout.ai`),
+        group: t(`commandPalette.group.panel`),
+        keywords: [`ai`, `助手`, `对话`],
+        action: () => {
+          if (uiStore.showAIToolbox)
+            uiStore.setSidebarView(`ai`)
+        },
+      },
+      {
         id: `open-css-editor`,
         label: t(`menu.customCss`),
         group: t(`commandPalette.group.panel`),

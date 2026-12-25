@@ -260,7 +260,7 @@ export default {
     },
     showAIToolbox: {
       label: `AI 工具栏`,
-      hint: `在编辑区右侧显示 AI 助手、生图和工具箱`,
+      hint: `在活动栏显示 AI 入口，用于助手、生图和润色`,
     },
     imageReupload: {
       label: `图片转存`,
