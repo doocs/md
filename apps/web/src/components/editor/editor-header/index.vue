@@ -3,6 +3,7 @@ import { Copy, Loader2, Menu, Palette } from '@lucide/vue'
 import { defineAsyncComponent } from 'vue'
 import { useEditorRefresh } from '@/composables/useEditorRefresh'
 import { delay } from '@/lib/delay'
+import { stripUnresolvedAsyncPlaceholders } from '@/lib/preview/preview-ready'
 import { generatePureHTML, processClipboardContent } from '@/services/export'
 import { useEditorStore } from '@/stores/editor'
 import { useExportStore } from '@/stores/export'
@@ -117,99 +118,107 @@ async function copy() {
 
   emit(`startCopy`)
 
-  setTimeout(() => {
-    nextTick(async () => {
+  await nextTick()
+
+  try {
+    let processedClipboardContent: {
+      html: string
+      plainText: string
+      hasPendingAsyncContent: boolean
+    }
+
+    try {
+      processedClipboardContent = await processClipboardContent(primaryColor.value)
+    }
+    catch (error) {
+      toast.error(t(`toast.processHtmlFailed`, { message: normalizeErrorMessage(error) }))
+      editorRefresh()
+      return
+    }
+
+    const clipboardDiv = document.getElementById(`output`)
+
+    if (!clipboardDiv) {
+      toast.error(t(`toast.outputAreaMissing`))
+      editorRefresh()
+      return
+    }
+
+    clipboardDiv.focus()
+    window.getSelection()?.removeAllRanges()
+
+    const temp = processedClipboardContent.html
+
+    if (copyMode.value === `txt`) {
       try {
-        let processedClipboardContent: {
-          html: string
-          plainText: string
-          hasPendingAsyncContent: boolean
+        if (typeof ClipboardItem === `undefined`) {
+          throw new TypeError(`ClipboardItem is not supported in this browser.`)
         }
 
-        try {
-          processedClipboardContent = await processClipboardContent(primaryColor.value)
-        }
-        catch (error) {
-          toast.error(t(`toast.processHtmlFailed`, { message: normalizeErrorMessage(error) }))
-          editorRefresh()
-          return
-        }
+        const clipboardItem = new ClipboardItem({
+          'text/html': new Blob([temp], { type: `text/html` }),
+          'text/plain': new Blob([processedClipboardContent.plainText], { type: `text/plain` }),
+        })
 
-        if (processedClipboardContent.hasPendingAsyncContent) {
-          toast.warning(t(`toast.asyncContentPending`))
-        }
-
-        const clipboardDiv = document.getElementById(`output`)
-
-        if (!clipboardDiv) {
-          toast.error(t(`toast.outputAreaMissing`))
-          editorRefresh()
-          return
-        }
-
-        clipboardDiv.focus()
-        window.getSelection()?.removeAllRanges()
-
-        const temp = processedClipboardContent.html
-
-        if (copyMode.value === `txt`) {
-          try {
-            if (typeof ClipboardItem === `undefined`) {
-              throw new TypeError(`ClipboardItem is not supported in this browser.`)
-            }
-
-            const clipboardItem = new ClipboardItem({
-              'text/html': new Blob([temp], { type: `text/html` }),
-              'text/plain': new Blob([processedClipboardContent.plainText], { type: `text/plain` }),
-            })
-
-            await writeClipboardItems([clipboardItem])
-          }
-          catch (error) {
-            const fallbackSucceeded = fallbackCopyUsingExecCommand(temp)
-            if (!fallbackSucceeded) {
-              window.getSelection()?.removeAllRanges()
-              editorRefresh()
-              toast.error(t(`toast.copyFailedContactDev`, { message: normalizeErrorMessage(error) }))
-              return
-            }
-          }
-        }
-
-        if (copyMode.value === `html`) {
-          await copyContent(temp)
-        }
-        else if (copyMode.value === `html-without-style`) {
-          await copyContent(await generatePureHTML(editor.value!.state.doc.toString()))
-        }
-        else if (copyMode.value === `html-and-style`) {
-          await copyContent(exportStore.editorContent2HTML())
-        }
-
-        toast.success(
-          copyMode.value === `html`
-            ? t(`toast.copiedHtml`)
-            : t(`toast.copiedRendered`),
-        )
-        window.dispatchEvent(
-          new CustomEvent(`copyToMp`, {
-            detail: {
-              content: output.value,
-            },
-          }),
-        )
-        editorRefresh()
+        await writeClipboardItems([clipboardItem])
       }
       catch (error) {
-        toast.error(t(`toast.copyFailed`, { message: normalizeErrorMessage(error) }))
-        editorRefresh()
+        const fallbackSucceeded = fallbackCopyUsingExecCommand(temp)
+        if (!fallbackSucceeded) {
+          window.getSelection()?.removeAllRanges()
+          editorRefresh()
+          toast.error(t(`toast.copyFailedContactDev`, { message: normalizeErrorMessage(error) }))
+          return
+        }
       }
-      finally {
-        emit(`endCopy`)
-        isCopying.value = false
+    }
+
+    if (copyMode.value === `html`) {
+      await copyContent(temp)
+    }
+    else if (copyMode.value === `html-without-style`) {
+      await copyContent(await generatePureHTML(editor.value!.state.doc.toString()))
+    }
+    else if (copyMode.value === `html-and-style`) {
+      const html = exportStore.editorContent2HTML()
+      if (processedClipboardContent.hasPendingAsyncContent) {
+        const wrapper = document.createElement(`div`)
+        wrapper.innerHTML = html
+        stripUnresolvedAsyncPlaceholders(wrapper)
+        await copyContent(wrapper.innerHTML)
       }
-    })
-  }, 350)
+      else {
+        await copyContent(html)
+      }
+    }
+
+    if (processedClipboardContent.hasPendingAsyncContent) {
+      toast.warning(t(`toast.asyncContentPending`))
+    }
+    else {
+      toast.success(
+        copyMode.value === `txt`
+          ? t(`toast.copiedRendered`)
+          : t(`toast.copiedHtml`),
+      )
+    }
+    window.dispatchEvent(
+      new CustomEvent(`copyToMp`, {
+        detail: {
+          content: output.value,
+        },
+      }),
+    )
+    editorRefresh()
+  }
+  catch (error) {
+    toast.error(t(`toast.copyFailed`, { message: normalizeErrorMessage(error) }))
+    editorRefresh()
+  }
+  finally {
+    emit(`endCopy`)
+    isCopying.value = false
+  }
 }
 
 function handleCopy(mode: string) {
@@ -270,7 +279,8 @@ watch(copyRequest, (tick) => {
         class="h-9 max-md:w-9 max-md:px-0"
         :disabled="isCopying"
         :aria-busy="isCopying"
-        :aria-label="t('header.copy')"
+        :aria-label="t('menu.copyWechat')"
+        :title="t('menu.copyWechat')"
         @click="copyToWeChat"
       >
         <Loader2 v-if="isCopying" class="h-4 w-4 animate-spin md:mr-2" />

@@ -97,7 +97,7 @@ function cancelForm() {
   isShowForm.value = false
 }
 
-function applyTemplate(template: Template) {
+function applyTemplateNow(template: Template) {
   const currentPost = postStore.currentPost
   if (currentPost) {
     postStore.updatePostContent(currentPost.id, template.content)
@@ -109,6 +109,21 @@ function applyTemplate(template: Template) {
     toast.success(t('template.applied', { name: template.name }))
   }
   toggleShowTemplateDialog(false)
+}
+
+function applyTemplate(template: Template) {
+  const current = editorStore.getContent()
+  if (!current.trim() || current === template.content) {
+    applyTemplateNow(template)
+    return
+  }
+
+  confirmStore.confirm({
+    title: t('confirm.tip'),
+    description: t('confirm.applyTemplate', { name: template.name }),
+    destructive: true,
+    onConfirm: () => applyTemplateNow(template),
+  })
 }
 
 function insertTemplate(template: Template) {

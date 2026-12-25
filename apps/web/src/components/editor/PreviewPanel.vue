@@ -173,7 +173,7 @@ defineExpose({
   height: 100%;
   text-align: center;
   color: hsl(var(--foreground));
-  background-color: hsl(var(--background));
+  background-color: hsl(var(--background) / 0.92);
 
   .loading-mask-box {
     position: sticky;

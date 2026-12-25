@@ -202,6 +202,9 @@ export default {
     cancelShare: `Cancel share for "{title}"?`,
     restoreVersion: `This will replace the current content with this version. Continue?`,
     deleteCssScheme: `Delete {count} selected scheme(s)?`,
+    clearContent: `This will clear the current article. Continue?`,
+    resetContent: `This will restore the sample article. Continue?`,
+    applyTemplate: `Apply template "{name}" and replace all current content?`,
   },
   styleOptions: {
     theme: {
