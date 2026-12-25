@@ -256,10 +256,11 @@ watch(copyRequest, (tick) => {
     <div class="md:hidden">
       <Menubar class="menubar border-0 p-0">
         <MenubarMenu>
-          <MenubarTrigger class="p-0" :aria-label="t('header.menu')">
-            <Button variant="outline" class="h-9 w-9 p-0" tabindex="-1" aria-hidden="true">
-              <Menu class="size-4" />
-            </Button>
+          <MenubarTrigger
+            class="h-9 w-9 justify-center rounded-md border border-input bg-background p-0 hover:bg-accent hover:text-accent-foreground"
+            :aria-label="t('header.menu')"
+          >
+            <Menu class="size-4" />
           </MenubarTrigger>
           <MenubarContent align="start">
             <FileDropdown :as-sub="true" />
@@ -418,8 +419,7 @@ kbd {
     width: 100%;
 
     > * {
-      width: 100%;
-      justify-content: flex-start;
+      justify-content: center;
     }
   }
 }
