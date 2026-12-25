@@ -40,7 +40,7 @@ const { editorRefresh } = useEditorRefresh()
 const { editor } = storeToRefs(editorStore)
 const { output } = storeToRefs(renderStore)
 const { primaryColor } = storeToRefs(themeStore)
-const { isOpenRightSlider, isShowSyncDialog, isShowAccountDialog, isShowShareDialog, isShowPdfExportDialog, isShowAboutDialog, isShowFundDialog, isShowEditorStateDialog, isShowPreferencesDialog, isShowMarkdownHelpDialog, isShowKeyboardShortcutsDialog, copyMode, copyRequest, copyRequestMode } = storeToRefs(uiStore)
+const { isMobile, isOpenRightSlider, isShowSyncDialog, isShowAccountDialog, isShowShareDialog, isShowPdfExportDialog, isShowAboutDialog, isShowFundDialog, isShowEditorStateDialog, isShowPreferencesDialog, isShowMarkdownHelpDialog, isShowKeyboardShortcutsDialog, copyMode, copyRequest, copyRequestMode } = storeToRefs(uiStore)
 
 const isCopying = ref(false)
 
@@ -288,7 +288,7 @@ watch(copyRequest, (tick) => {
         <span class="max-md:hidden">{{ t('header.copy') }}</span>
       </Button>
 
-      <PostInfo />
+      <PostInfo v-if="!isMobile" />
 
       <Button
         variant="outline"

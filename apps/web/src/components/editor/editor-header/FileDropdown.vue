@@ -146,11 +146,6 @@ function exportEditorContent2PDF() {
         {{ t('menu.contentManage') }}
       </MenubarItem>
 
-      <MenubarItem @click="toggleShowPublishDialog(true)">
-        <Send class="mr-2 size-4" />
-        {{ t('postInfo.publish') }}
-      </MenubarItem>
-
       <template v-if="showSyncUi || showShareUi">
         <MenubarSeparator />
         <MenubarItem v-if="showSyncUi" @click="toggleShowSyncDialog(true)">

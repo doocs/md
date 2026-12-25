@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Post, PostAccount } from '@md/shared/types'
-import { Check, ChevronDown, ChevronRight, Info, Loader2, Minus, Send } from '@lucide/vue'
+import { Check, ChevronDown, ChevronRight, Info, Loader2, Minus } from '@lucide/vue'
 import { Primitive } from 'reka-ui'
 import { Checkbox } from '@/components/ui/checkbox'
 import { accountHandle, isSignedInAccount } from '@/lib/post/account-label'
@@ -21,7 +21,7 @@ const renderStore = useRenderStore()
 const { output } = storeToRefs(renderStore)
 
 const uiStore = useUIStore()
-const { isShowPublishDialog } = storeToRefs(uiStore)
+const { isMobile, isShowPublishDialog } = storeToRefs(uiStore)
 
 // COSE has no Firefox listing yet, so only Chromium-based browsers can install it from a store.
 const EXTENSION_STORE_URLS = {
@@ -428,6 +428,13 @@ watch(isShowPublishDialog, (open) => {
   dialogVisible.value = open
 })
 
+watch(isMobile, (mobile) => {
+  if (!mobile)
+    return
+  dialogVisible.value = false
+  isShowPublishDialog.value = false
+})
+
 function getPlatformUrl(type: string): string {
   const urls: Record<string, string> = {
     csdn: 'https://blog.csdn.net',
@@ -574,13 +581,8 @@ onBeforeMount(() => {
   <div v-bind="$attrs">
     <Dialog v-model:open="dialogVisible" @update:open="onUpdate">
       <DialogTrigger>
-        <Button
-          variant="outline"
-          class="h-9 max-md:w-9 max-md:px-0"
-          :aria-label="t('postInfo.publish')"
-        >
-          <Send class="h-4 w-4 md:hidden" />
-          <span class="max-md:hidden">{{ t('postInfo.publish') }}</span>
+        <Button v-if="!isMobile" variant="outline" class="h-9">
+          {{ t('postInfo.publish') }}
         </Button>
       </DialogTrigger>
       <DialogContent

@@ -137,13 +137,6 @@ export function useCommandPalette() {
         action: () => { uiStore.toggleShowImportMdDialog(true) },
       },
       {
-        id: `publish-article`,
-        label: t(`postInfo.publish`),
-        group: t(`commandPalette.group.file`),
-        keywords: [`发布`, `publish`, `同步`, `平台`],
-        action: () => { uiStore.toggleShowPublishDialog(true) },
-      },
-      {
         id: `template-dialog`,
         label: t(`menu.templateManage`),
         group: t(`commandPalette.group.file`),
@@ -276,6 +269,16 @@ export function useCommandPalette() {
         group: t(`commandPalette.group.cloud`),
         keywords: [`分享`, `share`, `预览`],
         action: () => uiStore.openShareDialog(),
+      })
+    }
+
+    if (!uiStore.isMobile) {
+      commands.push({
+        id: `publish-article`,
+        label: t(`postInfo.publish`),
+        group: t(`commandPalette.group.file`),
+        keywords: [`发布`, `publish`, `同步`, `平台`],
+        action: () => { uiStore.toggleShowPublishDialog(true) },
       })
     }
 
