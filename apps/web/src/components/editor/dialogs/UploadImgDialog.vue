@@ -92,6 +92,14 @@ function emitUploads(file: File) {
   }
   emit(`uploadImage`, file, cleanup, true)
 }
+
+function onTabScroll(e: WheelEvent) {
+  if (e.deltaY !== 0) {
+    e.preventDefault()
+    const target = e.currentTarget as HTMLElement
+    target.scrollLeft += e.deltaY
+  }
+}
 </script>
 
 <template>
@@ -104,7 +112,10 @@ function emitUploads(file: File) {
         </DialogDescription>
       </DialogHeader>
       <Tabs v-model="activeName" class="w-full md:w-full flex flex-col flex-1 overflow-hidden">
-        <TabsList class="flex h-auto w-full flex-wrap justify-start gap-1">
+        <TabsList
+          class="flex w-full justify-start overflow-x-auto flex-nowrap gap-1 pb-1 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          @wheel="onTabScroll"
+        >
           <TabsTrigger value="upload" class="text-xs md:text-sm whitespace-nowrap">
             {{ t('upload.selectUpload') }}
           </TabsTrigger>
