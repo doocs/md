@@ -1,4 +1,10 @@
 export default {
+  sidebar: {
+    posts: `記事`,
+    folder: `フォルダ`,
+    resizeSidebar: `サイドバーの幅を調整`,
+    resizeInspector: `インスペクターの幅を調整`,
+  },
   footer: {
     loginAccount: `ログイン`,
     accountWithLogin: `アカウント {'@'}{login}`,
@@ -93,6 +99,11 @@ export default {
     insertTable: `表を挿入`,
     insertFormula: `数式を挿入`,
     insertComponent: `コンポーネントを挿入`,
+    toggleSidebar: `左サイドバーを切替`,
+    toggleInspector: `右インスペクターを切替`,
+    inspectorStyle: `スタイルタブに切替`,
+    inspectorCss: `CSS タブに切替`,
+    inspectorEmoji: `スタンプタブに切替`,
   },
   slash: {
     group: {

@@ -1,4 +1,10 @@
 export default {
+  sidebar: {
+    posts: `Artigos`,
+    folder: `Pasta`,
+    resizeSidebar: `Redimensionar barra lateral`,
+    resizeInspector: `Redimensionar inspetor`,
+  },
   footer: {
     loginAccount: `Entrar`,
     accountWithLogin: `Conta {'@'}{login}`,
@@ -93,6 +99,11 @@ export default {
     insertTable: `Inserir tabela`,
     insertFormula: `Inserir fórmula`,
     insertComponent: `Inserir componente`,
+    toggleSidebar: `Alternar barra lateral esquerda`,
+    toggleInspector: `Alternar inspetor direito`,
+    inspectorStyle: `Ir para a aba Estilo`,
+    inspectorCss: `Ir para a aba CSS`,
+    inspectorEmoji: `Ir para a aba Emoji`,
   },
   slash: {
     group: {

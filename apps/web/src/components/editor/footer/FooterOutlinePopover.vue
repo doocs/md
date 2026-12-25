@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { MarkdownHeading } from '@/lib/markdown/headings'
 import { ChevronRight, ListTree } from '@lucide/vue'
+import OutlineList from '@/components/editor/OutlineList.vue'
 import {
   Popover,
   PopoverContent,
@@ -11,12 +12,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import {
-  findOutlineFocusIndex,
-  moveOutlineFocusIndex,
-} from '@/lib/markdown/headingNavigation'
 
-const props = defineProps<{
+defineProps<{
   breadcrumbs: MarkdownHeading[]
   headings: MarkdownHeading[]
   activeHeadingLine: number
@@ -29,78 +26,23 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const isOutlineOpen = ref(false)
-const outlineScrollRef = ref<HTMLElement | null>(null)
-const outlineFocusIndex = ref(-1)
-
-function getOutlineLevelClass(level: number) {
-  if (level === 1)
-    return `font-semibold text-foreground`
-  if (level === 2)
-    return `font-medium text-foreground/90`
-  return `text-muted-foreground`
-}
+const outlineListRef = ref<InstanceType<typeof OutlineList> | null>(null)
 
 function jumpToHeadingAndClose(line: number) {
   emit(`jump`, line)
   isOutlineOpen.value = false
 }
 
-function syncOutlineFocusIndex() {
-  outlineFocusIndex.value = findOutlineFocusIndex(props.headings, props.activeHeadingLine)
-}
-
-function scrollOutlineFocusIntoView() {
-  nextTick(() => {
-    const container = outlineScrollRef.value
-    if (!container || outlineFocusIndex.value < 0)
-      return
-    const el = container.querySelector(`[data-outline-index="${outlineFocusIndex.value}"]`)
-    el?.scrollIntoView({ block: `nearest` })
-  })
+function dismissOutline() {
+  isOutlineOpen.value = false
+  emit(`dismiss`)
 }
 
 watch(isOutlineOpen, (open) => {
-  if (open) {
-    syncOutlineFocusIndex()
-    nextTick(() => {
-      outlineScrollRef.value?.focus()
-      const el = outlineScrollRef.value?.querySelector(`[data-outline-index="${outlineFocusIndex.value}"]`)
-        ?? outlineScrollRef.value?.querySelector(`[data-active="true"]`)
-      el?.scrollIntoView({ block: `nearest` })
-    })
-  }
+  if (!open)
+    return
+  nextTick(() => outlineListRef.value?.focus())
 })
-
-function handleOutlineKeydown(event: KeyboardEvent) {
-  if (props.headings.length === 0)
-    return
-
-  const key = event.key
-  if (key === `Escape`) {
-    isOutlineOpen.value = false
-    event.preventDefault()
-    emit(`dismiss`)
-    return
-  }
-
-  if (key === `Enter`) {
-    const item = props.headings[outlineFocusIndex.value]
-    if (item)
-      jumpToHeadingAndClose(item.line)
-    event.preventDefault()
-    return
-  }
-
-  if (key === `ArrowUp` || key === `ArrowDown` || key === `Home` || key === `End`) {
-    outlineFocusIndex.value = moveOutlineFocusIndex(
-      props.headings,
-      outlineFocusIndex.value,
-      key,
-    )
-    scrollOutlineFocusIntoView()
-    event.preventDefault()
-  }
-}
 </script>
 
 <template>
@@ -139,41 +81,18 @@ function handleOutlineKeydown(event: KeyboardEvent) {
         <span class="text-xs font-medium tracking-wide text-muted-foreground">{{ t('footer.outline') }}</span>
         <span class="text-[10px] tabular-nums text-muted-foreground/50">{{ t('footer.headingCount', { count: headings.length }) }}</span>
       </div>
-      <div
-        ref="outlineScrollRef"
-        tabindex="-1"
-        class="max-h-72 overflow-y-auto overflow-x-hidden py-1 outline-none"
-        @keydown.stop="handleOutlineKeydown"
-      >
-        <template v-if="headings.length > 0">
-          <button
-            v-for="(item, index) in headings"
-            :key="item.line"
-            :data-outline-index="index"
-            :data-active="activeHeadingLine === item.line"
-            class="group flex w-full items-start px-2 py-1 text-left text-[13px] transition-colors hover:bg-accent"
-            :class="[
-              activeHeadingLine === item.line ? 'bg-accent/60' : '',
-              outlineFocusIndex === index ? 'bg-accent/40 ring-1 ring-primary/30' : '',
-            ]"
-            :style="{ paddingLeft: `${8 + (item.level - 1) * 16}px` }"
-            @click="jumpToHeadingAndClose(item.line)"
-          >
-            <span
-              class="mr-2 mt-[7px] inline-block size-1 shrink-0 rounded-full bg-current transition-opacity"
-              :class="activeHeadingLine === item.line ? 'opacity-80' : item.level <= 2 ? 'opacity-40' : 'opacity-20'"
-            />
-            <span
-              class="line-clamp-1 leading-relaxed"
-              :class="getOutlineLevelClass(item.level)"
-            >
-              {{ item.title }}
-            </span>
-          </button>
-        </template>
-        <div v-else class="px-3 py-8 text-center text-xs text-muted-foreground">
-          {{ t('footer.noHeadings') }}
-        </div>
+      <OutlineList
+        v-if="headings.length > 0"
+        ref="outlineListRef"
+        :headings="headings"
+        :active-heading-line="activeHeadingLine"
+        :clamp-lines="1"
+        class="max-h-72"
+        @select="jumpToHeadingAndClose"
+        @dismiss="dismissOutline"
+      />
+      <div v-else class="px-3 py-8 text-center text-xs text-muted-foreground">
+        {{ t('footer.noHeadings') }}
       </div>
     </PopoverContent>
   </Popover>

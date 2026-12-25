@@ -3,6 +3,17 @@ import { DEFAULT_PDF_EXPORT_OPTIONS, normalizePdfExportOptions } from '@/service
 import { store } from '@/storage'
 import { addPrefix } from '@/storage/prefix'
 
+export type InspectorTab = 'style' | 'css' | 'emoji'
+export type SidebarTab = 'posts' | 'folder' | 'outline' | 'search'
+
+export const SIDEBAR_DEFAULT_WIDTH = 232
+export const SIDEBAR_MIN_WIDTH = 200
+export const SIDEBAR_MAX_WIDTH = 420
+export const INSPECTOR_DEFAULT_WIDTH = 280
+export const INSPECTOR_MIN_WIDTH = 240
+export const INSPECTOR_MAX_WIDTH = 480
+export const WORKBENCH_MIN_MAIN_WIDTH = 480
+
 /** Global UI state: dark mode, sidebars, dialogs, view mode, etc. */
 export const useUIStore = defineStore(`ui`, () => {
   const isDark = useDark()
@@ -14,15 +25,156 @@ export const useUIStore = defineStore(`ui`, () => {
   const hasShownAIToolboxHint = store.reactive(`hasShownAIToolboxHint`, false)
 
   const isOpenRightSlider = store.reactive(addPrefix(`is_open_right_slider`), false)
+  const isShowCssEditor = store.reactive(`isShowCssEditor`, false)
+  const isOpenEmojiManager = store.reactive(addPrefix(`is_open_emoji_manager`), false)
+  const activeInspectorTab = store.reactive<InspectorTab>(addPrefix(`active_inspector_tab`), `style`)
 
   const isOpenPostSlider = store.reactive(addPrefix(`is_open_post_slider`), false)
-
   const isOpenFolderPanel = store.reactive(addPrefix(`is_open_folder_panel`), false)
-
-  const isOpenEmojiManager = store.reactive(addPrefix(`is_open_emoji_manager`), false)
-  const toggleShowEmojiManager = useToggle(isOpenEmojiManager)
+  const isOpenSidebar = store.reactive(addPrefix(`is_open_sidebar`), false)
+  const activeSidebarTab = store.reactive<SidebarTab>(addPrefix(`active_sidebar_tab`), `posts`)
+  const sidebarWidth = store.reactive(addPrefix(`sidebar_width`), SIDEBAR_DEFAULT_WIDTH)
+  const inspectorWidth = store.reactive(addPrefix(`inspector_width`), INSPECTOR_DEFAULT_WIDTH)
 
   const isMobile = store.reactive(`isMobile`, false)
+
+  let inspectorSyncing = false
+
+  function applyInspectorTab(tab: InspectorTab | null) {
+    inspectorSyncing = true
+    try {
+      if (tab)
+        activeInspectorTab.value = tab
+      isOpenRightSlider.value = tab === `style`
+      isShowCssEditor.value = tab === `css`
+      isOpenEmojiManager.value = tab === `emoji`
+    }
+    finally {
+      inspectorSyncing = false
+    }
+  }
+
+  // Legacy flags stay in sync so existing entry points (menus, dialogs, mobile drawers)
+  // open the matching inspector tab without extra wiring.
+  if (isShowCssEditor.value)
+    applyInspectorTab(`css`)
+  else if (isOpenEmojiManager.value)
+    applyInspectorTab(`emoji`)
+  else if (isOpenRightSlider.value)
+    applyInspectorTab(`style`)
+
+  watch(isOpenRightSlider, (open) => {
+    if (inspectorSyncing || !open)
+      return
+    applyInspectorTab(`style`)
+  }, { flush: `sync` })
+
+  watch(isShowCssEditor, (open) => {
+    if (inspectorSyncing || !open)
+      return
+    applyInspectorTab(`css`)
+  }, { flush: `sync` })
+
+  watch(isOpenEmojiManager, (open) => {
+    if (inspectorSyncing || !open)
+      return
+    applyInspectorTab(`emoji`)
+  }, { flush: `sync` })
+
+  const isOpenInspector = computed(() =>
+    isOpenRightSlider.value || isShowCssEditor.value || isOpenEmojiManager.value,
+  )
+
+  function openInspectorTab(tab: InspectorTab) {
+    applyInspectorTab(tab)
+  }
+
+  function closeInspector() {
+    applyInspectorTab(null)
+  }
+
+  function toggleInspector(tab?: InspectorTab) {
+    if (tab) {
+      if (isOpenInspector.value && activeInspectorTab.value === tab)
+        closeInspector()
+      else
+        openInspectorTab(tab)
+      return
+    }
+    if (isOpenInspector.value)
+      closeInspector()
+    else
+      openInspectorTab(activeInspectorTab.value)
+  }
+
+  function toggleShowCssEditor() {
+    toggleInspector(`css`)
+  }
+
+  function toggleShowEmojiManager() {
+    toggleInspector(`emoji`)
+  }
+
+  let sidebarSyncing = false
+
+  function applySidebarState(open: boolean, tab: SidebarTab) {
+    sidebarSyncing = true
+    try {
+      isOpenSidebar.value = open
+      activeSidebarTab.value = tab
+      isOpenPostSlider.value = open && (tab === `posts` || tab === `search`)
+      isOpenFolderPanel.value = open && tab === `folder`
+    }
+    finally {
+      sidebarSyncing = false
+    }
+  }
+
+  if (isOpenPostSlider.value) {
+    applySidebarState(true, activeSidebarTab.value === `search` ? `search` : `posts`)
+  }
+  else if (isOpenFolderPanel.value) {
+    applySidebarState(true, `folder`)
+  }
+  else if (isOpenSidebar.value && activeSidebarTab.value !== `outline`) {
+    applySidebarState(false, activeSidebarTab.value)
+  }
+
+  watch([isOpenPostSlider, isOpenFolderPanel], ([postOpen, folderOpen]) => {
+    if (sidebarSyncing)
+      return
+    if (postOpen) {
+      applySidebarState(true, activeSidebarTab.value === `search` ? `search` : `posts`)
+    }
+    else if (folderOpen) {
+      applySidebarState(true, `folder`)
+    }
+    else if (isOpenSidebar.value && [`posts`, `search`, `folder`].includes(activeSidebarTab.value)) {
+      applySidebarState(false, activeSidebarTab.value)
+    }
+  }, { flush: `sync` })
+
+  function openSidebarTab(tab: SidebarTab) {
+    applySidebarState(true, tab)
+  }
+
+  function closeSidebar() {
+    applySidebarState(false, activeSidebarTab.value)
+  }
+
+  function toggleSidebar(tab?: SidebarTab) {
+    if (tab) {
+      if (isOpenSidebar.value && activeSidebarTab.value === tab)
+        closeSidebar()
+      else
+        openSidebarTab(tab)
+      return
+    }
+    if (isOpenSidebar.value)
+      closeSidebar()
+    else
+      openSidebarTab(activeSidebarTab.value)
+  }
 
   // viewMode: edit | split | preview
   const viewMode = store.reactive<'edit' | 'split' | 'preview'>(`viewMode`, `split`)
@@ -56,9 +208,6 @@ export const useUIStore = defineStore(`ui`, () => {
     copyRequestMode.value = mode
     copyRequest.value += 1
   }
-
-  const isShowCssEditor = store.reactive(`isShowCssEditor`, false)
-  const toggleShowCssEditor = useToggle(isShowCssEditor)
 
   const isShowTableEditDialog = ref(false)
 
@@ -272,12 +421,24 @@ export const useUIStore = defineStore(`ui`, () => {
     showAIToolbox,
     hasShownAIToolboxHint,
     isOpenRightSlider,
+    isOpenInspector,
+    activeInspectorTab,
     isOpenPostSlider,
     isMobile,
     viewMode,
     previewDevice,
     isOpenFolderPanel,
     isOpenEmojiManager,
+    isOpenSidebar,
+    activeSidebarTab,
+    sidebarWidth,
+    inspectorWidth,
+    openSidebarTab,
+    closeSidebar,
+    toggleSidebar,
+    openInspectorTab,
+    closeInspector,
+    toggleInspector,
     enableImageReupload,
     enableScrollSync,
     copyMode,

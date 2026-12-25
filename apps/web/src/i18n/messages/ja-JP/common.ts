@@ -177,6 +177,8 @@ export default {
     copy: `コピー`,
     style: `スタイル`,
     emoji: `スタンプ`,
+    toggleSidebar: `左サイドバーを切替`,
+    toggleInspector: `右インスペクターを切替`,
   },
   toast: {
     copiedMarkdown: `Markdown ソースをクリップボードにコピーしました。`,

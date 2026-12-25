@@ -16,6 +16,12 @@ import { useRenderStore } from '@/stores/render'
 import { useThemeStore } from '@/stores/theme'
 import { useUIStore } from '@/stores/ui'
 
+const props = withDefaults(defineProps<{
+  embedded?: boolean
+}>(), {
+  embedded: false,
+})
+
 const { t } = useI18n()
 const confirmStore = useConfirmStore()
 const cssEditorStore = useCssEditorStore()
@@ -481,6 +487,7 @@ function exportCurrentTheme() {
         </DropdownMenu>
 
         <button
+          v-if="!props.embedded"
           type="button"
           class="inline-flex items-center justify-center size-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors duration-150"
           :title="t('common.close')"

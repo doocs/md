@@ -177,6 +177,8 @@ export default {
     copy: `複製`,
     style: `樣式`,
     emoji: `表情`,
+    toggleSidebar: `切換左側邊欄`,
+    toggleInspector: `切換右側檢查器`,
   },
   toast: {
     copiedMarkdown: `已複製 Markdown 原始碼到剪貼簿。`,

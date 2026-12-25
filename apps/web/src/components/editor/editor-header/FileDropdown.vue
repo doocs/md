@@ -20,7 +20,6 @@ const editorStore = useEditorStore()
 const exportStore = useExportStore()
 const uiStore = useUIStore()
 
-const { isOpenPostSlider, isOpenFolderPanel } = storeToRefs(uiStore)
 const { toggleShowTemplateDialog, toggleShowImportMdDialog, toggleShowSyncDialog, toggleShowEditorStateDialog, toggleShowPreferencesDialog, openShareDialog, openPdfExportDialog } = uiStore
 const showSyncUi = isSyncUiEnabled()
 const showShareUi = isShareUiEnabled()
@@ -68,7 +67,7 @@ function exportEditorContent2PDF() {
       {{ t('menu.file') }}
     </MenubarSubTrigger>
     <MenubarSubContent class="min-w-56">
-      <MenubarItem @click="isOpenFolderPanel = !isOpenFolderPanel">
+      <MenubarItem @click="uiStore.toggleSidebar('folder')">
         <FolderOpen class="mr-2 size-4" />
         {{ t('menu.localFolder') }}
       </MenubarItem>
@@ -141,7 +140,7 @@ function exportEditorContent2PDF() {
         {{ t('menu.templateManage') }}
       </MenubarItem>
 
-      <MenubarItem @click="isOpenPostSlider = !isOpenPostSlider">
+      <MenubarItem @click="uiStore.toggleSidebar('posts')">
         <FolderKanban class="mr-2 size-4" />
         {{ t('menu.contentManage') }}
       </MenubarItem>
@@ -177,7 +176,7 @@ function exportEditorContent2PDF() {
       {{ t('menu.file') }}
     </MenubarTrigger>
     <MenubarContent class="min-w-56" align="start">
-      <MenubarItem @click="isOpenFolderPanel = !isOpenFolderPanel">
+      <MenubarItem @click="uiStore.toggleSidebar('folder')">
         <FolderOpen class="mr-2 size-4" />
         {{ t('menu.localFolder') }}
       </MenubarItem>
@@ -250,7 +249,7 @@ function exportEditorContent2PDF() {
         {{ t('menu.templateManage') }}
       </MenubarItem>
 
-      <MenubarItem @click="isOpenPostSlider = !isOpenPostSlider">
+      <MenubarItem @click="uiStore.toggleSidebar('posts')">
         <FolderKanban class="mr-2 size-4" />
         {{ t('menu.contentManage') }}
       </MenubarItem>

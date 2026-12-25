@@ -177,6 +177,8 @@ export default {
     copy: `Copiar`,
     style: `Estilo`,
     emoji: `Emoji`,
+    toggleSidebar: `Alternar barra lateral`,
+    toggleInspector: `Alternar inspetor`,
   },
   toast: {
     copiedMarkdown: `O código Markdown foi copiado para a área de transferência.`,

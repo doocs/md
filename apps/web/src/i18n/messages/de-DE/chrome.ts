@@ -1,4 +1,10 @@
 export default {
+  sidebar: {
+    posts: `Beiträge`,
+    folder: `Ordner`,
+    resizeSidebar: `Breite der Seitenleiste ändern`,
+    resizeInspector: `Breite des Inspektors ändern`,
+  },
   footer: {
     loginAccount: `Anmelden`,
     accountWithLogin: `Konto {'@'}{login}`,
@@ -93,6 +99,11 @@ export default {
     insertTable: `Tabelle einfügen`,
     insertFormula: `Formel einfügen`,
     insertComponent: `Komponente einfügen`,
+    toggleSidebar: `Linke Seitenleiste umschalten`,
+    toggleInspector: `Rechten Inspektor umschalten`,
+    inspectorStyle: `Zum Tab „Stil“ wechseln`,
+    inspectorCss: `Zum Tab „CSS“ wechseln`,
+    inspectorEmoji: `Zum Tab „Emoji“ wechseln`,
   },
   slash: {
     group: {

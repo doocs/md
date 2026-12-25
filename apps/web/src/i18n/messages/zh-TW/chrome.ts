@@ -1,4 +1,10 @@
 export default {
+  sidebar: {
+    posts: `文章`,
+    folder: `目錄`,
+    resizeSidebar: `調整側邊欄寬度`,
+    resizeInspector: `調整檢查器寬度`,
+  },
   footer: {
     loginAccount: `登入賬戶`,
     accountWithLogin: `賬戶 {'@'}{login}`,
@@ -93,6 +99,11 @@ export default {
     insertTable: `插入表格`,
     insertFormula: `插入公式`,
     insertComponent: `插入元件`,
+    toggleSidebar: `切換左側邊欄`,
+    toggleInspector: `切換右側檢查器`,
+    inspectorStyle: `切換到樣式標籤`,
+    inspectorCss: `切換到 CSS 標籤`,
+    inspectorEmoji: `切換到表情標籤`,
   },
   slash: {
     group: {

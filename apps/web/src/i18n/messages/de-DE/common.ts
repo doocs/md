@@ -177,6 +177,8 @@ export default {
     copy: `Kopieren`,
     style: `Stil`,
     emoji: `Emoji`,
+    toggleSidebar: `Seitenleiste umschalten`,
+    toggleInspector: `Inspektor umschalten`,
   },
   toast: {
     copiedMarkdown: `Markdown-Quelltext in die Zwischenablage kopiert.`,
