@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { Post, PostAccount } from '@md/shared/types'
+import type { CoseApi } from '@/types/cose'
 import { Check, ChevronDown, ChevronRight, Info, Loader2, Minus } from '@lucide/vue'
 import { Primitive } from 'reka-ui'
 import { Checkbox } from '@/components/ui/checkbox'
 import { accountHandle, isSignedInAccount } from '@/lib/post/account-label'
+import { coseSetupUrl, observeCose } from '@/lib/post/cose-access'
 import { extractPublishDraft } from '@/lib/post/publish-draft'
 import { useEditorStore } from '@/stores/editor'
 import { useRenderStore } from '@/stores/render'
@@ -23,16 +25,18 @@ const { output } = storeToRefs(renderStore)
 const uiStore = useUIStore()
 const { isMobile, isShowPublishDialog } = storeToRefs(uiStore)
 
-// COSE has no Firefox listing yet, so only Chromium-based browsers can install it from a store.
-const EXTENSION_STORE_URLS = {
+const EXTENSION_URLS = {
   chrome: `https://chromewebstore.google.com/detail/ilhikcdphhpjofhlnbojifbihhfmmhfk`,
   edge: `https://microsoftedge.microsoft.com/addons/detail/lgjcbaepfacbaelnojpbfehnifdhajfh`,
+  firefox: `https://github.com/doocs/cose/releases`,
 } as const
-const isFirefox = /firefox|fxios/i.test(navigator.userAgent)
+const isFirefoxDesktop = /firefox\//i.test(navigator.userAgent) && !/android/i.test(navigator.userAgent)
+const isOfficialEditor = location.origin === 'https://md.doocs.org'
 
 const dialogVisible = ref(false)
 const thumbPreviewVisible = ref(false)
-const extensionInstalled = ref(false)
+const extension = shallowRef<CoseApi>()
+const extensionInstalled = computed(() => !!extension.value)
 const allAccounts = ref<PostAccount[]>([])
 const logoutPlatforms = ref<string[]>([])
 const logoutPending = ref(false)
@@ -41,23 +45,9 @@ const postTaskDialogVisible = ref(false)
 const devtoGuideOpen = ref(false)
 const devtoFormHeight = ref(160)
 const isCheckingDevto = ref(false)
-const devtoSetupUrl = computed(() => {
-  if (!devtoGuideOpen.value)
-    return null
-  const src = window.$cose?.getDevtoSetupUrl?.()
-  if (!src)
-    return null
-  try {
-    const url = new URL(src)
-    if (!['chrome-extension:', 'moz-extension:'].includes(url.protocol) || url.pathname !== '/devto-connect.html')
-      return null
-    url.searchParams.set('lang', locale.value)
-    return url
-  }
-  catch {
-    return null
-  }
-})
+const devtoSetupUrl = computed(() => devtoGuideOpen.value
+  ? coseSetupUrl(extension.value?.getDevtoSetupUrl?.(), 'devto', locale.value)
+  : null)
 const devtoAccount = computed(() => allAccounts.value.find(account => account.type === 'devto'))
 
 type SelfHostedPlatform = 'wordpress' | 'halo'
@@ -69,20 +59,9 @@ function isSelfHosted(type: string): type is SelfHostedPlatform {
 }
 
 function selfHostedUrl(type: SelfHostedPlatform) {
-  const cose = window.$cose
+  const cose = extension.value
   const src = type === 'halo' ? cose?.getHaloSetupUrl?.() : cose?.getWordPressSetupUrl?.()
-  if (!src)
-    return null
-  try {
-    const url = new URL(src)
-    if (!['chrome-extension:', 'moz-extension:'].includes(url.protocol) || url.pathname !== `/${type}-connect.html`)
-      return null
-    url.searchParams.set('lang', locale.value)
-    return url
-  }
-  catch {
-    return null
-  }
+  return coseSetupUrl(src, type, locale.value)
 }
 
 const selfHostedSetupUrl = computed(() => selfHostedSetup.value ? selfHostedUrl(selfHostedSetup.value) : null)
@@ -132,21 +111,7 @@ function toggleCategory(categoryName: string) {
 
 const substackSetupOpen = ref(false)
 const substackFormHeight = ref(120)
-const substackSetupUrl = computed(() => {
-  const src = extensionInstalled.value && window.$cose?.getSubstackSetupUrl?.()
-  if (!src)
-    return null
-  try {
-    const url = new URL(src)
-    if (!['chrome-extension:', 'moz-extension:'].includes(url.protocol) || url.pathname !== '/substack-connect.html')
-      return null
-    url.searchParams.set('lang', locale.value)
-    return url
-  }
-  catch {
-    return null
-  }
-})
+const substackSetupUrl = computed(() => coseSetupUrl(extension.value?.getSubstackSetupUrl?.(), 'substack', locale.value))
 const substackPlaceholder: PostAccount = {
   uid: 'substack',
   type: 'substack',
@@ -204,13 +169,22 @@ function prePost() {
   }
 }
 
+async function loadLogoutPlatforms() {
+  const cose = extension.value
+  if (!cose?.clearPlatformSession)
+    return
+  const platforms = await cose.getLogoutPlatforms?.().catch(() => [])
+  if (cose === extension.value)
+    logoutPlatforms.value = Array.isArray(platforms) ? platforms : []
+}
+
 watch(dialogVisible, (newVal) => {
   if (newVal) {
-    void window.$cose?.getLogoutPlatforms?.().then((platforms) => {
-      logoutPlatforms.value = window.$cose?.clearPlatformSession && Array.isArray(platforms) ? platforms : []
-    }).catch(() => {
-      logoutPlatforms.value = []
-    })
+    // Older versions may have loaded without dispatching cose-ready.
+    if (extension.value !== window.$cose)
+      extension.value = window.$cose
+    else
+      void loadLogoutPlatforms()
     prePost()
   }
   else {
@@ -220,8 +194,9 @@ watch(dialogVisible, (newVal) => {
 })
 
 function getInitialPlatforms(): PostAccount[] {
-  if (typeof window.$cose?.getPlatforms === `function`) {
-    return window.$cose.getPlatforms().map(platform => ({
+  const cose = extension.value
+  if (typeof cose?.getPlatforms === `function`) {
+    return cose.getPlatforms().map(platform => ({
       ...platform,
       checked: false,
       loggedIn: false,
@@ -263,7 +238,7 @@ function finishPendingAccounts(token: number) {
 // Async login check with progressive UI updates.
 // A newer check invalidates callbacks and timers from the previous one.
 function startLoginDetection() {
-  const cose = window.$cose
+  const cose = extension.value
   if (!cose)
     return
 
@@ -284,16 +259,14 @@ function startLoginDetection() {
       return
 
     // Retry only rows still waiting, then stop the spinner if the retry itself stalls.
-    const fallbackTimer = setTimeout(finishPendingAccounts, 10000, token)
+    loginCheckTimer = setTimeout(finishPendingAccounts, 10000, token)
     void Promise.resolve(cose.getAccounts?.((accounts) => {
-      clearTimeout(fallbackTimer)
       if (token !== loginCheckToken)
         return
       for (const account of accounts)
         applyDetectedAccount(account, true)
       finishPendingAccounts(token)
     }, pending)).catch(() => {
-      clearTimeout(fallbackTimer)
       finishPendingAccounts(token)
     })
   }, 15000)
@@ -325,12 +298,15 @@ function startLoginDetection() {
 }
 
 async function recheckDevto() {
-  if (isCheckingDevto.value)
+  const cose = extension.value
+  if (!cose || isCheckingDevto.value)
     return
 
   isCheckingDevto.value = true
   try {
-    await window.$cose?.getAccounts?.((accounts) => {
+    await cose.getAccounts?.((accounts) => {
+      if (cose !== extension.value)
+        return
       const account = accounts.find(item => item.type === 'devto')
       const index = allAccounts.value.findIndex(item => item.type === 'devto')
       if (account && index !== -1)
@@ -341,7 +317,8 @@ async function recheckDevto() {
     // Keep the guide open when account detection fails.
   }
   finally {
-    isCheckingDevto.value = false
+    if (cose === extension.value)
+      isCheckingDevto.value = false
   }
 }
 
@@ -364,18 +341,23 @@ function onDevtoFrameMessage(event: MessageEvent) {
 }
 
 async function logoutPlatform(account: PostAccount) {
-  if (logoutPending.value)
+  const cose = extension.value
+  if (!cose || logoutPending.value)
     return
   logoutPending.value = true
   logoutTarget.value = account.type
   try {
-    const result = await window.$cose?.clearPlatformSession?.(account.type, locale.value)
+    const result = await cose.clearPlatformSession?.(account.type, locale.value)
+    if (cose !== extension.value)
+      return
     if (result?.status !== `cleared` && result?.status !== `missing`)
       return
 
     let refreshed = false
     try {
-      await window.$cose?.getAccounts?.((accounts) => {
+      await cose.getAccounts?.((accounts) => {
+        if (cose !== extension.value)
+          return
         const next = accounts.find(item => item.type === account.type)
         if (!next)
           return
@@ -386,31 +368,19 @@ async function logoutPlatform(account: PostAccount) {
     catch {
       // The session is already cleared; replace the stale signed-in row below.
     }
-    if (!refreshed)
+    if (!refreshed && cose === extension.value)
       applyDetectedAccount({ ...account, loggedIn: false })
   }
   catch {
     // Leave the current row in place when logout fails before the session is cleared.
   }
   finally {
-    logoutPending.value = false
+    if (cose === extension.value)
+      logoutPending.value = false
   }
 }
 
-onMounted(() => window.addEventListener('message', onDevtoFrameMessage))
-onUnmounted(() => {
-  window.removeEventListener('message', onDevtoFrameMessage)
-  loginCheckToken += 1
-  stopLoginCheckTimer()
-})
-
-// Legacy getAccounts for checkExtension
-async function getAccounts(): Promise<void> {
-  return new Promise((resolve) => {
-    startLoginDetection()
-    resolve()
-  })
-}
+useEventListener('message', onDevtoFrameMessage)
 
 function post() {
   form.value.accounts = allAccounts.value.filter(a => a.checked && isSignedInAccount(a))
@@ -479,7 +449,7 @@ const selfHostedChecks = { wordpress: 0, halo: 0 }
 async function recheckSelfHosted(type: SelfHostedPlatform) {
   const check = ++selfHostedChecks[type]
   try {
-    await window.$cose?.getAccounts?.((accounts) => {
+    await extension.value?.getAccounts?.((accounts) => {
       const account = accounts.find(a => a.type === type)
       const index = allAccounts.value.findIndex(a => a.type === type)
       if (account && index >= 0 && check === selfHostedChecks[type])
@@ -546,34 +516,41 @@ function onAvatarError(account: PostAccount, event: Event) {
   img.style.display = 'none'
 }
 
-function checkExtension() {
-  if (window.$cose !== undefined) {
-    extensionInstalled.value = true
-    getAccounts()
-    return
+watch(extension, (cose) => {
+  // Discard replies, selection and credentials UI belonging to the previous grant.
+  loginCheckToken += 1
+  stopLoginCheckTimer()
+  selfHostedChecks.wordpress++
+  selfHostedChecks.halo++
+  allAccounts.value = []
+  form.value.accounts = []
+  logoutPlatforms.value = []
+  logoutPending.value = false
+  logoutTarget.value = ''
+  isCheckingDevto.value = false
+  devtoGuideOpen.value = false
+  selfHostedSetup.value = null
+  substackSetupOpen.value = false
+  postTaskDialogVisible.value = false
+  thumbPreviewVisible.value = false
+
+  if (cose) {
+    startLoginDetection()
+    if (dialogVisible.value)
+      void loadLogoutPlatforms()
   }
+}, { flush: 'sync' })
 
-  // Poll every 500ms for 5s if extension not loaded
-  const EXTENSION_CHECK_INTERVAL_MS = 500
-  const MAX_EXTENSION_CHECKS = 10
-  let count = 0
-  const timer = setInterval(async () => {
-    if (window.$cose !== undefined) {
-      extensionInstalled.value = true
-      await getAccounts()
-      clearInterval(timer)
-      return
-    }
-
-    count++
-    if (count > MAX_EXTENSION_CHECKS) {
-      clearInterval(timer)
-    }
-  }, EXTENSION_CHECK_INTERVAL_MS)
-}
-
-onBeforeMount(() => {
-  checkExtension()
+let stopObserving: (() => void) | undefined
+onMounted(() => {
+  stopObserving = observeCose(window, (api) => {
+    extension.value = api
+  })
+})
+onUnmounted(() => {
+  stopObserving?.()
+  loginCheckToken += 1
+  stopLoginCheckTimer()
 })
 </script>
 
@@ -600,13 +577,17 @@ onBeforeMount(() => {
             <Info class="h-4 w-4" />
             <AlertTitle>{{ t('postInfo.extensionMissingTitle') }}</AlertTitle>
             <AlertDescription>
+              <p v-if="!isOfficialEditor" class="mb-2">
+                {{ t('postInfo.extensionGrantHint') }}
+              </p>
               <p>{{ t('postInfo.extensionMissingDescription') }}</p>
               <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-                <a :href="EXTENSION_STORE_URLS.chrome" target="_blank" rel="noopener noreferrer" class="underline text-primary">{{ t('postInfo.extensionChromeLinkText') }}</a>
-                <a :href="EXTENSION_STORE_URLS.edge" target="_blank" rel="noopener noreferrer" class="underline text-primary">{{ t('postInfo.extensionEdgeLinkText') }}</a>
+                <a :href="EXTENSION_URLS.chrome" target="_blank" rel="noopener noreferrer" class="underline text-primary">{{ t('postInfo.extensionChromeLinkText') }}</a>
+                <a :href="EXTENSION_URLS.edge" target="_blank" rel="noopener noreferrer" class="underline text-primary">{{ t('postInfo.extensionEdgeLinkText') }}</a>
+                <a :href="EXTENSION_URLS.firefox" target="_blank" rel="noopener noreferrer" class="underline text-primary">{{ t('postInfo.extensionFirefoxLinkText') }}</a>
               </div>
-              <p v-if="isFirefox" class="mt-2 font-medium text-destructive">
-                {{ t('postInfo.extensionUnsupportedBrowser') }}
+              <p v-if="isFirefoxDesktop" class="mt-2">
+                {{ t('postInfo.extensionFirefoxHint') }}
               </p>
             </AlertDescription>
           </Alert>
@@ -721,7 +702,7 @@ onBeforeMount(() => {
                           @click.stop="logoutPlatform(account)"
                         >
                           <Loader2 v-if="logoutPending && logoutTarget === account.type" class="mr-1 inline-block h-3 w-3 animate-spin" aria-hidden="true" />
-                          {{ t('common.logout') }}
+                          {{ t('postInfo.platformLogout') }}
                         </button>
                         <button
                           v-if="account.type === 'devto'"
@@ -889,6 +870,6 @@ onBeforeMount(() => {
       </DialogContent>
     </Dialog>
 
-    <PostTaskDialog v-model:open="postTaskDialogVisible" :post="form" />
+    <PostTaskDialog v-if="extensionInstalled" v-model:open="postTaskDialogVisible" :post="form" />
   </div>
 </template>
