@@ -202,6 +202,9 @@ export default {
     cancelShare: `「{title}」の共有を取り消しますか？`,
     restoreVersion: `現在のコンテンツがこのバージョンで置き換えられます。続行しますか？`,
     deleteCssScheme: `選択した {count} 件のスキームを削除しますか？`,
+    clearContent: `現在の記事内容をクリアします。続行しますか？`,
+    resetContent: `現在の記事をサンプル内容に戻します。続行しますか？`,
+    applyTemplate: `テンプレート「{name}」を適用し、現在の記事内容をすべて置き換えますか？`,
   },
   styleOptions: {
     theme: {

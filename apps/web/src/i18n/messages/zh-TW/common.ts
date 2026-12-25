@@ -202,6 +202,9 @@ export default {
     cancelShare: `確定取消「{title}」的分享嗎？`,
     restoreVersion: `此操作將用該記錄替換目前內容，是否繼續？`,
     deleteCssScheme: `此操作將刪除選取的 {count} 個方案，是否繼續？`,
+    clearContent: `此操作將清空目前文章內容，是否繼續？`,
+    resetContent: `此操作將把目前文章恢復為示例內容，是否繼續？`,
+    applyTemplate: `應用模板「{name}」將替換目前文章的全部內容，是否繼續？`,
   },
   styleOptions: {
     theme: {

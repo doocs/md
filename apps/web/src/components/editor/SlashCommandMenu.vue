@@ -200,6 +200,7 @@ watch(
       document.removeEventListener(`mousedown`, handleOutsideClick)
     }
   },
+  { immediate: true },
 )
 
 watch(
@@ -212,6 +213,7 @@ watch(
       updateScrollHint()
     })
   },
+  { immediate: true },
 )
 
 watch(

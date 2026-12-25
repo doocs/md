@@ -202,6 +202,9 @@ export default {
     cancelShare: `Freigabe für „{title}“ aufheben?`,
     restoreVersion: `Der aktuelle Inhalt wird durch diese Version ersetzt. Fortfahren?`,
     deleteCssScheme: `{count} ausgewählte Schemas löschen?`,
+    clearContent: `Der aktuelle Artikel wird geleert. Fortfahren?`,
+    resetContent: `Der Beispielartikel wird wiederhergestellt. Fortfahren?`,
+    applyTemplate: `Vorlage „{name}“ anwenden und den gesamten aktuellen Inhalt ersetzen?`,
   },
   styleOptions: {
     theme: {

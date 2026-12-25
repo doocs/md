@@ -202,6 +202,9 @@ export default {
     cancelShare: `¿Cancelar el uso compartido de «{title}»?`,
     restoreVersion: `Esto reemplazará el contenido actual con esta versión. ¿Continuar?`,
     deleteCssScheme: `¿Eliminar {count} esquemas seleccionados?`,
+    clearContent: `Esto vaciará el artículo actual. ¿Continuar?`,
+    resetContent: `Esto restaurará el artículo de ejemplo. ¿Continuar?`,
+    applyTemplate: `¿Aplicar la plantilla «{name}» y reemplazar todo el contenido actual?`,
   },
   styleOptions: {
     theme: {

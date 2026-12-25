@@ -1,4 +1,5 @@
 import type { Ref } from 'vue'
+import { nextTick, onUnmounted, ref, watch } from 'vue'
 
 const MENU_WIDTH = 260
 const MENU_GAP = 6
@@ -81,6 +82,7 @@ export function useSlashMenuPosition(options: {
         return
       nextTick(updateAdjustedPosition)
     },
+    { immediate: true },
   )
 
   onUnmounted(unbindContainerObserver)

@@ -202,6 +202,9 @@ export default {
     cancelShare: `Annuler le partage de « {title} » ?`,
     restoreVersion: `Le contenu actuel sera remplacé par cette version. Continuer ?`,
     deleteCssScheme: `Supprimer {count} schéma(s) sélectionné(s) ?`,
+    clearContent: `Le contenu de l'article actuel sera effacé. Continuer ?`,
+    resetContent: `L'article d'exemple sera restauré. Continuer ?`,
+    applyTemplate: `Appliquer le modèle « {name} » et remplacer tout le contenu actuel ?`,
   },
   styleOptions: {
     theme: {

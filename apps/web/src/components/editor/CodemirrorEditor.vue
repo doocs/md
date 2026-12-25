@@ -72,7 +72,7 @@ function endCopy() {
   copyEndTimer = setTimeout(() => {
     isCoping.value = false
     copyEndTimer = null
-  }, 800)
+  }, 160)
 }
 
 onUnmounted(() => {
