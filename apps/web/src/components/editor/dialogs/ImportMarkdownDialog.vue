@@ -330,7 +330,9 @@ watch(isShowImportMdDialog, (visible) => {
         <TabsContent value="url" class="mt-4">
           <div class="space-y-4">
             <div class="space-y-2">
+              <Label for="import-md-url">{{ t('importMd.urlLabel') }}</Label>
               <Input
+                id="import-md-url"
                 v-model="url"
                 :placeholder="t('importMd.urlPlaceholder')"
                 :class="{ 'border-destructive': urlError }"

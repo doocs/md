@@ -274,7 +274,7 @@ const showDeviceToggle = computed(() => viewMode.value !== `edit` && !isMobile.v
             v-model="goToLineInput"
             type="text"
             inputmode="numeric"
-            class="h-4 w-16 rounded border border-primary/40 bg-transparent px-1 text-xs tabular-nums text-foreground outline-none focus:border-primary"
+            class="h-4 w-16 rounded border border-primary/40 bg-transparent px-1 text-xs tabular-nums text-foreground outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-ring"
             :placeholder="`1–${totalLines}`"
             @keydown.enter="goToLine"
             @keydown.escape="cancelGoToLine"

@@ -146,7 +146,7 @@ async function onClickItem(item: NotificationItem) {
           v-if="loading && !items.length"
           class="px-3 py-8 text-center text-sm text-muted-foreground"
         >
-          …
+          {{ t('common.loading') }}
         </div>
         <div
           v-else-if="!items.length"

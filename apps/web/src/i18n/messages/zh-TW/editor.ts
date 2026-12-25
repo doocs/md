@@ -199,6 +199,7 @@ export default {
     networkUrl: `網路連結`,
     dropHint: `點選選擇檔案或拖拽檔案到此處`,
     formatHint: `支援 .md、.markdown、.txt 格式`,
+    urlLabel: `連結`,
     urlPlaceholder: `如：https://mp.weixin.qq.com/s/xxxxx`,
     urlHint: `支援 Markdown 檔案連結直接匯入，或網頁連結自動轉換`,
     importing: `匯入中...`,

@@ -257,7 +257,7 @@ watch(copyRequest, (tick) => {
       <Menubar class="menubar border-0 p-0">
         <MenubarMenu>
           <MenubarTrigger class="p-0" :aria-label="t('header.menu')">
-            <Button variant="outline" size="icon" tabindex="-1" aria-hidden="true">
+            <Button variant="outline" class="h-9 w-9 p-0" tabindex="-1" aria-hidden="true">
               <Menu class="size-4" />
             </Button>
           </MenubarTrigger>
@@ -288,7 +288,7 @@ watch(copyRequest, (tick) => {
         <span class="max-md:hidden">{{ t('header.copy') }}</span>
       </Button>
 
-      <PostInfo class="hidden md:inline-flex" />
+      <PostInfo />
 
       <Button
         variant="outline"

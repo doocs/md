@@ -199,6 +199,7 @@ export default {
     networkUrl: `Web URL`,
     dropHint: `クリックしてファイルを選択、またはここにドラッグ＆ドロップ`,
     formatHint: `.md、.markdown、.txt に対応`,
+    urlLabel: `URL`,
     urlPlaceholder: `例: https://mp.weixin.qq.com/s/xxxxx`,
     urlHint: `Markdown ファイルの直接 URL、または Web ページの自動変換`,
     importing: `インポート中...`,

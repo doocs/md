@@ -98,6 +98,9 @@ export const useUIStore = defineStore(`ui`, () => {
 
   const isShowImportMdDialog = ref(false)
   const toggleShowImportMdDialog = useToggle(isShowImportMdDialog)
+
+  const isShowPublishDialog = ref(false)
+  const toggleShowPublishDialog = useToggle(isShowPublishDialog)
   /** URL from ?open= query; import dialog auto-imports when opened with this set. */
   const importMdOpenUrl = ref<string | null>(null)
 
@@ -300,6 +303,8 @@ export const useUIStore = defineStore(`ui`, () => {
     closeFormulaEditor,
     isShowImportMdDialog,
     toggleShowImportMdDialog,
+    isShowPublishDialog,
+    toggleShowPublishDialog,
     importMdOpenUrl,
     isShowLocalImageUpload,
     toggleShowLocalImageUpload,

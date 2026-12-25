@@ -102,7 +102,7 @@ async function handleOpenFile(node: any) {
   <Transition name="fade">
     <div
       v-if="isMobile && isOpenFolderPanel"
-      class="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
+      class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[var(--z-mobile-scrim)]"
       @click="isOpenFolderPanel = false"
     />
   </Transition>
@@ -110,7 +110,7 @@ async function handleOpenFile(node: any) {
   <div
     class="folder-source-panel h-full flex flex-col"
     :class="{
-      'fixed top-0 left-0 z-55 w-full bg-background border-r border-border shadow-xl': isMobile,
+      'fixed top-0 left-0 z-[var(--z-mobile-drawer)] w-full bg-background border-r border-border shadow-xl': isMobile,
       'animate-slider': isMobile && enableAnimation,
     }"
     :style="isMobile ? { transform: isOpenFolderPanel ? 'translateX(0)' : 'translateX(-100%)' } : undefined"

@@ -87,7 +87,7 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: hsl(var(--border));
   }
 }
 
@@ -160,9 +160,12 @@
   :root {
     --z-toolbar: 30;
     --z-menu: 50;
+    --z-mobile-scrim: 60;
+    --z-mobile-drawer: 70;
     --z-overlay: 200;
     --z-dialog-tooltip: 250;
     --z-editor-overlay: 9999;
+    --z-confirm: 10000;
   }
 }
 

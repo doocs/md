@@ -696,7 +696,7 @@ function handleDragEnd() {
   <Transition name="fade">
     <div
       v-if="isMobile && isOpenPostSlider"
-      class="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
+      class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[var(--z-mobile-scrim)]"
       @click="isOpenPostSlider = false"
     />
   </Transition>
@@ -704,7 +704,7 @@ function handleDragEnd() {
   <div
     class="h-full w-full overflow-hidden"
     :class="{
-      'fixed top-0 left-0 z-55 w-full bg-background border-r border-border shadow-xl': isMobile,
+      'fixed top-0 left-0 z-[var(--z-mobile-drawer)] w-full bg-background border-r border-border shadow-xl': isMobile,
       'animate-slider': isMobile && enableAnimation,
       'bg-background transition-colors duration-200': !isMobile,
       'bg-primary/5 outline-2 outline-dashed outline-primary/30': !isMobile && dragover,

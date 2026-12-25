@@ -526,7 +526,7 @@ function applyImportedConfig() {
           disabled
           :aria-label="t('common.copied')"
         >
-          <Check class="size-4 text-green-500" />
+          <Check class="size-4 text-emerald-600 dark:text-emerald-400" />
         </Button>
         <Button
           v-else
