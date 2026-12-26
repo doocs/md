@@ -12,7 +12,7 @@ export default {
     outlineTooltip: `目录大纲`,
     headingCount: `{count} 个标题`,
     noHeadings: `暂无标题`,
-    wordCount: `词数`,
+    wordCount: `字数`,
     charCount: `字符数`,
     readingTimeMinutes: `{minutes} 分钟`,
     estimatedReadingTime: `预计阅读时间`,

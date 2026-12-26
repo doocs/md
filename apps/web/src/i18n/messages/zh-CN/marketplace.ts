@@ -89,7 +89,7 @@ export default {
       nameMax: `名称最多 64 个字符`,
       slugRequired: `请填写标识`,
       slugInvalid: `标识须为小写字母、数字与连字符`,
-      slugTaken: `该标识已被你使用（相同标题会生成相同标识），请更换 slug`,
+      slugTaken: `该标识已被你使用（相同标题会生成相同标识），请更换标识`,
       descriptionMax: `描述最多 2000 个字符`,
       versionRequired: `请填写版本号`,
       versionInvalid: `版本号须为可比较的数字版本，如 1.0.0`,

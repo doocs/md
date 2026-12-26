@@ -13,7 +13,7 @@ export default {
   },
   meta: {
     title: `WeChat-Markdown-Editor | Doocs`,
-    description: `Wechat Markdown Editor | Ein minimalistischer Markdown-Editor für WeChat-Offizialkonten`,
+    description: `Wechat Markdown Editor | Ein minimalistischer Markdown-Editor für offizielle WeChat-Konten`,
   },
   loader: {
     tagline: `Markdown-Bearbeitung einfacher machen`,
@@ -113,9 +113,9 @@ export default {
     exportPngSegments: `PNG (geteilt)`,
     exportPngSegmentHeight: `ca. {height}px pro Bild`,
     templateManage: `Vorlagen`,
-    marketplace: `Community-Themen`,
+    marketplace: `Community-Designs`,
     contentManage: `Inhalte`,
-    cloudSync: `Abgleich`,
+    cloudSync: `Sync`,
     sharePreview: `Teilen`,
     preferences: `Einstellungen`,
     importExportConfig: `Import/Export`,
@@ -151,7 +151,7 @@ export default {
     formula: `Formel`,
     table: `Tabelle`,
     component: `Komponente`,
-    theme: `Thema`,
+    theme: `Design`,
     font: `Schrift`,
     fontSize: `Größe`,
     lineHeight: `Zeilenhöhe`,
@@ -159,7 +159,7 @@ export default {
     primaryColor: `Farbe`,
     linkColor: `Linkfarbe`,
     blockquoteBackground: `Zitat-Hintergrund`,
-    codeBlockTheme: `Code-Thema`,
+    codeBlockTheme: `Code-Design`,
     legendFormat: `Beschriftung`,
     customPrimaryColor: `Eigene Farbe`,
     customCss: `Eigenes CSS`,
@@ -169,7 +169,7 @@ export default {
     syntaxHelp: `Syntax`,
     feedback: `Rückmeldung`,
     releaseHistory: `Versionen`,
-    about: `Über`,
+    about: `Über uns`,
     fund: `Unterstütze uns`,
   },
   header: {
@@ -214,7 +214,7 @@ export default {
     },
     fontFamily: {
       sansSerif: { label: `Serifenlos`, desc: `Font123Abc` },
-      serif: { label: `Serif`, desc: `Font123Abc` },
+      serif: { label: `Serifen`, desc: `Font123Abc` },
       monospace: { label: `Mono`, desc: `Font123Abc` },
     },
     fontSize: {
@@ -240,13 +240,13 @@ export default {
     },
     linkColor: {
       wechatBlue: { label: `WeChat-Blau`, desc: `Standard` },
-      primary: { label: `Themenfarbe`, desc: `Folgt der Themenfarbe` },
+      primary: { label: `Designfarbe`, desc: `Folgt der Designfarbe` },
       body: { label: `Textfarbe`, desc: `Wie der Fließtext` },
     },
     blockquoteBackground: {
-      theme: { label: `Thema-Standard`, desc: `Standard` },
+      theme: { label: `Design-Standard`, desc: `Standard` },
       none: { label: `Keine`, desc: `Transparent` },
-      primary: { label: `Themenfarbe`, desc: `Mit der Themenfarbe getönt` },
+      primary: { label: `Designfarbe`, desc: `Mit der Designfarbe getönt` },
     },
     color: {
       classicBlue: { label: `Blau`, desc: `` },

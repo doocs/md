@@ -184,7 +184,7 @@ export default {
     extensionGrantHint: `Déjà installé ? Ouvre COSE dans la barre d’outils, déplie la section d’autorisation de l’éditeur auto-hébergé, vérifie l’adresse du site et autorise l’accès.`,
     extensionFirefoxLinkText: `Firefox (.xpi)`,
     extensionFirefoxHint: `Dans Firefox 140 ou ultérieur sur ordinateur, ouvre la page des versions, sélectionne le fichier .xpi signé dans Assets et suis les instructions.`,
-    platformLogout: `Log out`,
+    platformLogout: `Se déconnecter`,
     substackUpdateExtension: `Cette version de COSE ne prend pas en charge Substack`,
     substackConnect: `Connecter`,
     platformAccountClosed: `Compte fermé`,
@@ -220,7 +220,7 @@ export default {
   },
   postTask: {
     title: `Envoyer la tâche de publication`,
-    description: `Suivez la progression de la publication vers chaque plateforme`,
+    description: `Suis la progression de la publication vers chaque plateforme`,
     waiting: `En attente de publication…`,
     publishing: `Publication`,
     syncFailed: `Échec de la synchro : {error}`,

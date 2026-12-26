@@ -28,7 +28,7 @@ export default {
   ratio: `Aspect ratio`,
   resolution: `Resolution`,
   submit: `Generate clips ({n})`,
-  confirm: `Video jobs to submit to {provider}: {n}. The provider may charge you. Continue?`,
+  confirm: `Submit {n} video jobs to {provider}? The provider may charge you.`,
   submitting: `Submitting`,
   pending: `Generating`,
   succeeded: `Completed`,

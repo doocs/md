@@ -13,7 +13,7 @@ export default {
   },
   meta: {
     title: `WeChat Markdown Editor | Doocs`,
-    description: `Wechat Markdown Editor | A minimalist Markdown editor for WeChat Official Accounts`,
+    description: `WeChat Markdown Editor | A minimalist Markdown editor for WeChat Official Accounts`,
   },
   loader: {
     tagline: `Making Markdown editing simpler`,
@@ -145,7 +145,7 @@ export default {
     headingN: `H{n}`,
     unorderedList: `Bullet list`,
     orderedList: `Numbered list`,
-    wechatLinkToCite: `Link → cite`,
+    wechatLinkToCite: `Link → footnote`,
     wordCountTime: `Stats`,
     image: `Image`,
     formula: `Formula`,
@@ -186,7 +186,7 @@ export default {
     outputAreaMissing: `Copy output area not found. Please refresh the page and try again.`,
     copyFailedContactDev: `Copy failed. Please contact the developer. {message}`,
     copiedHtml: `HTML source copied. Continue with the next step.`,
-    copiedRendered: `Rendered content copied to clipboard. You can paste it directly into the WeChat backend.`,
+    copiedRendered: `Rendered content copied to clipboard. You can paste it directly into the WeChat Official Account editor.`,
     styleReset: `Style has been reset`,
     contentCleared: `Content cleared`,
     contentReset: `Content reset`,
@@ -271,9 +271,9 @@ export default {
     },
     headingStyle: {
       default: `Default`,
-      colorOnly: `Color text`,
-      borderBottom: `Bottom line`,
-      borderLeft: `Left line`,
+      colorOnly: `Theme color`,
+      borderBottom: `Bottom border`,
+      borderLeft: `Left border`,
       custom: `Custom`,
     },
     legend: {

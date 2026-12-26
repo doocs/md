@@ -119,7 +119,7 @@ export default {
     },
     quickCommand: {
       title: `Administrar comandos rápidos`,
-      description: `Añada, edite o elimine los comandos rápidos del chat`,
+      description: `Añade, edita o elimina los comandos rápidos del chat`,
       namePlaceholder: `Nombre del comando`,
       templatePlaceholder: `Plantilla con el marcador {'{'}{'{'}sel{'}'}{'}'}`,
       nameExamplePlaceholder: `Nombre del comando (p. ej. Reescribir como texto SEO)`,
@@ -232,7 +232,7 @@ export default {
       endpointExample: `Ejemplo de endpoint: https://your-api.com/v1`,
       saveConfig: `Guardar ajustes`,
       incompleteConfig: `Completa todos los campos obligatorios`,
-      apiKeyRequired: `Introduce la API Key`,
+      apiKeyRequired: `Introduce la clave API`,
       invalidEndpoint: `Formato de endpoint no válido`,
       saved: `Ajustes guardados`,
       cleared: `Ajustes de imágenes de AI borrados`,

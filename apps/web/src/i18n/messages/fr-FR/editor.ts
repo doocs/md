@@ -371,7 +371,7 @@ export default {
         },
       },
       Emoji: {
-        description: `Sticker en ligne du pack intégré ou de Mes emojis`,
+        description: `Autocollant en ligne du pack intégré ou de Mes emojis`,
         props: {
           id: `Id du sticker`,
           alt: `Texte alternatif (facultatif)`,
@@ -384,7 +384,7 @@ export default {
   mpAccount: {
     editTitle: `Modifier le compte`,
     addTitle: `Ajouter un compte`,
-    description: `Renseignez l’identifiant, le nom et les informations affichées du compte`,
+    description: `Renseigne l’identifiant, le nom et les informations affichées du compte`,
     idLabel: `ID`,
     idPlaceholder: `p. ex. MzIxNjA5ODQ0OQ==`,
     idHelp: `Comment obtenir l'ID du compte ?`,
@@ -421,7 +421,7 @@ export default {
     basedOnTheme: `Basé sur {theme}`,
     blankScheme: `Schéma vide`,
     basedClassic: `Basé sur le thème Classique`,
-    basedGrace: `Basé sur le thème Grâce`,
+    basedGrace: `Basé sur le thème Grace`,
     basedSimple: `Basé sur le thème Simple`,
     newTitle: `Nouveau CSS personnalisé`,
     newDescription: `Saisis un nom de schéma et choisis un modèle de départ`,

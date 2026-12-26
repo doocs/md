@@ -21,7 +21,7 @@ describe(`locale message loading`, () => {
 
     expect(isLocaleMessagesLoaded(`en-US`)).toBe(true)
     expect(i18n.global.getLocaleMessage(`en-US`)).toMatchObject({
-      footer: { toggleLanguage: `Toggle language` },
+      footer: { toggleLanguage: `Switch language` },
     })
   })
 

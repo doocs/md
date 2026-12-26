@@ -112,7 +112,7 @@ export default {
     },
     validation: {
       githubRepoRequired: `El repositorio de GitHub es obligatorio`,
-      githubTokenRequired: `El GitHub Token es obligatorio`,
+      githubTokenRequired: `El token de GitHub es obligatorio`,
       accessKeyIdRequired: `AccessKey ID es obligatorio`,
       accessKeySecretRequired: `AccessKey Secret es obligatorio`,
       bucketRequired: `El bucket es obligatorio`,
@@ -133,8 +133,8 @@ export default {
       passwordRequired: `La contraseña es obligatoria`,
       cdnDomainRequired: `El dominio CDN es obligatorio`,
       cloudNameRequired: `Cloud Name es obligatorio`,
-      apiKeyRequired: `La API Key es obligatoria`,
-      uploadPresetRequired: `El upload preset es obligatorio cuando no se indica apiSecret`,
+      apiKeyRequired: `La clave API es obligatoria`,
+      uploadPresetRequired: `El preajuste de subida es obligatorio cuando no se indica apiSecret`,
     },
     provider: {
       accessTokenFailed: `No se pudo obtener access_token`,

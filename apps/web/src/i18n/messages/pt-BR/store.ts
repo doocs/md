@@ -72,7 +72,7 @@ export default {
       corsFailed: `Falha na requisição entre origens: a imagem bloqueia CORS e o proxy não conseguiu buscá-la.`,
       downloadFailed: `Falha ao baixar a imagem: {message}`,
       uploadFailed: `Falha no envio`,
-      defaultHostRequiresApi: `O host de imagens padrão exige a configuração do serviço de upload md-api`,
+      defaultHostRequiresApi: `O host de imagens padrão exige a configuração do serviço de envio md-api`,
     },
     pdf: {
       pageFooter: `Página " counter(page) " de " counter(pages) "`,
