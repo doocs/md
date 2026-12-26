@@ -12,8 +12,8 @@ export default {
     ptBR: `Português`,
   },
   meta: {
-    title: `微信 Markdown 編輯器 | Doocs`,
-    description: `Wechat Markdown Editor | 一款高度簡潔的微信 Markdown 編輯器`,
+    title: `微信 Markdown 編輯器 {'|'} Doocs`,
+    description: `Wechat Markdown Editor {'|'} 一款高度簡潔的微信 Markdown 編輯器`,
   },
   loader: {
     tagline: `致力於讓 Markdown 編輯更簡單`,

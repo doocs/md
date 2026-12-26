@@ -7,71 +7,6 @@
     <meta name="description" content="Wechat Markdown Editor | 一款高度简洁的微信 Markdown 编辑器" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>微信 Markdown 编辑器 | Doocs</title>
-    <link rel="shortcut icon" href="/favicon.png" />
-    <link rel="apple-touch-icon-precomposed" href="/favicon.png" />
-    <style>
-      html,
-      body {
-        margin: 0;
-        height: 100%;
-        overflow: hidden;
-      }
-
-      .loading {
-        position: fixed;
-        inset: 0;
-        z-index: 99999;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        font-size: 18px;
-        color: #171717;
-        background-color: #ffffff;
-      }
-
-      html.dark .loading {
-        color: #fafafa;
-        background-color: #141414;
-      }
-
-      .loading::before {
-        content: url('/favicon.png');
-        width: 100px;
-        height: 100px;
-        margin-bottom: 26px;
-      }
-
-      .loading strong,
-      .loading .txt {
-        color: inherit;
-      }
-
-      .loading .txt {
-        position: absolute;
-        bottom: 10%;
-      }
-
-      .loading .txt::after {
-        content: '...';
-        animation: dots 1.5s steps(4, end) infinite;
-      }
-
-      @keyframes dots {
-        0% {
-          content: ' ';
-        }
-        25% {
-          content: '.';
-        }
-        50% {
-          content: '..';
-        }
-        75% {
-          content: '...';
-        }
-      }
-    </style>
     <script>
       ;(function () {
         const LOCALE_KEY = 'locale'
@@ -87,7 +22,7 @@
           'zh-TW': {
             tagline: '致力於讓 Markdown 編輯更簡單',
             loading: '正在載入編輯器',
-            timeout: '載入時間過長，請嘗試重新整理頁面或按 F12 檢視控制台是否有異常資訊',
+            timeout: '載入時間過長，請嘗試重新整理頁面或按 F12 檢視主控台是否有異常資訊',
             title: '微信 Markdown 編輯器 | Doocs',
             description: 'Wechat Markdown Editor | 一款高度簡潔的微信 Markdown 編輯器',
           },
@@ -97,14 +32,14 @@
             timeout:
               'Loading is taking too long. Try refreshing the page or press F12 to check the console for errors.',
             title: 'WeChat Markdown Editor | Doocs',
-            description: 'Wechat Markdown Editor | A minimalist Markdown editor for WeChat Official Accounts',
+            description: 'WeChat Markdown Editor | A minimalist Markdown editor for WeChat Official Accounts',
           },
           'ja-JP': {
             tagline: 'Markdown 編集をもっとシンプルに',
             loading: 'エディターを読み込み中',
             timeout: '読み込みに時間がかかっています。ページを更新するか、F12 でコンソールのエラーを確認してください。',
-            title: '微信 Markdown エディター | Doocs',
-            description: 'Wechat Markdown Editor | 微信公式アカウント向けのシンプルな Markdown エディター',
+            title: 'WeChat Markdown エディター | Doocs',
+            description: 'WeChat Markdown Editor | WeChat公式アカウント向けのシンプルな Markdown エディター',
           },
           'es-ES': {
             tagline: 'Haciendo la edición de Markdown más simple',
@@ -117,7 +52,7 @@
             tagline: "Rendre l'édition Markdown plus simple",
             loading: "Chargement de l'éditeur",
             timeout:
-              'Le chargement prend trop de temps. Actualisez la page ou appuyez sur F12 pour consulter la console.',
+              'Le chargement prend trop de temps. Actualise la page ou appuie sur F12 pour consulter la console.',
             title: 'Éditeur Markdown WeChat | Doocs',
             description: 'Wechat Markdown Editor | Un éditeur Markdown minimaliste pour les comptes officiels WeChat',
           },
@@ -126,7 +61,7 @@
             loading: 'Editor wird geladen',
             timeout: 'Das Laden dauert zu lange. Aktualisiere die Seite oder drücke F12, um die Konsole zu prüfen.',
             title: 'WeChat-Markdown-Editor | Doocs',
-            description: 'Wechat Markdown Editor | Ein minimalistischer Markdown-Editor für WeChat-Offizialkonten',
+            description: 'Wechat Markdown Editor | Ein minimalistischer Markdown-Editor für offizielle WeChat-Konten',
           },
           'ru-RU': {
             tagline: 'Делаем редактирование Markdown проще',
@@ -219,6 +154,8 @@
         }
 
         window.__MD_BOOT_LOCALE__ = readLocaleFromQuery() || readLocaleFromLocalStorage() || detectFromNavigator()
+        // Apply title/lang before first paint; loader nodes are filled again after they exist.
+        window.__MD_APPLY_LOADER_LOCALE__(window.__MD_BOOT_LOCALE__ || 'zh-CN')
 
         const theme = localStorage.getItem('vueuse-color-scheme') ?? 'auto'
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -227,6 +164,71 @@
         }
       })()
     </script>
+    <link rel="shortcut icon" href="/favicon.png" />
+    <link rel="apple-touch-icon-precomposed" href="/favicon.png" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .loading {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-size: 18px;
+        color: #171717;
+        background-color: #ffffff;
+      }
+
+      html.dark .loading {
+        color: #fafafa;
+        background-color: #141414;
+      }
+
+      .loading::before {
+        content: url('/favicon.png');
+        width: 100px;
+        height: 100px;
+        margin-bottom: 26px;
+      }
+
+      .loading strong,
+      .loading .txt {
+        color: inherit;
+      }
+
+      .loading .txt {
+        position: absolute;
+        bottom: 10%;
+      }
+
+      .loading .txt::after {
+        content: '...';
+        animation: dots 1.5s steps(4, end) infinite;
+      }
+
+      @keyframes dots {
+        0% {
+          content: ' ';
+        }
+        25% {
+          content: '.';
+        }
+        50% {
+          content: '..';
+        }
+        75% {
+          content: '...';
+        }
+      }
+    </style>
   </head>
 
   <body>

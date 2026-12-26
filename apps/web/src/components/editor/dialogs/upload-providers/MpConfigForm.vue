@@ -32,8 +32,8 @@ const { config, saveConfig } = useUploadProviderConfig(`mpConfig`, {
       :placeholder="t('upload.placeholders.proxyExample')"
       required
     />
-    <UploadProviderTextField name="appID" label="appID" :placeholder="t('upload.placeholders.appId')" required />
-    <UploadProviderTextField name="appsecret" label="appsecret" :placeholder="t('upload.placeholders.appSecret')" required />
+    <UploadProviderTextField name="appID" :label="t('upload.labels.appId')" :placeholder="t('upload.placeholders.appId')" required />
+    <UploadProviderTextField name="appsecret" :label="t('upload.labels.appSecret')" :placeholder="t('upload.placeholders.appSecret')" required />
 
     <FormItem>
       <div class="flex flex-col items-start">

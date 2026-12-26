@@ -12,8 +12,8 @@ export default {
     ptBR: `Português`,
   },
   meta: {
-    title: `WeChat Markdown Editor | Doocs`,
-    description: `WeChat Markdown Editor | A minimalist Markdown editor for WeChat Official Accounts`,
+    title: `WeChat Markdown Editor {'|'} Doocs`,
+    description: `WeChat Markdown Editor {'|'} A minimalist Markdown editor for WeChat Official Accounts`,
   },
   loader: {
     tagline: `Making Markdown editing simpler`,

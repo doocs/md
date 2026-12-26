@@ -26,9 +26,9 @@ const { config, saveConfig } = useUploadProviderConfig(`qiniuConfig`, {
 
 <template>
   <UploadProviderForm :validation-schema="schema" :initial-values="config" @submit="saveConfig">
-    <UploadProviderTextField name="accessKey" label="AccessKey" :placeholder="t('upload.placeholders.qiniuAccessKey')" required />
-    <UploadProviderTextField name="secretKey" label="SecretKey" type="password" :placeholder="t('upload.placeholders.qiniuSecretKey')" required />
-    <UploadProviderTextField name="bucket" label="Bucket" :placeholder="t('upload.placeholders.qiniuBucket')" required />
+    <UploadProviderTextField name="accessKey" :label="t('upload.labels.accessKey')" :placeholder="t('upload.placeholders.qiniuAccessKey')" required />
+    <UploadProviderTextField name="secretKey" :label="t('upload.labels.secretKey')" type="password" :placeholder="t('upload.placeholders.qiniuSecretKey')" required />
+    <UploadProviderTextField name="bucket" :label="t('upload.labels.bucket')" :placeholder="t('upload.placeholders.qiniuBucket')" required />
     <UploadProviderTextField name="domain" :label="t('upload.labels.domain')" :placeholder="t('upload.placeholders.qiniuDomain')" required />
     <UploadProviderTextField name="region" :label="t('upload.labels.storageRegion')" :placeholder="t('upload.placeholders.qiniuRegion')" />
     <UploadProviderTextField name="path" :label="t('upload.labels.storagePath')" :placeholder="t('upload.placeholders.storagePath')" />

@@ -44,6 +44,8 @@ export default {
       pause: `Pausar`,
       send: `Enviar`,
       requestFailed: `Falha na solicitação: {message}`,
+      httpError: `Falha na solicitação: {status} {statusText}`,
+      invalidJson: `A resposta não é um JSON válido`,
       systemQuote: `Abaixo está o artigo Markdown completo. Siga-o à risca nas instruções seguintes:\n\n{content}`,
       systemPrompt: `Você é um assistente profissional de edição de Markdown. Responda de forma concisa no idioma do usuário.`,
     },

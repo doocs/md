@@ -143,7 +143,7 @@ export default {
         { name: `行內程式碼`, syntax: `\`程式碼\``, example: `程式碼` },
         { name: `無序列表`, syntax: `- 項目 1\n- 項目 2\n  - 巢狀項目`, tip: `使用 -、* 或 + 加空格` },
         { name: `有序列表`, syntax: `1. 項目 1\n2. 項目 2`, tip: `數字加點號` },
-        { name: `連結`, syntax: `[顯示文字](連結網址)`, example: `Doocs`, tip: `微信公眾號不支援外鏈前往` },
+        { name: `連結`, syntax: `[顯示文字](連結網址)`, example: `Doocs`, tip: `微信公眾號不支援外鏈跳轉` },
         { name: `圖片`, syntax: `![描述](圖片網址)`, tip: `支援網路圖片網址` },
         { name: `引用`, syntax: `> 引用內容\n>> 巢狀引用` },
         { name: `分割線`, syntax: `---`, tip: `三個或更多 -、* 或 _` },
