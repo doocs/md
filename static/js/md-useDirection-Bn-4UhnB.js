@@ -1,0 +1,1 @@
+import{c as e}from"./md-DismissableLayer-DtgGMiGA.js";import{bt as t,y as n}from"./md-vendor_vue-BXQ0okad.js";function r(r){let i=e({dir:t(`ltr`)});return n(()=>r?.value||i.dir?.value||`ltr`)}export{r as t};

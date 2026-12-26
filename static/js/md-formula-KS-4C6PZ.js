@@ -1,0 +1,4 @@
+function e(e){let t=e.trim();if(!t)return{latex:``,displayMode:!1,sourceRaw:null};let n=function(e){let t=e.trim(),n=!1,r=!0;for(;r;)r=!1,(t=t.trim()).startsWith(`$$`)&&t.endsWith(`$$`)&&t.length>4||t.startsWith(`\\[`)&&t.endsWith(`\\]`)?(t=t.slice(2,-2),r=n=!0):t.startsWith(`\\(`)&&t.endsWith(`\\)`)?(t=t.slice(2,-2),n=!1,r=!0):t.startsWith(`$`)&&t.endsWith(`$`)&&t.length>2&&(t=t.slice(1,-1),n=!1,r=!0);return{latex:t.trim(),displayMode:n,sourceRaw:e.trim()}}(t),r=n.latex!==t;return{latex:n.latex,displayMode:n.displayMode||t.includes(`
+`),sourceRaw:r?t:null}}function t(e,t){let n=e.trim();return n?t?`$$
+${n}
+$$`:`$${n}$`:``}export{t as n,e as t};

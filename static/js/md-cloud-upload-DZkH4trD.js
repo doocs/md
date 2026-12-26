@@ -1,0 +1,1 @@
+import{t}from"./md-createLucideIcon-BrLAAz-f.js";var e=t({name:`cloud-upload`,size:24,node:[[`path`,{d:`M12 13v8`,key:`1l5pq0`}],[`path`,{d:`M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742`,key:`dxddm1`}],[`path`,{d:`m9 16 3-3 3 3`,key:`1idcnm`}]],aliases:[`upload-cloud`]});export{e as t};

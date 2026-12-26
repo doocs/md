@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="润色、翻译、总结或续写，将结果插入正文；生成图片后及时下载或转存。" />
+    <meta name="theme-color" content="#030712" />
+    <meta property="og:title" content="AI 辅助写作与文章配图 · MD" />
+    <meta property="og:description" content="润色、翻译、总结或续写，将结果插入正文；生成图片后及时下载或转存。" />
+    <meta property="og:type" content="website" />
+    <title>AI 辅助写作与文章配图 · MD</title>
+    
+    <script src="/md/site/appearance.js"></script>
+    <link rel="icon" type="image/png" href="/md/site/favicon.png" />
+    <script type="module" crossorigin src="/md/site/assets/main-Cj4nUeHD.js"></script>
+    <link rel="stylesheet" crossorigin href="/md/site/assets/main-BCMB7kmZ.css">
+  </head>
+
+  <body class="buttons">
+    <a class="skip" href="#main">跳到正文</a>
+    <header class="site-header">
+      <div class="siteHeader">
+        <div class="container">
+          <a class="brand" href="/md/site/" aria-label="MD 首页"><span>MD</span></a>
+          <nav class="desktop-nav" aria-label="主导航">
+            <details class="nav-menu">
+              <summary>产品 <i data-icon="chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></i></summary>
+              <div class="dropdown">
+                <a href="https://md.doocs.org">Web 编辑器</a>
+                <a href="https://github.com/doocs/md/tree/main/apps/vscode">VS Code 扩展</a>
+                <a href="https://github.com/doocs/md/tree/main/apps/web">浏览器扩展</a>
+                <a href="https://github.com/doocs/md/tree/main/apps/utools">uTools 插件</a>
+                <a href="https://www.npmjs.com/package/@doocs/md-cli">CLI</a>
+                <a href="https://github.com/doocs/md/tree/main/packages/mcp-server">MCP 服务</a>
+                <a href="https://github.com/doocs/md#docker-部署">Docker</a>
+                <a href="/md/site/ecosystem/">全部平台</a>
+              </div>
+            </details>
+            <a href="/md/site/#features">功能</a>
+            <details class="nav-menu">
+              <summary>资源 <i data-icon="chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></i></summary>
+              <div class="dropdown"><a href="/md/site/blog/">博客</a><a href="/md/site/changelog/">更新日志</a></div>
+            </details>
+            <a href="https://github.com/doocs/md/tree/main/docs">文档</a>
+          </nav>
+          <div class="header-actions">
+            <a class="github-count" href="https://github.com/doocs/md" aria-label="GitHub · 13,673 Stars · 2026.12.26 快照"
+              ><i data-icon="github" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3-.4 6-1.5 6-6a4.7 4.7 0 0 0-1.3-3.3c.2-1 .2-2-.4-3 0 0-1.1-.3-3.4 1a11.8 11.8 0 0 0-6 0C6.6 2.7 5.5 3 5.5 3c-.6 1-.6 2-.4 3A4.7 4.7 0 0 0 3.8 9.3c0 4.5 3 5.6 6 6A3.5 3.5 0 0 0 9 18v4"/></svg></i><span>13.7k</span></a
+            ><button
+              class="button outline md icon-button"
+              id="appearance"
+              aria-label="切换浅色模式"
+              data-client-control
+              hidden
+            >
+              <i data-icon="sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></i></button
+            ><a class="button primary md header-cta" href="https://md.doocs.org"
+              >打开编辑器 <i data-icon="arrow-up" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></i></a
+            ><button
+              class="button outline md icon-button mobile-toggle"
+              id="mobile-toggle"
+              data-client-control
+              hidden
+              aria-expanded="false"
+              aria-controls="mobile-nav"
+              aria-label="打开导航"
+            >
+              <i data-icon="menu" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <nav id="mobile-nav" class="mobile-nav" aria-label="手机导航" hidden>
+        <a href="https://md.doocs.org">Web 编辑器</a>
+        <a href="https://github.com/doocs/md/tree/main/apps/vscode">VS Code 扩展</a>
+        <a href="https://github.com/doocs/md/tree/main/apps/web">浏览器扩展</a>
+        <a href="https://github.com/doocs/md/tree/main/apps/utools">uTools 插件</a>
+        <a href="https://www.npmjs.com/package/@doocs/md-cli">CLI</a>
+        <a href="https://github.com/doocs/md/tree/main/packages/mcp-server">MCP 服务</a>
+        <a href="https://github.com/doocs/md#docker-部署">Docker</a>
+        <a href="/md/site/ecosystem/">全部平台</a><a href="/md/site/#features">功能</a> <a href="/md/site/blog/">博客</a
+        ><a href="/md/site/changelog/">更新日志</a>
+      </nav>
+    </header>
+    <main id="main" class="container" tabindex="-1"><div class="article-layout"><header class="reading-header"><a href="/md/site/blog/">返回博客</a><h1>AI 辅助写作与文章配图</h1><p>功能教程 · MD 文档 · <time datetime="2026-10-31">2026.10.31</time> · 1 分钟阅读</p></header><article class="reading"><p>MD 提供文本辅助、对话和图片生成入口。AI 结果需要由作者检查，再用于文章。</p>
+<h2 id="section-1">处理文字</h2>
+<p>文本辅助可以用于润色、总结、纠错、翻译、扩写、续写和自定义指令。也可以在对话中引用文章内容，再将需要的结果插入正文。</p>
+<p><img src="/md/site/images/ai-light.webp" alt="MD 实际 AI 对话窗口" loading="lazy" decoding="async"></p>
+<h2 id="section-2">选择服务与模型</h2>
+<p>编辑器包含默认 AI 服务配置，可用性和额度取决于服务端。自选服务通常需要配置 API 地址、模型与密钥，费用由对应服务提供方决定。</p>
+<p>本地或自部署场景中，AI 是否可用同样取决于相关服务配置。不要把默认入口理解为无限额度承诺。</p>
+<h2 id="section-3">生成和插入图片</h2>
+<p>生成图片后，可以下载到本地或插入文章。图片地址可能存在有效期，准备发布或长期保存时，应及时下载或转存到自己的图床。</p>
+<h2 id="section-4">上传与压缩</h2>
+<p>图片支持粘贴、拖放、本地文件上传和远程转存，也可开启压缩。默认图床可直接使用；GitHub、阿里云 OSS、腾讯云 COS、七牛、MinIO、S3、R2 等第三方图床需要各自的配置。</p>
+<p>上传前确认所选图床和代理可用。AI、图床的密钥不会随云端偏好同步；更换设备时需要分别配置。</p>
+<footer class="article-sources"><strong>参考来源</strong><ul><li><a href="https://github.com/doocs/md/tree/main/apps/web/src/components/ai">github.com/doocs/md/tree/main/apps/web/src/components/ai</a></li><li><a href="https://github.com/doocs/md/blob/main/docs/custom-upload.md">github.com/doocs/md/blob/main/docs/custom-upload.md</a></li></ul></footer><nav class="article-related" aria-label="相关文章"><a href="/md/site/blog/">全部文章</a><a href="/md/site/blog/markdown-to-wechat/">把 Markdown 排成一篇公众号文章</a><a href="/md/site/blog/themes-and-components/">使用主题与组件市场</a></nav></article><aside class="article-toc"><details open><summary>本文目录</summary><nav aria-label="文章目录"><a href="#section-1" class="depth-2">处理文字</a><a href="#section-2" class="depth-2">选择服务与模型</a><a href="#section-3" class="depth-2">生成和插入图片</a><a href="#section-4" class="depth-2">上传与压缩</a></nav></details></aside></div></main>
+    <footer class="site-footer">
+      <div class="footerWrapper">
+        <section class="closing">
+          <h2>开始创作</h2>
+          <p>在线编辑器免费使用，无需安装。</p>
+          <div class="actions">
+            <a class="button primary lg" href="https://md.doocs.org">打开编辑器 <i data-icon="arrow-up" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></i></a
+            ><a class="button outline lg" href="https://github.com/doocs/md"><i data-icon="github" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3-.4 6-1.5 6-6a4.7 4.7 0 0 0-1.3-3.3c.2-1 .2-2-.4-3 0 0-1.1-.3-3.4 1a11.8 11.8 0 0 0-6 0C6.6 2.7 5.5 3 5.5 3c-.6 1-.6 2-.4 3A4.7 4.7 0 0 0 3.8 9.3c0 4.5 3 5.6 6 6A3.5 3.5 0 0 0 9 18v4"/></svg></i> GitHub</a>
+          </div>
+        </section>
+        <div class="footerContent">
+          <div class="footerBrand">
+            <a class="brand" href="/md/site/" aria-label="MD 首页"><span>MD</span></a>
+            <p class="footerBrandTagline">微信公众号 Markdown 编辑器</p>
+            <div class="footerSocial">
+              <a href="https://github.com/doocs/md" aria-label="GitHub"><i data-icon="github" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3-.4 6-1.5 6-6a4.7 4.7 0 0 0-1.3-3.3c.2-1 .2-2-.4-3 0 0-1.1-.3-3.4 1a11.8 11.8 0 0 0-6 0C6.6 2.7 5.5 3 5.5 3c-.6 1-.6 2-.4 3A4.7 4.7 0 0 0 3.8 9.3c0 4.5 3 5.6 6 6A3.5 3.5 0 0 0 9 18v4"/></svg></i></a
+              ><a href="https://github.com/doocs/md/discussions" aria-label="社区讨论"><i data-icon="message" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11a8 8 0 0 1-8 8H5l-3 3V5a3 3 0 0 1 3-3h8a8 8 0 0 1 8 9Z"/><path d="M7 8h9M7 12h6"/></svg></i></a>
+            </div>
+          </div>
+          <div class="footerColumns">
+            <div class="footerColumn">
+              <strong class="columnTitle">产品</strong>
+              <a class="footerLink" href="https://md.doocs.org">Web 编辑器</a>
+              <a class="footerLink" href="https://github.com/doocs/md/tree/main/apps/vscode">VS Code 扩展</a>
+              <a class="footerLink" href="https://github.com/doocs/md/tree/main/apps/web">浏览器扩展</a>
+              <a class="footerLink" href="https://github.com/doocs/md/tree/main/apps/utools">uTools 插件</a>
+              <a class="footerLink" href="https://www.npmjs.com/package/@doocs/md-cli">CLI</a>
+              <a class="footerLink" href="https://github.com/doocs/md/tree/main/packages/mcp-server">MCP 服务</a>
+              <a class="footerLink" href="https://github.com/doocs/md#docker-部署">Docker</a>
+            </div>
+            <div class="footerColumn">
+              <strong class="columnTitle">资源</strong><a class="footerLink" href="/md/site/blog/">博客</a
+              ><a class="footerLink" href="/md/site/changelog/">更新日志</a
+              ><a class="footerLink" href="https://github.com/doocs/md/tree/main/docs">使用文档</a
+              ><a class="footerLink" href="https://github.com/doocs/md">源码与自部署</a>
+            </div>
+            <div class="footerColumn">
+              <strong class="columnTitle">社区</strong
+              ><a class="footerLink" href="https://github.com/doocs/md/discussions">GitHub Discussions</a
+              ><a class="footerLink" href="https://github.com/doocs/md/blob/main/CONTRIBUTING.md">参与贡献</a
+              ><a class="footerLink" href="https://github.com/doocs/md/issues">反馈问题</a>
+            </div>
+          </div>
+        </div>
+        <div class="footerBottom">
+          <span>© 2026 Doocs · <a href="https://github.com/doocs/md/blob/main/LICENSE">开源许可</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

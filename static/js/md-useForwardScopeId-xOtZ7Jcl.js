@@ -1,0 +1,1 @@
+import{O as e}from"./md-vendor_vue-BXQ0okad.js";function t(){let t=e()?.vnode?.scopeId;return t?{[t]:``}:{}}export{t};

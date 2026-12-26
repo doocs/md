@@ -1,0 +1,1 @@
+import{C as e,D as o,K as n,X as r,jt as i,kt as a}from"./md-vendor_vue-BXQ0okad.js";import{t}from"./md-utils-DCu-iwa8.js";var s=o({__name:`DialogFooter`,props:{class:{type:[Boolean,null,String,Object,Array]}},setup(o){let s=o;return(o,c)=>(n(),e(`div`,{class:i(a(t)(`flex flex-col-reverse gap-2 sm:flex-row sm:justify-end`,s.class))},[r(o.$slots,`default`)],2))}});export{s as t};
