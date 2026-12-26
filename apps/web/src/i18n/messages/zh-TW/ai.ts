@@ -19,7 +19,7 @@ export default {
     },
     chat: {
       title: `AI 對話`,
-      configParams: `設定引數`,
+      configParams: `設定參數`,
       imageGen: `AI 文生圖`,
       newSession: `新建對話`,
       loadConversation: `載入對話`,
@@ -51,7 +51,7 @@ export default {
     },
     image: {
       title: `AI 文生圖`,
-      configParams: `設定引數`,
+      configParams: `設定參數`,
       chat: `AI 對話`,
       clearImages: `清空圖片`,
       description: `使用 AI 根據文字描述生成圖片`,
@@ -92,7 +92,7 @@ export default {
     toolbox: {
       title: `AI 工具箱`,
       description: `對選取文字進行潤色、翻譯、總結或其他處理`,
-      configParams: `設定引數`,
+      configParams: `設定參數`,
       selectAction: `選擇操作`,
       selectActionPlaceholder: `請選擇要執行的操作`,
       originalText: `原文`,

@@ -74,6 +74,7 @@ describe(`matchesEmojiHaystack`, () => {
 describe(`builtInEmojiTitle`, () => {
   it(`includes the first Chinese alias when present`, () => {
     expect(builtInEmojiTitle(`smile`)).toBe(`:smile: 微笑`)
+    expect(builtInEmojiTitle(`smile`, `en-US`)).toBe(`:smile:`)
     expect(builtInEmojiTitle(`not-a-real-emoji`)).toBe(`:not-a-real-emoji:`)
   })
 })

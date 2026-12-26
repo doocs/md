@@ -107,7 +107,7 @@ export default {
     },
     render: {
       footnoteTitle: `参考リンク`,
-      sliderHint: `<<< スワイプしてもっと見る >>>`,
+      sliderHint: `{'<<<'} スワイプしてもっと見る {'>>>'}`,
       unknownComponent: `不明なコンポーネント: {name}`,
       katexLoading: `数式を読み込み中…`,
       renderFailed: `描画に失敗しました`,

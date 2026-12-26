@@ -446,7 +446,7 @@ export default {
     deleteSchemeMinOne: `至少保留一個方案`,
   },
   editorPanel: {
-    configureImgHost: `請先設定 {host} 圖床引數`,
+    configureImgHost: `請先設定 {host} 圖床參數`,
     uploadUnknownError: `上傳圖片未知異常`,
     uploadSuccess: `圖片上傳成功`,
     reuploading: `轉存中...`,
@@ -466,7 +466,7 @@ export default {
     reupload: `重新上傳`,
   },
   customUpload: {
-    paramDetails: `引數詳情？`,
+    paramDetails: `參數詳情？`,
     saveConfig: `儲存設定`,
   },
   versionDiff: {

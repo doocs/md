@@ -107,7 +107,7 @@ export default {
     },
     render: {
       footnoteTitle: `Quellen`,
-      sliderHint: `<<< wischen für mehr >>>`,
+      sliderHint: `{'<<<'} wischen für mehr {'>>>'}`,
       unknownComponent: `Unbekannte Komponente: {name}`,
       katexLoading: `Formel wird geladen…`,
       renderFailed: `Rendering fehlgeschlagen`,

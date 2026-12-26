@@ -141,11 +141,11 @@ function auth(input: VideoRequest): Record<string, string> {
 async function readJson(input: VideoRequest, response: Response) {
   const data = await response.json().catch((error: unknown) => {
     if (error instanceof SyntaxError)
-      throw new Error(response.ok ? `ai.video.invalidResponse` : `HTTP ${response.status}`)
+      throw new Error(response.ok ? `ai.video.invalidResponse` : `ai.video.requestFailed`)
     throw error
   })
   if (!response.ok)
-    throw new Error(providerError(input, data, `HTTP ${response.status}`))
+    throw new Error(providerError(input, data, `ai.video.requestFailed`))
   if (!data || typeof data !== `object` || Array.isArray(data))
     throw new Error(`ai.video.invalidResponse`)
   return data
@@ -216,7 +216,7 @@ export function isPrivateVideo(_input: VideoRequest, _url: string): boolean {
 async function readVideo(url: string, signal: AbortSignal) {
   const response = await fetch(url, { ...anonymous, signal })
   if (!response.ok)
-    throw new Error(`HTTP ${response.status}`)
+    throw new Error(`ai.video.requestFailed`)
   const blob = await response.blob()
   if (!blob.size || (blob.type && !/^(?:video\/|application\/octet-stream)/i.test(blob.type)))
     throw new Error(`ai.video.invalidVideo`)

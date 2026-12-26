@@ -11,7 +11,7 @@ export default {
     clickToUpload: `點選上傳`,
     saveConfig: `儲存設定`,
     hostSwitched: `圖床已切換`,
-    configureHostFirst: `請先設定 {host} 圖床引數`,
+    configureHostFirst: `請先設定 {host} 圖床參數`,
     hosts: {
       default: `預設`,
       github: `GitHub`,

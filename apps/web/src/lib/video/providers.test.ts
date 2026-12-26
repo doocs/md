@@ -126,7 +126,7 @@ describe(`video response boundaries`, () => {
 
   it(`does not retry rejected or malformed submissions or leak echoed credentials`, async () => {
     replies(new Response(apiKey, { status: 401 }), { id: apiKey })
-    await expect(submitVideo(request(), signal)).rejects.toThrow(`HTTP 401`)
+    await expect(submitVideo(request(), signal)).rejects.toThrow(`ai.video.requestFailed`)
     await expect(submitVideo(request(), signal)).rejects.toThrow(`ai.video.invalidResponse`)
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })

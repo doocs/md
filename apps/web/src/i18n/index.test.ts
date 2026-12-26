@@ -39,5 +39,6 @@ describe(`locale message loading`, () => {
     const translate = i18n.global.t as (key: string) => string
     expect(translate(`meta.title`)).toBe(`微信 Markdown 编辑器 | Doocs`)
     expect(translate(`meta.description`)).toBe(`Wechat Markdown Editor | 一款高度简洁的微信 Markdown 编辑器`)
+    expect(translate(`store.render.sliderHint`)).toBe(`<<< 左右滑动看更多 >>>`)
   })
 })

@@ -201,7 +201,7 @@ async function aliOSSFileUpload(file: File) {
     })
 
     if (!response.ok) {
-      throw new Error(`Upload failed: ${response.statusText}`)
+      throw new Error(t(`upload.provider.uploadFailedWithDetail`, { detail: response.statusText }))
     }
 
     if (cdnHost) {
@@ -264,7 +264,7 @@ async function txCOSFileUpload(file: File) {
     })
 
     if (!response.ok) {
-      throw new Error(`Upload failed: ${response.statusText}`)
+      throw new Error(t(`upload.provider.uploadFailedWithDetail`, { detail: response.statusText }))
     }
 
     if (cdnHost) {
@@ -317,7 +317,7 @@ async function minioFileUpload(file: File) {
     body: file,
   })
   if (!minioResponse.ok) {
-    throw new Error(`MinIO upload failed: ${minioResponse.status} ${minioResponse.statusText}`)
+    throw new Error(t(`upload.provider.uploadFailedWithDetail`, { detail: `${minioResponse.status} ${minioResponse.statusText}` }))
   }
   return `${useSSL ? `https` : `http`}://${endpoint}${port ? `:${port}` : ``}/${bucket}/${dateFilename}`
 }
@@ -379,7 +379,7 @@ async function s3Upload(file: File) {
   })
 
   if (!response.ok) {
-    throw new Error(`Upload failed: ${response.statusText}`)
+    throw new Error(t(`upload.provider.uploadFailedWithDetail`, { detail: response.statusText }))
   }
 
   if (cdnHost) {
@@ -522,7 +522,7 @@ async function r2Upload(file: File) {
     body: file,
   })
   if (!r2Response.ok) {
-    throw new Error(`R2 upload failed: ${r2Response.status} ${r2Response.statusText}`)
+    throw new Error(t(`upload.provider.uploadFailedWithDetail`, { detail: `${r2Response.status} ${r2Response.statusText}` }))
   }
   return `${domain}/${filename}`
 }

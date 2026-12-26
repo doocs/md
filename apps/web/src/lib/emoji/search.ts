@@ -103,7 +103,10 @@ export function filterCloudEmojis(files: EmojiFile[], pack: EmojiPack, query: st
   return files.filter(file => matchesEmojiHaystack(cloudEmojiHaystack(file, pack), normalized))
 }
 
-export function builtInEmojiTitle(name: string): string {
+export function builtInEmojiTitle(name: string, locale = `zh-CN`): string {
+  if (!locale.startsWith(`zh`))
+    return `:${name}:`
+
   const aliases = (EMOJI_ZH_ALIASES[name] ?? ``).split(/\s+/).filter(Boolean)
   return aliases.length ? `:${name}: ${aliases[0]}` : `:${name}:`
 }
