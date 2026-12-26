@@ -1,5 +1,11 @@
 # @doocs/dsh-md
 
+## 0.3.1
+
+### Patch Changes
+
+- [#2112](https://github.com/doocs/md/pull/2112) [`7888f76`](https://github.com/doocs/md/commit/7888f76e44b3d0bd30049a4cd241e1bf7607b829) Thanks [@yanglbme](https://github.com/yanglbme)! - Remove the plugin panel title bar and refresh button so the embedded editor fills the panel.
+
 ## 0.3.0
 
 ### Minor Changes
