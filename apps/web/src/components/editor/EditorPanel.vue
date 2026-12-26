@@ -685,7 +685,6 @@ defineExpose({
     v-show="viewMode !== 'preview'"
     ref="codeMirrorWrapper"
     class="codeMirror-wrapper relative h-full"
-    :class="{ 'pr-14': isMobile && showAIToolbox }"
     @contextmenu.capture="onWrapperContextMenuCapture"
   >
     <SearchTab

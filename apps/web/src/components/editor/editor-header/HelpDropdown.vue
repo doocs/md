@@ -60,16 +60,10 @@ function openReleases() {
       {{ t('menu.help') }}
     </MenubarSubTrigger>
     <MenubarSubContent class="min-w-56">
-      <MenubarItem class="pr-2" @click="openCommandPalette()">
+      <MenubarItem @click="openCommandPalette()">
         <Command class="mr-2 h-4 w-4 shrink-0" />
         <span class="min-w-0 flex-1">{{ t('menu.commandPalette') }}</span>
-        <MenubarShortcut class="shrink-0 pl-4">
-          <span class="inline-flex items-center gap-0.5">
-            <kbd class="px-1">{{ ctrlSign }}</kbd>
-            <kbd class="px-1">{{ shiftSign }}</kbd>
-            <kbd class="px-1">.</kbd>
-          </span>
-        </MenubarShortcut>
+        <MenubarShortcut :keys="[ctrlSign, shiftSign, '.']" />
       </MenubarItem>
       <MenubarItem @click="openKeyboardShortcuts()">
         <Keyboard class="mr-2 h-4 w-4" />
@@ -102,16 +96,10 @@ function openReleases() {
   <MenubarMenu v-else>
     <MenubarTrigger>{{ t('menu.help') }}</MenubarTrigger>
     <MenubarContent align="start" class="min-w-56">
-      <MenubarItem class="pr-2" @click="openCommandPalette()">
+      <MenubarItem @click="openCommandPalette()">
         <Command class="mr-2 h-4 w-4 shrink-0" />
         <span class="min-w-0 flex-1">{{ t('menu.commandPalette') }}</span>
-        <MenubarShortcut class="shrink-0 pl-4">
-          <span class="inline-flex items-center gap-0.5">
-            <kbd class="px-1">{{ ctrlSign }}</kbd>
-            <kbd class="px-1">{{ shiftSign }}</kbd>
-            <kbd class="px-1">.</kbd>
-          </span>
-        </MenubarShortcut>
+        <MenubarShortcut :keys="[ctrlSign, shiftSign, '.']" />
       </MenubarItem>
       <MenubarItem @click="openKeyboardShortcuts()">
         <Keyboard class="mr-2 h-4 w-4" />

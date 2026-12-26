@@ -13,6 +13,7 @@ defineProps<{
   isMobile: boolean
   showEditor: boolean
 }>()
+
 const AIAssistantPanel = createAIPanel(() => import('./chat-box/AIAssistantPanel.vue'))
 const AIImageGeneratorPanel = createAIPanel(() => import('./image-generator/AIImageGeneratorPanel.vue'))
 const AIVideoPanel = createAIPanel(() => import('./video/AIVideoPanel.vue'))

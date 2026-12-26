@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Cloud, Download, FileCode, FileCog, FileText, FolderKanban, FolderOpen, Package, Rows3, Send, Settings, Share2, Upload } from '@lucide/vue'
+import { ctrlSign } from '@md/shared/configs'
 import { PNG_SEGMENT_HEIGHTS } from '@/services/export'
 import { isShareUiEnabled } from '@/services/share/client'
 import { isSyncUiEnabled } from '@/services/sync/client'
@@ -163,6 +164,7 @@ function exportEditorContent2PDF() {
       <MenubarItem @click="openPreferencesDialog()">
         <Settings class="mr-2 size-4" />
         {{ t('menu.preferences') }}
+        <MenubarShortcut :keys="[ctrlSign, ',']" />
       </MenubarItem>
 
       <MenubarItem @click="openEditorStateDialog()">
@@ -277,6 +279,7 @@ function exportEditorContent2PDF() {
       <MenubarItem @click="openPreferencesDialog()">
         <Settings class="mr-2 size-4" />
         {{ t('menu.preferences') }}
+        <MenubarShortcut :keys="[ctrlSign, ',']" />
       </MenubarItem>
 
       <MenubarItem @click="openEditorStateDialog()">
