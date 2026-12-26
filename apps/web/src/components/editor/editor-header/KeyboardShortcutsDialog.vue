@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Keyboard } from '@lucide/vue'
+import { formatShortcutLabel } from '@md/shared/configs'
 import { computed } from 'vue'
 import PanelDialog from '@/components/shared/panel-dialog/PanelDialog.vue'
 import { buildKeyboardShortcutCategories } from '@/configs/keyboard-shortcuts'
@@ -48,14 +49,8 @@ const dialogOpen = computed({
             class="flex items-center justify-between gap-4 px-3 py-2.5 text-sm"
           >
             <span class="text-muted-foreground">{{ item.label }}</span>
-            <span class="flex shrink-0 items-center gap-1">
-              <kbd
-                v-for="key in item.keys"
-                :key="key"
-                class="inline-flex min-w-6 items-center justify-center rounded border bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium text-foreground"
-              >
-                {{ key }}
-              </kbd>
+            <span class="shrink-0 text-xs text-muted-foreground">
+              {{ formatShortcutLabel(item.keys, item.join) }}
             </span>
           </div>
         </div>

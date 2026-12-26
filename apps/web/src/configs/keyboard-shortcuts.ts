@@ -4,6 +4,7 @@ import { t } from '@/i18n/translate'
 export interface ShortcutItem {
   label: string
   keys: string[]
+  join?: string
 }
 
 export interface ShortcutCategory {
@@ -44,7 +45,7 @@ export function buildKeyboardShortcutCategories(): ShortcutCategory[] {
       items: [
         { label: t(`keyboard.previousHeading`), keys: mod(altSign, `↑`) },
         { label: t(`keyboard.nextHeading`), keys: mod(altSign, `↓`) },
-        { label: t(`keyboard.outlineNavigate`), keys: [`↑`, `↓`, `Enter`, `Esc`] },
+        { label: t(`keyboard.outlineNavigate`), keys: [`↑`, `↓`, `Enter`, `Esc`], join: ` ` },
       ],
     },
     {

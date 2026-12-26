@@ -381,26 +381,6 @@ watch(copyRequest, (tick) => {
   }
 }
 
-kbd {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  min-width: 1.5rem;
-  height: 1.375rem;
-  border: 1px solid hsl(var(--border));
-  background: linear-gradient(to bottom, hsl(var(--muted)), hsl(var(--muted) / 0.9));
-  padding: 0 0.375rem;
-  border-radius: 4px;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  line-height: 1;
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Consolas, 'Liberation Mono', Menlo, monospace;
-  box-shadow: 0 1px 0 hsl(var(--border)), inset 0 0.5px 0 hsl(var(--background));
-  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
-}
-
 @keyframes slideDownAndFade {
   from {
     opacity: 0;

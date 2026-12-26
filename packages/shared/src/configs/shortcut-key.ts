@@ -8,6 +8,11 @@ export const ctrlSign = isMac ? `⌘` : `Ctrl`
 export const altSign = isMac ? `⌥` : `Alt`
 export const shiftSign = isMac ? `⇧` : `Shift`
 
+/** Join shortcut keys into a compact menu label such as `Ctrl+Shift+.`. */
+export function formatShortcutLabel(keys: readonly string[], join = `+`) {
+  return keys.filter(key => key.length > 0).join(join)
+}
+
 export const headingLevels = [
   { level: 1, label: '标题 1' },
   { level: 2, label: '标题 2' },

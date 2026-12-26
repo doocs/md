@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { PaletteCommand } from '@/composables/useCommandPalette'
 import { Search } from '@lucide/vue'
+import { formatShortcutLabel } from '@md/shared/configs'
 import {
   Dialog,
   DialogContent,
@@ -169,14 +170,8 @@ function isActive(groupIdx: number, cmdIdx: number) {
               @click="runCommand(cmd)"
             >
               <span>{{ cmd.label }}</span>
-              <span v-if="cmd.shortcut?.length" class="flex items-center gap-0.5 text-xs text-muted-foreground">
-                <kbd
-                  v-for="key in cmd.shortcut"
-                  :key="key"
-                  class="rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px]"
-                >
-                  {{ key }}
-                </kbd>
+              <span v-if="cmd.shortcut?.length" class="shrink-0 pl-6 text-xs text-muted-foreground">
+                {{ formatShortcutLabel(cmd.shortcut) }}
               </span>
             </button>
           </template>

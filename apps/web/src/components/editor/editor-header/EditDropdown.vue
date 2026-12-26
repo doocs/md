@@ -100,18 +100,12 @@ function openReplace() {
       <MenubarItem @click="undo()">
         <Undo2 class="mr-2 h-4 w-4" />
         {{ t('menu.undo') }}
-        <MenubarShortcut>
-          <kbd class="mx-1">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1">Z</kbd>
-        </MenubarShortcut>
+        <MenubarShortcut :keys="[ctrlSign, 'Z']" />
       </MenubarItem>
       <MenubarItem @click="redo()">
         <Redo2 class="mr-2 h-4 w-4" />
         {{ t('menu.redo') }}
-        <MenubarShortcut>
-          <kbd class="mx-1">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1">Y</kbd>
-        </MenubarShortcut>
+        <MenubarShortcut :keys="[ctrlSign, 'Y']" />
       </MenubarItem>
 
       <MenubarSeparator />
@@ -140,20 +134,14 @@ function openReplace() {
           <MenubarSeparator />
           <MenubarItem @click="copyToClipboard()">
             {{ t('menu.copySelection') }}
-            <MenubarShortcut>
-              <kbd class="mx-1">{{ ctrlSign }}</kbd>
-              <kbd class="mx-1">C</kbd>
-            </MenubarShortcut>
+            <MenubarShortcut :keys="[ctrlSign, 'C']" />
           </MenubarItem>
         </MenubarSubContent>
       </MenubarSub>
       <MenubarItem @click="pasteFromClipboard()">
         <ClipboardPaste class="mr-2 h-4 w-4" />
         {{ t('menu.paste') }}
-        <MenubarShortcut>
-          <kbd class="mx-1">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1">V</kbd>
-        </MenubarShortcut>
+        <MenubarShortcut :keys="[ctrlSign, 'V']" />
       </MenubarItem>
 
       <MenubarSeparator />
@@ -161,11 +149,7 @@ function openReplace() {
       <MenubarItem @click="formatContent()">
         <WandSparkles class="mr-2 h-4 w-4" />
         {{ t('menu.formatContent') }}
-        <MenubarShortcut>
-          <kbd class="mx-1">{{ altSign }}</kbd>
-          <kbd class="mx-1">{{ shiftSign }}</kbd>
-          <kbd class="mx-1">F</kbd>
-        </MenubarShortcut>
+        <MenubarShortcut :keys="[altSign, shiftSign, 'F']" />
       </MenubarItem>
 
       <MenubarSeparator />
@@ -184,18 +168,12 @@ function openReplace() {
       <MenubarItem @click="openSearch()">
         <Search class="mr-2 h-4 w-4" />
         {{ t('menu.find') }}
-        <MenubarShortcut>
-          <kbd class="mx-1">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1">F</kbd>
-        </MenubarShortcut>
+        <MenubarShortcut :keys="[ctrlSign, 'F']" />
       </MenubarItem>
       <MenubarItem @click="openReplace()">
         <Replace class="mr-2 h-4 w-4" />
         {{ t('menu.replace') }}
-        <MenubarShortcut>
-          <kbd class="mx-1">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1">H</kbd>
-        </MenubarShortcut>
+        <MenubarShortcut :keys="[ctrlSign, 'H']" />
       </MenubarItem>
     </MenubarSubContent>
   </MenubarSub>
@@ -208,18 +186,12 @@ function openReplace() {
       <MenubarItem @click="undo()">
         <Undo2 class="mr-2 h-4 w-4" />
         {{ t('menu.undo') }}
-        <MenubarShortcut>
-          <kbd class="mx-1">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1">Z</kbd>
-        </MenubarShortcut>
+        <MenubarShortcut :keys="[ctrlSign, 'Z']" />
       </MenubarItem>
       <MenubarItem @click="redo()">
         <Redo2 class="mr-2 h-4 w-4" />
         {{ t('menu.redo') }}
-        <MenubarShortcut>
-          <kbd class="mx-1">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1">Y</kbd>
-        </MenubarShortcut>
+        <MenubarShortcut :keys="[ctrlSign, 'Y']" />
       </MenubarItem>
 
       <MenubarSeparator />
@@ -248,20 +220,14 @@ function openReplace() {
           <MenubarSeparator />
           <MenubarItem @click="copyToClipboard()">
             {{ t('menu.copySelection') }}
-            <MenubarShortcut>
-              <kbd class="mx-1">{{ ctrlSign }}</kbd>
-              <kbd class="mx-1">C</kbd>
-            </MenubarShortcut>
+            <MenubarShortcut :keys="[ctrlSign, 'C']" />
           </MenubarItem>
         </MenubarSubContent>
       </MenubarSub>
       <MenubarItem @click="pasteFromClipboard()">
         <ClipboardPaste class="mr-2 h-4 w-4" />
         {{ t('menu.paste') }}
-        <MenubarShortcut>
-          <kbd class="mx-1">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1">V</kbd>
-        </MenubarShortcut>
+        <MenubarShortcut :keys="[ctrlSign, 'V']" />
       </MenubarItem>
 
       <MenubarSeparator />
@@ -269,11 +235,7 @@ function openReplace() {
       <MenubarItem @click="formatContent()">
         <WandSparkles class="mr-2 h-4 w-4" />
         {{ t('menu.formatContent') }}
-        <MenubarShortcut>
-          <kbd class="mx-1">{{ altSign }}</kbd>
-          <kbd class="mx-1">{{ shiftSign }}</kbd>
-          <kbd class="mx-1">F</kbd>
-        </MenubarShortcut>
+        <MenubarShortcut :keys="[altSign, shiftSign, 'F']" />
       </MenubarItem>
 
       <MenubarSeparator />
@@ -292,18 +254,12 @@ function openReplace() {
       <MenubarItem @click="openSearch()">
         <Search class="mr-2 h-4 w-4" />
         {{ t('menu.find') }}
-        <MenubarShortcut>
-          <kbd class="mx-1">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1">F</kbd>
-        </MenubarShortcut>
+        <MenubarShortcut :keys="[ctrlSign, 'F']" />
       </MenubarItem>
       <MenubarItem @click="openReplace()">
         <Replace class="mr-2 h-4 w-4" />
         {{ t('menu.replace') }}
-        <MenubarShortcut>
-          <kbd class="mx-1">{{ ctrlSign }}</kbd>
-          <kbd class="mx-1">H</kbd>
-        </MenubarShortcut>
+        <MenubarShortcut :keys="[ctrlSign, 'H']" />
       </MenubarItem>
     </MenubarContent>
   </MenubarMenu>
