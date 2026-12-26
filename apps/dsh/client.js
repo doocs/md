@@ -20,8 +20,6 @@ window.__ModuleLoader__.load({
     const DICTS = {
       'zh': {
         title: `doocs/md`,
-        heading: `微信 Markdown 编辑器`,
-        reload: `刷新`,
         frameTitle: `微信 Markdown 编辑器`,
         checking: `正在加载编辑器…`,
         missing: `编辑器路由还没就绪（Host 仍是旧模块）。重启一次 DSH 后刷新页面即可；确认 dist/editor 存在可跑 pnpm dsh:check。`,
@@ -29,8 +27,6 @@ window.__ModuleLoader__.load({
       },
       'en': {
         title: `doocs/md`,
-        heading: `WeChat Markdown Editor`,
-        reload: `Refresh`,
         frameTitle: `WeChat Markdown Editor`,
         checking: `Loading editor…`,
         missing: `The editor route is not ready (the Host still runs the previous module). Restart DSH once, then refresh.`,
@@ -38,8 +34,6 @@ window.__ModuleLoader__.load({
       },
       'zh-TW': {
         title: `doocs/md`,
-        heading: `微信 Markdown 編輯器`,
-        reload: `重新整理`,
         frameTitle: `微信 Markdown 編輯器`,
         checking: `正在載入編輯器…`,
         missing: `編輯器路由還沒就緒（Host 仍是舊模組）。重啟一次 DSH 後重新整理頁面即可。`,
@@ -47,17 +41,13 @@ window.__ModuleLoader__.load({
       },
       'ja': {
         title: `doocs/md`,
-        heading: `微信 Markdown エディター`,
-        reload: `更新`,
-        frameTitle: `微信 Markdown エディター`,
+        frameTitle: `WeChat Markdown エディター`,
         checking: `エディターを読み込み中…`,
         missing: `エディターのルートがまだ準備できていません（Host が古いモジュールのままです）。DSH を再起動してからページを更新してください。`,
         retry: `再試行`,
       },
       'es': {
         title: `doocs/md`,
-        heading: `Editor Markdown de WeChat`,
-        reload: `Actualizar`,
         frameTitle: `Editor Markdown de WeChat`,
         checking: `Cargando el editor…`,
         missing: `La ruta del editor aún no está lista (el Host sigue con el módulo anterior). Reinicia DSH y actualiza la página.`,
@@ -65,8 +55,6 @@ window.__ModuleLoader__.load({
       },
       'fr': {
         title: `doocs/md`,
-        heading: `Éditeur Markdown WeChat`,
-        reload: `Actualiser`,
         frameTitle: `Éditeur Markdown WeChat`,
         checking: `Chargement de l’éditeur…`,
         missing: `La route de l’éditeur n’est pas prête (le Host utilise encore l’ancien module). Redémarrez DSH, puis actualisez la page.`,
@@ -74,8 +62,6 @@ window.__ModuleLoader__.load({
       },
       'de': {
         title: `doocs/md`,
-        heading: `WeChat-Markdown-Editor`,
-        reload: `Aktualisieren`,
         frameTitle: `WeChat-Markdown-Editor`,
         checking: `Editor wird geladen…`,
         missing: `Die Editor-Route ist noch nicht bereit (der Host nutzt noch das alte Modul). Starte DSH neu und lade die Seite neu.`,
@@ -83,8 +69,6 @@ window.__ModuleLoader__.load({
       },
       'ru': {
         title: `doocs/md`,
-        heading: `Markdown-редактор WeChat`,
-        reload: `Обновить`,
         frameTitle: `Markdown-редактор WeChat`,
         checking: `Загрузка редактора…`,
         missing: `Маршрут редактора ещё не готов (Host всё ещё использует старый модуль). Перезапустите DSH и обновите страницу.`,
@@ -92,8 +76,6 @@ window.__ModuleLoader__.load({
       },
       'pt': {
         title: `doocs/md`,
-        heading: `Editor Markdown do WeChat`,
-        reload: `Atualizar`,
         frameTitle: `Editor Markdown do WeChat`,
         checking: `A carregar o editor…`,
         missing: `A rota do editor ainda não está pronta (o Host ainda usa o módulo anterior). Reinicie o DSH e atualize a página.`,
@@ -194,15 +176,6 @@ window.__ModuleLoader__.load({
         background: `var(--dsw-alias-bg-base)`,
         color: `var(--dsw-alias-label-primary)`,
       },
-      header: {
-        display: `flex`,
-        alignItems: `center`,
-        gap: 8,
-        padding: `6px 12px`,
-        borderBottom: `1px solid var(--dsw-alias-border-l1)`,
-        background: `var(--dsw-alias-bg-layer-1)`,
-      },
-      title: { fontSize: 13, fontWeight: 600, color: `var(--dsw-alias-label-primary)`, marginRight: `auto` },
       button: {
         height: 26,
         padding: `0 10px`,
@@ -257,7 +230,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /** 主面板：只负责外框与 iframe */
+    /** 主面板：全屏嵌入编辑器，失败时再提供重试 */
     function Panel() {
       // 递增的 key 用来强制 iframe 重新加载
       const [revision, setRevision] = useState(0)
@@ -301,12 +274,6 @@ window.__ModuleLoader__.load({
       return h(
         `div`,
         { style: styles.root },
-        h(
-          `div`,
-          { style: styles.header },
-          h(`span`, { style: styles.title }, t(`heading`)),
-          h(`button`, { type: `button`, style: styles.button, onClick: reload }, t(`reload`)),
-        ),
         h(
           `div`,
           { style: styles.frameWrap },

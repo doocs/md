@@ -107,7 +107,7 @@ export default {
     },
     render: {
       footnoteTitle: `Referencias`,
-      sliderHint: `<<< desliza para ver más >>>`,
+      sliderHint: `{'<<<'} desliza para ver más {'>>>'}`,
       unknownComponent: `Componente desconocido: {name}`,
       katexLoading: `Cargando la fórmula…`,
       renderFailed: `Error al renderizar`,

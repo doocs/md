@@ -54,7 +54,7 @@ const ALIGN_ICONS = {
   right: AlignRight,
 } as const
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const authStore = useAuthStore()
 const confirmStore = useConfirmStore()
 const editorStore = useEditorStore()
@@ -328,6 +328,8 @@ const stickerCellClass = `h-full w-full overflow-hidden rounded-xl bg-background
       isMobile ? 'fixed inset-0 z-[var(--z-mobile-drawer)] bg-background' : 'h-full overflow-hidden',
       isMobile && !isOpen ? 'translate-x-full pointer-events-none' : '',
     ]"
+    :aria-hidden="isMobile && !isOpen ? true : undefined"
+    :inert="isMobile && !isOpen ? true : undefined"
   >
     <div class="h-full flex flex-col bg-background">
       <div class="shrink-0 border-b px-3 py-2">
@@ -505,7 +507,7 @@ const stickerCellClass = `h-full w-full overflow-hidden rounded-xl bg-background
                 <button
                   type="button"
                   :class="builtinCellClass"
-                  :title="builtInEmojiTitle(emoji.name)"
+                  :title="builtInEmojiTitle(emoji.name, locale)"
                   @click="insertBuiltIn(emoji.name)"
                 >
                   <span aria-hidden="true">{{ emoji.char }}</span>

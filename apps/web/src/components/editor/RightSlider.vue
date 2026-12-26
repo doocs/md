@@ -265,6 +265,8 @@ const isThemeCompact = computed(() => themeGridWidth.value > 0 && themeGridWidth
       'animate': isMobile && enableAnimation,
     }"
     :style="isMobile ? { transform: isOpenRightSlider ? 'translateX(0)' : 'translateX(100%)' } : undefined"
+    :aria-hidden="isMobile && !isOpenRightSlider ? true : undefined"
+    :inert="isMobile && !isOpenRightSlider ? true : undefined"
   >
     <div
       class="h-full space-y-4 overflow-auto p-4"
