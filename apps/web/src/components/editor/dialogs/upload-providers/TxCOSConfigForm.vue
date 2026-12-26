@@ -26,9 +26,9 @@ const { config, saveConfig } = useUploadProviderConfig(`txCOSConfig`, {
 
 <template>
   <UploadProviderForm :validation-schema="schema" :initial-values="config" @submit="saveConfig">
-    <UploadProviderTextField name="secretId" label="SecretId" :placeholder="t('upload.placeholders.secretId')" required />
-    <UploadProviderTextField name="secretKey" label="SecretKey" type="password" :placeholder="t('upload.placeholders.secretKey')" required />
-    <UploadProviderTextField name="bucket" label="Bucket" :placeholder="t('upload.placeholders.cosBucket')" required />
+    <UploadProviderTextField name="secretId" :label="t('upload.labels.secretId')" :placeholder="t('upload.placeholders.secretId')" required />
+    <UploadProviderTextField name="secretKey" :label="t('upload.labels.secretKey')" type="password" :placeholder="t('upload.placeholders.secretKey')" required />
+    <UploadProviderTextField name="bucket" :label="t('upload.labels.bucket')" :placeholder="t('upload.placeholders.cosBucket')" required />
     <UploadProviderTextField name="region" :label="t('upload.labels.bucketRegion')" :placeholder="t('upload.placeholders.cosRegion')" required />
     <UploadProviderTextField name="cdnHost" :label="t('upload.labels.customCdn')" :placeholder="t('upload.placeholders.cdnHost')" />
     <UploadProviderTextField name="path" :label="t('upload.labels.storagePath')" :placeholder="t('upload.placeholders.storagePathRoot')" />

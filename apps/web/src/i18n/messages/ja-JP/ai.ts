@@ -44,6 +44,8 @@ export default {
       pause: `一時停止`,
       send: `送信`,
       requestFailed: `リクエスト失敗: {message}`,
+      httpError: `リクエストに失敗しました: {status} {statusText}`,
+      invalidJson: `応答が有効な JSON ではありません`,
       systemQuote: `以下は Markdown 記事の全文です。以降の指示ではこれに厳密に従ってください:\n\n{content}`,
       systemPrompt: `あなたはプロの Markdown エディターアシスタントです。ユーザーの言語で簡潔に回答してください。`,
     },

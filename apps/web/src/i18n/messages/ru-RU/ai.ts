@@ -44,6 +44,8 @@ export default {
       pause: `Пауза`,
       send: `Отправить`,
       requestFailed: `Запрос не выполнен: {message}`,
+      httpError: `Запрос не выполнен: {status} {statusText}`,
+      invalidJson: `Ответ не является корректным JSON`,
       systemQuote: `Ниже полная статья Markdown. Строго следуйте ей в последующих инструкциях:\n\n{content}`,
       systemPrompt: `Вы — профессиональный помощник по редактированию Markdown. Отвечайте кратко на языке пользователя.`,
     },

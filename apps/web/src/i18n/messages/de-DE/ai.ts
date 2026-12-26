@@ -44,6 +44,8 @@ export default {
       pause: `Pausieren`,
       send: `Senden`,
       requestFailed: `Anfrage fehlgeschlagen: {message}`,
+      httpError: `Anfrage fehlgeschlagen: {status} {statusText}`,
+      invalidJson: `Die Antwort ist kein gültiges JSON`,
       systemQuote: `Unten steht der vollständige Markdown-Artikel. Halte dich bei den folgenden Anweisungen streng daran:\n\n{content}`,
       systemPrompt: `Du bist ein professioneller Assistent für den Markdown-Editor. Antworte knapp in der Sprache der anfragenden Person.`,
     },

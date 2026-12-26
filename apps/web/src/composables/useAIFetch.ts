@@ -1,3 +1,5 @@
+import { t } from '@/i18n/translate'
+
 /**
  * Build common AI API request headers.
  */
@@ -64,7 +66,7 @@ export async function readAIJSONResponse<T>(res: Response): Promise<AIJSONRespon
     return { ok: true, status: res.status, statusText: res.statusText, data: JSON.parse(body) as T, errorText: `` }
   }
   catch {
-    return { ok: false, status: res.status, statusText: res.statusText, data: null, errorText: body || `Invalid JSON response` }
+    return { ok: false, status: res.status, statusText: res.statusText, data: null, errorText: body || t(`ai.chat.invalidJson`) }
   }
 }
 
@@ -109,7 +111,7 @@ export function useAIFetch() {
       })
 
       if (!res.ok || !res.body)
-        throw new Error(`响应错误：${res.status} ${res.statusText}`)
+        throw new Error(t(`ai.chat.httpError`, { status: res.status, statusText: res.statusText }))
 
       const reader = res.body.getReader()
       const decoder = new TextDecoder(`utf-8`)

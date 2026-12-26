@@ -31,13 +31,13 @@ const { config, saveConfig } = useUploadProviderConfig(`s3Config`, {
 
 <template>
   <UploadProviderForm :validation-schema="schema" :initial-values="config" @submit="saveConfig">
-    <UploadProviderTextField name="endpoint" label="Endpoint" :placeholder="t('upload.placeholders.s3Endpoint')" />
-    <UploadProviderTextField name="region" label="Region" :placeholder="t('upload.placeholders.s3Region')" required />
-    <UploadProviderTextField name="bucket" label="Bucket" :placeholder="t('upload.placeholders.s3Bucket')" required />
-    <UploadProviderTextField name="accessKeyId" label="AccessKey ID" :placeholder="t('upload.placeholders.s3AccessKeyId')" required />
-    <UploadProviderTextField name="accessKeySecret" label="AccessKey Secret" type="password" :placeholder="t('upload.placeholders.s3AccessKeySecret')" required />
+    <UploadProviderTextField name="endpoint" :label="t('upload.labels.endpoint')" :placeholder="t('upload.placeholders.s3Endpoint')" />
+    <UploadProviderTextField name="region" :label="t('upload.labels.region')" :placeholder="t('upload.placeholders.s3Region')" required />
+    <UploadProviderTextField name="bucket" :label="t('upload.labels.bucket')" :placeholder="t('upload.placeholders.s3Bucket')" required />
+    <UploadProviderTextField name="accessKeyId" :label="t('upload.labels.accessKeyId')" :placeholder="t('upload.placeholders.s3AccessKeyId')" required />
+    <UploadProviderTextField name="accessKeySecret" :label="t('upload.labels.accessKeySecret')" type="password" :placeholder="t('upload.placeholders.s3AccessKeySecret')" required />
     <UploadProviderTextField name="path" :label="t('upload.labels.storagePath')" :placeholder="t('upload.placeholders.storagePathRoot')" />
     <UploadProviderTextField name="cdnHost" :label="t('upload.labels.customDomain')" :placeholder="t('upload.placeholders.customDomain')" />
-    <UploadProviderSwitchField name="pathStyle" label="Force Path Style" />
+    <UploadProviderSwitchField name="pathStyle" :label="t('upload.labels.pathStyle')" />
   </UploadProviderForm>
 </template>

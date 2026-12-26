@@ -36,7 +36,7 @@ const { config, saveConfig } = useUploadProviderConfig(`githubConfig`, {
     />
     <UploadProviderTextField
       name="accessToken"
-      label="Token"
+      :label="t('upload.labels.token')"
       type="password"
       :placeholder="t('upload.placeholders.token')"
       required

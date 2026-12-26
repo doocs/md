@@ -44,6 +44,8 @@ export default {
       pause: `暂停`,
       send: `发送`,
       requestFailed: `请求失败：{message}`,
+      httpError: `请求失败：{status} {statusText}`,
+      invalidJson: `返回内容不是有效的 JSON`,
       systemQuote: `下面是一篇 Markdown 文章全文，请严格以此为主完成后续指令：\n\n{content}`,
       systemPrompt: `你是一个专业的 Markdown 编辑器助手，请用简洁中文回答。`,
     },

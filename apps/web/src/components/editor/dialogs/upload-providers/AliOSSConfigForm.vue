@@ -29,11 +29,11 @@ const { config, saveConfig } = useUploadProviderConfig(`aliOSSConfig`, {
 
 <template>
   <UploadProviderForm :validation-schema="schema" :initial-values="config" @submit="saveConfig">
-    <UploadProviderTextField name="accessKeyId" label="AccessKey ID" :placeholder="t('upload.placeholders.accessKeyId')" required />
-    <UploadProviderTextField name="accessKeySecret" label="AccessKey Secret" type="password" :placeholder="t('upload.placeholders.accessKeySecret')" required />
-    <UploadProviderTextField name="bucket" label="Bucket" :placeholder="t('upload.placeholders.bucket')" required />
+    <UploadProviderTextField name="accessKeyId" :label="t('upload.labels.accessKeyId')" :placeholder="t('upload.placeholders.accessKeyId')" required />
+    <UploadProviderTextField name="accessKeySecret" :label="t('upload.labels.accessKeySecret')" type="password" :placeholder="t('upload.placeholders.accessKeySecret')" required />
+    <UploadProviderTextField name="bucket" :label="t('upload.labels.bucket')" :placeholder="t('upload.placeholders.bucket')" required />
     <UploadProviderTextField name="region" :label="t('upload.labels.bucketRegion')" :placeholder="t('upload.placeholders.ossRegion')" required />
-    <UploadProviderSwitchField name="useSSL" label="UseSSL" />
+    <UploadProviderSwitchField name="useSSL" :label="t('upload.labels.useSSL')" />
     <UploadProviderTextField name="cdnHost" :label="t('upload.labels.customCdn')" :placeholder="t('upload.placeholders.cdnHost')" />
     <UploadProviderTextField name="path" :label="t('upload.labels.storagePath')" :placeholder="t('upload.placeholders.storagePath')" />
 

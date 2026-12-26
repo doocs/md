@@ -26,10 +26,10 @@ const { config, saveConfig } = useUploadProviderConfig(`r2Config`, {
 
 <template>
   <UploadProviderForm :validation-schema="schema" :initial-values="config" @submit="saveConfig">
-    <UploadProviderTextField name="accountId" label="AccountId" :placeholder="t('upload.placeholders.accountId')" input-class="w-full min-w-0 md:min-w-[350px]" required />
-    <UploadProviderTextField name="accessKey" label="AccessKey" :placeholder="t('upload.placeholders.r2AccessKey')" required />
-    <UploadProviderTextField name="secretKey" label="SecretKey" type="password" :placeholder="t('upload.placeholders.r2SecretKey')" required />
-    <UploadProviderTextField name="bucket" label="Bucket" :placeholder="t('upload.placeholders.qiniuBucket')" required />
+    <UploadProviderTextField name="accountId" :label="t('upload.labels.accountId')" :placeholder="t('upload.placeholders.accountId')" input-class="w-full min-w-0 md:min-w-[350px]" required />
+    <UploadProviderTextField name="accessKey" :label="t('upload.labels.accessKey')" :placeholder="t('upload.placeholders.r2AccessKey')" required />
+    <UploadProviderTextField name="secretKey" :label="t('upload.labels.secretKey')" type="password" :placeholder="t('upload.placeholders.r2SecretKey')" required />
+    <UploadProviderTextField name="bucket" :label="t('upload.labels.bucket')" :placeholder="t('upload.placeholders.qiniuBucket')" required />
     <UploadProviderTextField name="domain" :label="t('upload.labels.domain')" :placeholder="t('upload.placeholders.r2Domain')" required />
     <UploadProviderTextField name="path" :label="t('upload.labels.storagePath')" :placeholder="t('upload.placeholders.storagePath')" />
 

@@ -34,11 +34,11 @@ const { config, saveConfig } = useUploadProviderConfig(`cloudinaryConfig`, {
 
 <template>
   <UploadProviderForm :validation-schema="schema" :initial-values="config" @submit="saveConfig">
-    <UploadProviderTextField name="cloudName" label="Cloud Name" :placeholder="t('upload.placeholders.cloudName')" required />
-    <UploadProviderTextField name="apiKey" label="API Key" :placeholder="t('upload.placeholders.apiKey')" required />
-    <UploadProviderTextField name="apiSecret" label="API Secret" type="password" :placeholder="t('upload.placeholders.apiSecretOptional')" />
-    <UploadProviderTextField name="uploadPreset" label="Upload Preset" :placeholder="t('upload.placeholders.uploadPresetUnsigned')" />
-    <UploadProviderTextField name="folder" label="Folder" :placeholder="t('upload.placeholders.cloudinaryFolder')" />
+    <UploadProviderTextField name="cloudName" :label="t('upload.labels.cloudName')" :placeholder="t('upload.placeholders.cloudName')" required />
+    <UploadProviderTextField name="apiKey" :label="t('upload.labels.apiKey')" :placeholder="t('upload.placeholders.apiKey')" required />
+    <UploadProviderTextField name="apiSecret" :label="t('upload.labels.apiSecret')" type="password" :placeholder="t('upload.placeholders.apiSecretOptional')" />
+    <UploadProviderTextField name="uploadPreset" :label="t('upload.labels.uploadPreset')" :placeholder="t('upload.placeholders.uploadPresetUnsigned')" />
+    <UploadProviderTextField name="folder" :label="t('upload.labels.folder')" :placeholder="t('upload.placeholders.cloudinaryFolder')" />
     <UploadProviderTextField name="domain" :label="t('upload.labels.customDomainCdn')" :placeholder="t('upload.placeholders.cloudinaryDomain')" />
 
     <FormItem>

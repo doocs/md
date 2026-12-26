@@ -24,7 +24,7 @@ const { config, saveConfig } = useUploadProviderConfig(`upyunConfig`, {
 
 <template>
   <UploadProviderForm :validation-schema="schema" :initial-values="config" @submit="saveConfig">
-    <UploadProviderTextField name="bucket" label="Bucket" :placeholder="t('upload.placeholders.upyunBucket')" input-class="w-full min-w-0 md:min-w-[350px]" required />
+    <UploadProviderTextField name="bucket" :label="t('upload.labels.bucket')" :placeholder="t('upload.placeholders.upyunBucket')" input-class="w-full min-w-0 md:min-w-[350px]" required />
     <UploadProviderTextField name="operator" :label="t('upload.labels.operator')" :placeholder="t('upload.placeholders.upyunOperator')" required />
     <UploadProviderTextField name="password" :label="t('upload.labels.operatorPassword')" type="password" :placeholder="t('upload.placeholders.r2SecretKey')" required />
     <UploadProviderTextField name="domain" :label="t('upload.labels.domain')" :placeholder="t('upload.placeholders.upyunDomain')" required />
