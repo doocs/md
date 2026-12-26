@@ -7,71 +7,6 @@
     <meta name="description" content="Wechat Markdown Editor | 一款高度简洁的微信 Markdown 编辑器" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>微信 Markdown 编辑器 | Doocs</title>
-    <link rel="shortcut icon" href="/favicon.png" />
-    <link rel="apple-touch-icon-precomposed" href="/favicon.png" />
-    <style>
-      html,
-      body {
-        margin: 0;
-        height: 100%;
-        overflow: hidden;
-      }
-
-      .loading {
-        position: fixed;
-        inset: 0;
-        z-index: 99999;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        font-size: 18px;
-        color: #171717;
-        background-color: #ffffff;
-      }
-
-      html.dark .loading {
-        color: #fafafa;
-        background-color: #141414;
-      }
-
-      .loading::before {
-        content: url('/favicon.png');
-        width: 100px;
-        height: 100px;
-        margin-bottom: 26px;
-      }
-
-      .loading strong,
-      .loading .txt {
-        color: inherit;
-      }
-
-      .loading .txt {
-        position: absolute;
-        bottom: 10%;
-      }
-
-      .loading .txt::after {
-        content: '...';
-        animation: dots 1.5s steps(4, end) infinite;
-      }
-
-      @keyframes dots {
-        0% {
-          content: ' ';
-        }
-        25% {
-          content: '.';
-        }
-        50% {
-          content: '..';
-        }
-        75% {
-          content: '...';
-        }
-      }
-    </style>
     <script>
       ;(function () {
         const LOCALE_KEY = 'locale'
@@ -219,6 +154,8 @@
         }
 
         window.__MD_BOOT_LOCALE__ = readLocaleFromQuery() || readLocaleFromLocalStorage() || detectFromNavigator()
+        // Apply title/lang before first paint; loader nodes are filled again after they exist.
+        window.__MD_APPLY_LOADER_LOCALE__(window.__MD_BOOT_LOCALE__ || 'zh-CN')
 
         const theme = localStorage.getItem('vueuse-color-scheme') ?? 'auto'
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -227,6 +164,71 @@
         }
       })()
     </script>
+    <link rel="shortcut icon" href="/favicon.png" />
+    <link rel="apple-touch-icon-precomposed" href="/favicon.png" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .loading {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-size: 18px;
+        color: #171717;
+        background-color: #ffffff;
+      }
+
+      html.dark .loading {
+        color: #fafafa;
+        background-color: #141414;
+      }
+
+      .loading::before {
+        content: url('/favicon.png');
+        width: 100px;
+        height: 100px;
+        margin-bottom: 26px;
+      }
+
+      .loading strong,
+      .loading .txt {
+        color: inherit;
+      }
+
+      .loading .txt {
+        position: absolute;
+        bottom: 10%;
+      }
+
+      .loading .txt::after {
+        content: '...';
+        animation: dots 1.5s steps(4, end) infinite;
+      }
+
+      @keyframes dots {
+        0% {
+          content: ' ';
+        }
+        25% {
+          content: '.';
+        }
+        50% {
+          content: '..';
+        }
+        75% {
+          content: '...';
+        }
+      }
+    </style>
   </head>
 
   <body>

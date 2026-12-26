@@ -12,8 +12,8 @@ export default {
     ptBR: `Português`,
   },
   meta: {
-    title: `WeChat Markdown エディター | Doocs`,
-    description: `WeChat Markdown Editor | WeChat公式アカウント向けのシンプルな Markdown エディター`,
+    title: `WeChat Markdown エディター {'|'} Doocs`,
+    description: `WeChat Markdown Editor {'|'} WeChat公式アカウント向けのシンプルな Markdown エディター`,
   },
   loader: {
     tagline: `Markdown 編集をもっとシンプルに`,

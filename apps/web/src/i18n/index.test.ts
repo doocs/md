@@ -33,4 +33,11 @@ describe(`locale message loading`, () => {
     expect(isLocaleMessagesLoaded(`ja-JP`)).toBe(true)
     expect(isLocaleMessagesLoaded(`pt-BR`)).toBe(true)
   })
+
+  it(`keeps the pipe in document titles and descriptions`, async () => {
+    const i18n = await setupI18n(`zh-CN`)
+    const translate = i18n.global.t as (key: string) => string
+    expect(translate(`meta.title`)).toBe(`微信 Markdown 编辑器 | Doocs`)
+    expect(translate(`meta.description`)).toBe(`Wechat Markdown Editor | 一款高度简洁的微信 Markdown 编辑器`)
+  })
 })
