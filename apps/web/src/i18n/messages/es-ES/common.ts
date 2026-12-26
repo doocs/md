@@ -181,10 +181,10 @@ export default {
   toast: {
     copiedMarkdown: `Código Markdown copiado al portapapeles.`,
     copyFailed: `Error al copiar: {message}`,
-    processHtmlFailed: `No se pudo procesar el HTML. Contacta al desarrollador. {message}`,
+    processHtmlFailed: `No se pudo procesar el HTML. Contacta con el desarrollador. {message}`,
     asyncContentPending: `Algunos gráficos o fórmulas todavía se están renderizando. Se omitió el contenido que no estaba listo. Inténtalo de nuevo más tarde.`,
     outputAreaMissing: `No se encontró el área de copia. Actualiza la página e inténtalo de nuevo.`,
-    copyFailedContactDev: `Error al copiar. Contacta al desarrollador. {message}`,
+    copyFailedContactDev: `Error al copiar. Contacta con el desarrollador. {message}`,
     copiedHtml: `Código HTML copiado. Continúa con el siguiente paso.`,
     copiedRendered: `Contenido renderizado copiado al portapapeles. Puedes pegarlo directamente en el panel de WeChat.`,
     styleReset: `Se restableció el estilo`,
@@ -209,7 +209,7 @@ export default {
   styleOptions: {
     theme: {
       default: { label: `Clásico`, desc: `` },
-      grace: { label: `Elegante`, desc: `{'@'}brzhang` },
+      grace: { label: `Grace`, desc: `{'@'}brzhang` },
       simple: { label: `Simple`, desc: `{'@'}okooo5km` },
     },
     fontFamily: {
@@ -259,7 +259,7 @@ export default {
       oliveGreen: { label: `Oliva`, desc: `` },
       graphiteBlack: { label: `Negro`, desc: `` },
       mistGray: { label: `Gris`, desc: `` },
-      sakuraPink: { label: `Rosado`, desc: `` },
+      sakuraPink: { label: `Rosa`, desc: `` },
     },
     headingLevel: {
       h1: `H1`,

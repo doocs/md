@@ -45,7 +45,7 @@ export default {
     },
     mpAccount: {
       newAccount: `Neues Konto`,
-      officialAccount: `Offizialkonto`,
+      officialAccount: `Offizielles Konto`,
       serviceAccount: `Servicekonto`,
     },
     sync: {
@@ -114,8 +114,8 @@ export default {
     },
     popup: {
       mustRead: `Bevor du loslegst`,
-      mpHostIntro: `Um die Mediathek des WeChat-Offizialkontos als Bildhost zu nutzen, schließe diese Einrichtung ab:`,
-      step1: `1. Aktiviere den Entwicklermodus für dein Offizialkonto`,
+      mpHostIntro: `Um die Mediathek des offiziellen WeChat-Kontos als Bildhost zu nutzen, schließe diese Einrichtung ab:`,
+      step1: `1. Aktiviere den Entwicklermodus für dein offizielles Konto`,
       viewDocs: `Dokumentation ansehen`,
       step2: `2. IP-Whitelist konfigurieren`,
       tutorial: `Anleitung`,

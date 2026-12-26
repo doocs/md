@@ -4,7 +4,7 @@ export default {
     description: `Generate a read-only link that matches the editor preview for easy sharing.`,
     notConfiguredTitle: `Share service not configured`,
     notConfiguredDescription: `This deployment has no share service configured. Contact the operator to enable it.`,
-    loginTitle: `Sign in to share preview`,
+    loginTitle: `Sign in to use share preview`,
     tabCreate: `Create Share`,
     tabManage: `My Shares`,
     expiresIn1Day: `Expires in 1 day`,
@@ -72,7 +72,7 @@ export default {
     invalidPassword: `Password must be 4–64 characters.`,
     forbidden: `You cannot update this share. Refresh and try again.`,
     rateLimited: `Up to {limit} shares per day`,
-    rateLimitedGeneric: `Sharing too frequently`,
+    rateLimitedGeneric: `You are sharing too frequently`,
     retryAfterHours: `. Try again in {hours} hour(s)`,
     retryAfterMinutes: `. Try again in {minutes} minute(s)`,
     retryTomorrow: `. Try again tomorrow`,
@@ -83,7 +83,7 @@ export default {
   },
   sync: {
     title: `Cloud Sync`,
-    description: `Sync posts and settings across devices. Keys and image-host credentials are not included.`,
+    description: `Sync posts and settings across devices. Keys and image hosting credentials are not included.`,
     notConfiguredTitle: `Cloud sync disabled`,
     notConfiguredDescription: `This deployment has no sync service configured. Contact the operator to enable it.`,
     loginTitle: `Sign in to enable cloud sync`,
@@ -98,7 +98,7 @@ export default {
     title: `Account`,
     loginHint: `Sign in to use cloud sync, share preview, and other cloud features.`,
     notConfiguredTitle: `Account service not configured`,
-    notConfiguredDescription: `The operator must set VITE_MD_API_URL before sign-in and cloud sync work.`,
+    notConfiguredDescription: `The operator must set VITE_MD_API_URL before sign-in and cloud sync can work.`,
     loginTitle: `Sign in to your account`,
     githubLogin: `Sign in with GitHub`,
     extensionLoginUnavailable: `In-extension sign-in is unavailable. Update the extension or use the web app.`,
@@ -133,7 +133,7 @@ export default {
     },
     syntax: {
       basic: [
-        { name: `Heading`, syntax: `# Heading 1\n## Heading 2\n### Heading 3`, tip: `Use # count for level, up to six levels` },
+        { name: `Heading`, syntax: `# Heading 1\n## Heading 2\n### Heading 3`, tip: `The number of # characters sets the heading level, up to six.` },
         { name: `Bold`, syntax: `**bold text**`, example: `bold text` },
         { name: `Italic`, syntax: `*italic text*`, example: `italic text` },
         { name: `Strikethrough`, syntax: `~~strikethrough~~`, example: `strikethrough` },
@@ -263,7 +263,7 @@ export default {
     },
     showAIToolbox: {
       label: `AI toolbar`,
-      hint: `Show the AI assistant, image generator, and toolbox on the editor edge`,
+      hint: `Show the AI assistant, image generator, and toolbox on the right side of the editor`,
     },
     imageReupload: {
       label: `Image re-upload`,
@@ -276,7 +276,7 @@ export default {
   },
   pdfExport: {
     title: `Export PDF`,
-    description: `Configure headers, footers, and layout, then save as PDF via the browser print dialog. Disabled slots are occupied with empty strings so the browser does not fill in its defaults.`,
+    description: `Configure headers, footers, and layout, then save as PDF via the browser print dialog. Disabled items are left blank so the browser does not insert its default headers and footers.`,
     pageNumbers: {
       label: `Page numbers`,
       hint: `Show page numbers in the footer`,

@@ -78,7 +78,7 @@ export default {
     importFromCssScheme: `Importar do esquema de CSS personalizado`,
     importCssSuccess: `“{name}” importado`,
     detailTitle: `Detalhes`,
-    confirmDelete: `Excluir este anúncio? Isso não pode ser desfeito.`,
+    confirmDelete: `Excluir esta publicação? Isso não pode ser desfeito.`,
     confirmUninstall: `Desinstalar “{name}”?`,
     close: `Fechar`,
     back: `Voltar`,

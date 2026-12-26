@@ -12,10 +12,10 @@ export default {
       imageGenLabel: `Bild`,
       videoLabel: `Video`,
       toolbox: `AI-Umschreiben`,
-      toolboxLabel: `Polieren`,
+      toolboxLabel: `Umschreiben`,
     },
     panel: {
-      loadFailed: `Panel konnte nicht geladen werden`,
+      loadFailed: `Bereich konnte nicht geladen werden`,
     },
     chat: {
       title: `AI-Chat`,

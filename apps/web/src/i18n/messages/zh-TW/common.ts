@@ -1,7 +1,7 @@
 export default {
   locale: {
     label: `語言`,
-    zhCN: `简体中文`,
+    zhCN: `簡體中文`,
     zhTW: `繁體中文`,
     enUS: `English`,
     jaJP: `日本語`,
@@ -18,7 +18,7 @@ export default {
   loader: {
     tagline: `致力於讓 Markdown 編輯更簡單`,
     loading: `正在載入編輯器`,
-    timeout: `載入時間過長，請嘗試重新整理頁面或按 F12 檢視控制台是否有異常資訊`,
+    timeout: `載入時間過長，請嘗試重新整理頁面或按 F12 檢視主控台是否有異常資訊`,
   },
   common: {
     tip: `提示`,
@@ -108,7 +108,7 @@ export default {
     exportMarkdown: `Markdown 檔案`,
     exportHtml: `HTML 檔案`,
     exportHtmlNoStyle: `HTML（純）`,
-    exportPdf: `PDF 文件`,
+    exportPdf: `PDF 檔案`,
     exportPng: `PNG 圖片`,
     exportPngSegments: `PNG 分段長圖`,
     exportPngSegmentHeight: `每段約 {height}px`,
@@ -167,7 +167,7 @@ export default {
     commandPalette: `命令面板`,
     keyboardShortcuts: `快捷鍵`,
     syntaxHelp: `語法說明`,
-    feedback: `反饋`,
+    feedback: `意見回饋`,
     releaseHistory: `版本歷史`,
     about: `關於`,
     fund: `讚賞`,
@@ -197,14 +197,14 @@ export default {
     tip: `提示`,
     resetStyleDescription: `此操作將遺失本機自訂樣式，是否繼續？`,
     deleteItem: `此操作將刪除「{name}」`,
-    deleteTemplate: `確定要刪除模板「{name}」嗎？此操作不可恢復。`,
+    deleteTemplate: `確定要刪除範本「{name}」嗎？此操作不可還原。`,
     deleteComponent: `確認刪除`,
     cancelShare: `確定取消「{title}」的分享嗎？`,
-    restoreVersion: `此操作將用該記錄替換目前內容，是否繼續？`,
+    restoreVersion: `此操作將用該記錄取代目前內容，是否繼續？`,
     deleteCssScheme: `此操作將刪除選取的 {count} 個方案，是否繼續？`,
     clearContent: `此操作將清空目前文章內容，是否繼續？`,
-    resetContent: `此操作將把目前文章恢復為示例內容，是否繼續？`,
-    applyTemplate: `應用模板「{name}」將替換目前文章的全部內容，是否繼續？`,
+    resetContent: `此操作將把目前文章還原為範例內容，是否繼續？`,
+    applyTemplate: `套用範本「{name}」將取代目前文章的全部內容，是否繼續？`,
   },
   styleOptions: {
     theme: {

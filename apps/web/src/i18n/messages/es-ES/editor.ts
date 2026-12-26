@@ -384,7 +384,7 @@ export default {
   mpAccount: {
     editTitle: `Editar cuenta`,
     addTitle: `Añadir cuenta`,
-    description: `Indique el ID, el nombre y los datos visibles de la cuenta`,
+    description: `Indica el ID, el nombre y los datos visibles de la cuenta`,
     idLabel: `ID`,
     idPlaceholder: `p. ej. MzIxNjA5ODQ0OQ==`,
     idHelp: `¿Cómo obtener el ID de la cuenta?`,
@@ -421,7 +421,7 @@ export default {
     basedOnTheme: `Basado en {theme}`,
     blankScheme: `Esquema en blanco`,
     basedClassic: `Basado en el tema Clásico`,
-    basedGrace: `Basado en el tema Elegante`,
+    basedGrace: `Basado en el tema Grace`,
     basedSimple: `Basado en el tema Simple`,
     newTitle: `CSS personalizado nuevo`,
     newDescription: `Introduce un nombre de esquema y elige una plantilla inicial`,

@@ -54,7 +54,7 @@ export default {
   configRequired: `Vérifie le point de terminaison du service, le modèle et la clé API.`,
   invalidScript: `Aucun storyboard valide reçu. Modifie l’article ou change de modèle de chat, puis réessaie.`,
   requestFailed: `Échec de la requête. Vérifie ta connexion, les autorisations CORS et les réglages du service.`,
-  mediaError: `Impossible de lire le fichier média. L’assemblage nécessite un accès cross-origin à chaque clip. Télécharge la vidéo, puis importe le fichier local.`,
+  mediaError: `Impossible de lire le fichier média. L’assemblage nécessite un accès interorigines à chaque clip. Télécharge la vidéo, puis importe le fichier local.`,
   unsupported: `Ce navigateur ne permet pas d’assembler des vidéos. Utilise un navigateur de bureau à jour.`,
   invalidEndpoint: `Utilise une URL de service HTTPS sans paramètres de requête`,
   invalidResponse: `Le service vidéo a renvoyé des données non valides. Vérifie l’état de la tâche auprès du fournisseur.`,

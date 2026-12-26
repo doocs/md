@@ -184,7 +184,7 @@ export default {
     extensionGrantHint: `Já instalou? Abra o COSE na barra de ferramentas, expanda a autorização do editor auto-hospedado, confira o endereço e permita o acesso ao site.`,
     extensionFirefoxLinkText: `Firefox (.xpi)`,
     extensionFirefoxHint: `No Firefox 140 ou mais recente para computador, abra a página de versões, escolha o arquivo .xpi assinado em Assets e siga as instruções.`,
-    platformLogout: `Log out`,
+    platformLogout: `Sair`,
     substackUpdateExtension: `A versão atual do COSE não oferece suporte ao Substack`,
     substackConnect: `Conectar`,
     platformAccountClosed: `Conta encerrada`,

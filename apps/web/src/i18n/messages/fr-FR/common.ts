@@ -18,10 +18,10 @@ export default {
   loader: {
     tagline: `Rendre l'édition Markdown plus simple`,
     loading: `Chargement de l'éditeur`,
-    timeout: `Le chargement prend trop de temps. Actualisez la page ou appuyez sur F12 pour consulter la console.`,
+    timeout: `Le chargement prend trop de temps. Actualise la page ou appuie sur F12 pour consulter la console.`,
   },
   common: {
-    tip: `Avis`,
+    tip: `Information`,
     cancel: `Annuler`,
     confirm: `Confirmer`,
     save: `Enregistrer`,
@@ -194,7 +194,7 @@ export default {
     storageQuota: `Le stockage local est plein. Certains réglages risquent de ne pas être enregistrés.`,
   },
   confirm: {
-    tip: `Avis`,
+    tip: `Information`,
     resetStyleDescription: `Les styles personnalisés locaux seront abandonnés. Continuer ?`,
     deleteItem: `« {name} » sera supprimé`,
     deleteTemplate: `Supprimer le modèle « {name} » ? Cette action est irréversible.`,
@@ -209,12 +209,12 @@ export default {
   styleOptions: {
     theme: {
       default: { label: `Classique`, desc: `` },
-      grace: { label: `Grâce`, desc: `{'@'}brzhang` },
+      grace: { label: `Grace`, desc: `{'@'}brzhang` },
       simple: { label: `Simple`, desc: `{'@'}okooo5km` },
     },
     fontFamily: {
-      sansSerif: { label: `Sans`, desc: `Font123Abc` },
-      serif: { label: `Serif`, desc: `Font123Abc` },
+      sansSerif: { label: `Sans empattement`, desc: `Font123Abc` },
+      serif: { label: `Empattement`, desc: `Font123Abc` },
       monospace: { label: `Mono`, desc: `Font123Abc` },
     },
     fontSize: {
