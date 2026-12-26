@@ -13,6 +13,11 @@ defineProps<{
   isMobile: boolean
   showEditor: boolean
 }>()
+
+const emit = defineEmits<{
+  expandedChange: [expanded: boolean]
+}>()
+
 const AIAssistantPanel = createAIPanel(() => import('./chat-box/AIAssistantPanel.vue'))
 const AIImageGeneratorPanel = createAIPanel(() => import('./image-generator/AIImageGeneratorPanel.vue'))
 const AIVideoPanel = createAIPanel(() => import('./video/AIVideoPanel.vue'))
@@ -76,6 +81,10 @@ const { t } = useI18n()
 
 // Toolbar: false = docked strip only, true = expanded with AI icons
 const isExpanded = ref(false)
+
+watch(isExpanded, (expanded) => {
+  emit(`expandedChange`, expanded)
+}, { immediate: true })
 
 const toolBoxVisible = ref(false)
 

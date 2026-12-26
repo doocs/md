@@ -77,6 +77,7 @@ const {
 const { toggleShowUploadImgDialog } = uiStore
 
 const showEditor = computed(() => viewMode.value !== `preview`)
+const aiToolbarExpanded = ref(false)
 
 const codeMirrorView = shallowRef<EditorView | null>(null)
 const themeCompartment = new Compartment()
@@ -685,7 +686,10 @@ defineExpose({
     v-show="viewMode !== 'preview'"
     ref="codeMirrorWrapper"
     class="codeMirror-wrapper relative h-full"
-    :class="{ 'pr-14': isMobile && showAIToolbox }"
+    :class="{
+      'pr-7': isMobile && showAIToolbox && !aiToolbarExpanded,
+      'pr-14': isMobile && showAIToolbox && aiToolbarExpanded,
+    }"
     @contextmenu.capture="onWrapperContextMenuCapture"
   >
     <SearchTab
@@ -712,6 +716,7 @@ defineExpose({
       v-if="showAIToolbox"
       :is-mobile="isMobile"
       :show-editor="showEditor"
+      @expanded-change="aiToolbarExpanded = $event"
     />
 
     <EditorContextMenu>
