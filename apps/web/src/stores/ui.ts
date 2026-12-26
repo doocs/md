@@ -3,6 +3,9 @@ import { DEFAULT_PDF_EXPORT_OPTIONS, normalizePdfExportOptions } from '@/service
 import { store } from '@/storage'
 import { addPrefix } from '@/storage/prefix'
 
+export type SidebarView = `posts` | `folder` | `outline` | `ai`
+export type RightSidebarView = `style` | `css` | `emoji`
+
 /** Global UI state: dark mode, sidebars, dialogs, view mode, etc. */
 export const useUIStore = defineStore(`ui`, () => {
   const isDark = useDark()
@@ -13,16 +16,162 @@ export const useUIStore = defineStore(`ui`, () => {
 
   const hasShownAIToolboxHint = store.reactive(`hasShownAIToolboxHint`, false)
 
-  const isOpenRightSlider = store.reactive(addPrefix(`is_open_right_slider`), false)
-
-  const isOpenPostSlider = store.reactive(addPrefix(`is_open_post_slider`), false)
-
-  const isOpenFolderPanel = store.reactive(addPrefix(`is_open_folder_panel`), false)
-
-  const isOpenEmojiManager = store.reactive(addPrefix(`is_open_emoji_manager`), false)
-  const toggleShowEmojiManager = useToggle(isOpenEmojiManager)
-
   const isMobile = store.reactive(`isMobile`, false)
+
+  const sidebarOpen = store.reactive(addPrefix(`sidebar_open`), true)
+  const sidebarView = store.reactive<SidebarView>(addPrefix(`sidebar_view`), `posts`)
+  const rightSidebarView = store.reactive<RightSidebarView | ``>(addPrefix(`right_sidebar_view`), ``)
+  /** Mobile drawers stay closed until the user opens them. */
+  const mobileLeftDrawer = ref<SidebarView | null>(null)
+
+  function readStoredFlag(key: string): boolean | null {
+    const raw = store.getSync(key)
+    if (raw == null)
+      return null
+    try {
+      return JSON.parse(raw) === true
+    }
+    catch {
+      return raw === `true`
+    }
+  }
+
+  // Carry over the previous per-panel flags the first time the new keys appear.
+  if (store.getSync(addPrefix(`right_sidebar_view`)) == null) {
+    if (readStoredFlag(`isShowCssEditor`))
+      rightSidebarView.value = `css`
+    else if (readStoredFlag(addPrefix(`is_open_emoji_manager`)))
+      rightSidebarView.value = `emoji`
+    else if (readStoredFlag(addPrefix(`is_open_right_slider`)))
+      rightSidebarView.value = `style`
+  }
+
+  function setSidebarView(view: SidebarView) {
+    sidebarView.value = view
+    if (isMobile.value)
+      mobileLeftDrawer.value = view
+    else
+      sidebarOpen.value = true
+  }
+
+  function toggleSidebarView(view: SidebarView) {
+    if (isMobile.value) {
+      mobileLeftDrawer.value = mobileLeftDrawer.value === view ? null : view
+      if (mobileLeftDrawer.value)
+        sidebarView.value = view
+      return
+    }
+
+    if (sidebarOpen.value && sidebarView.value === view) {
+      sidebarOpen.value = false
+      return
+    }
+
+    sidebarView.value = view
+    sidebarOpen.value = true
+  }
+
+  function toggleSidebar() {
+    if (isMobile.value) {
+      mobileLeftDrawer.value = mobileLeftDrawer.value ? null : sidebarView.value
+      return
+    }
+    sidebarOpen.value = !sidebarOpen.value
+  }
+
+  function closeMobileLeftDrawer() {
+    mobileLeftDrawer.value = null
+  }
+
+  function setRightSidebarView(view: RightSidebarView | ``) {
+    rightSidebarView.value = view
+  }
+
+  function toggleRightSidebarView(view: RightSidebarView) {
+    rightSidebarView.value = rightSidebarView.value === view ? `` : view
+  }
+
+  const isOpenPostSlider = computed({
+    get: () => isMobile.value
+      ? mobileLeftDrawer.value === `posts`
+      : sidebarOpen.value && sidebarView.value === `posts`,
+    set: (open: boolean) => {
+      if (open) {
+        setSidebarView(`posts`)
+        return
+      }
+      if (isMobile.value) {
+        if (mobileLeftDrawer.value === `posts`)
+          mobileLeftDrawer.value = null
+        return
+      }
+      if (sidebarView.value === `posts`)
+        sidebarOpen.value = false
+    },
+  })
+
+  const isOpenFolderPanel = computed({
+    get: () => isMobile.value
+      ? mobileLeftDrawer.value === `folder`
+      : sidebarOpen.value && sidebarView.value === `folder`,
+    set: (open: boolean) => {
+      if (open) {
+        setSidebarView(`folder`)
+        return
+      }
+      if (isMobile.value) {
+        if (mobileLeftDrawer.value === `folder`)
+          mobileLeftDrawer.value = null
+        return
+      }
+      if (sidebarView.value === `folder`)
+        sidebarOpen.value = false
+    },
+  })
+
+  const isOpenRightSlider = computed({
+    get: () => rightSidebarView.value === `style`,
+    set: (open: boolean) => {
+      if (open)
+        rightSidebarView.value = `style`
+      else if (rightSidebarView.value === `style`)
+        rightSidebarView.value = ``
+    },
+  })
+
+  const isShowCssEditor = computed({
+    get: () => rightSidebarView.value === `css`,
+    set: (open: boolean) => {
+      if (open)
+        rightSidebarView.value = `css`
+      else if (rightSidebarView.value === `css`)
+        rightSidebarView.value = ``
+    },
+  })
+
+  const isOpenEmojiManager = computed({
+    get: () => rightSidebarView.value === `emoji`,
+    set: (open: boolean) => {
+      if (open)
+        rightSidebarView.value = `emoji`
+      else if (rightSidebarView.value === `emoji`)
+        rightSidebarView.value = ``
+    },
+  })
+
+  function toggleShowEmojiManager(value?: boolean) {
+    if (typeof value === `boolean`)
+      isOpenEmojiManager.value = value
+    else
+      isOpenEmojiManager.value = !isOpenEmojiManager.value
+  }
+
+  function toggleShowCssEditor(value?: boolean) {
+    if (typeof value === `boolean`)
+      isShowCssEditor.value = value
+    else
+      isShowCssEditor.value = !isShowCssEditor.value
+  }
 
   // viewMode: edit | split | preview
   const viewMode = store.reactive<'edit' | 'split' | 'preview'>(`viewMode`, `split`)
@@ -56,9 +205,6 @@ export const useUIStore = defineStore(`ui`, () => {
     copyRequestMode.value = mode
     copyRequest.value += 1
   }
-
-  const isShowCssEditor = store.reactive(`isShowCssEditor`, false)
-  const toggleShowCssEditor = useToggle(isShowCssEditor)
 
   const isShowTableEditDialog = ref(false)
 
@@ -200,6 +346,11 @@ export const useUIStore = defineStore(`ui`, () => {
     isShowComponentDialog.value = true
   }
 
+  const aiPolishTick = ref(0)
+  function requestAIPolish() {
+    aiPolishTick.value += 1
+  }
+
   const aiDialogVisible = ref(false)
   const aiImageDialogVisible = ref(false)
   const aiVideoDialogVisible = ref(false)
@@ -259,6 +410,7 @@ export const useUIStore = defineStore(`ui`, () => {
     if (!wasMobile && isMobile.value) {
       // Publish depends on the COSE browser extension, which mobile browsers cannot use.
       isShowPublishDialog.value = false
+      mobileLeftDrawer.value = null
     }
 
     if (!wasMobile && isMobile.value && viewMode.value === `split`) {
@@ -273,6 +425,13 @@ export const useUIStore = defineStore(`ui`, () => {
     }
   }
 
+  watch(showAIToolbox, (visible) => {
+    if (!visible && sidebarView.value === `ai`)
+      sidebarView.value = `posts`
+    if (!visible && mobileLeftDrawer.value === `ai`)
+      mobileLeftDrawer.value = null
+  })
+
   onMounted(() => {
     handleResize()
     window.addEventListener(`resize`, handleResize)
@@ -286,6 +445,16 @@ export const useUIStore = defineStore(`ui`, () => {
     isDark,
     showAIToolbox,
     hasShownAIToolboxHint,
+    sidebarOpen,
+    sidebarView,
+    rightSidebarView,
+    mobileLeftDrawer,
+    setSidebarView,
+    toggleSidebarView,
+    toggleSidebar,
+    closeMobileLeftDrawer,
+    setRightSidebarView,
+    toggleRightSidebarView,
     isOpenRightSlider,
     isOpenPostSlider,
     isMobile,
@@ -355,6 +524,8 @@ export const useUIStore = defineStore(`ui`, () => {
     toggleShowCommandPalette,
     componentDialogTarget,
     openComponentDialogWithTarget,
+    aiPolishTick,
+    requestAIPolish,
     aiDialogVisible,
     toggleAIDialog,
     aiImageDialogVisible,

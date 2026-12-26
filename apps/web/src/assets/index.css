@@ -120,20 +120,25 @@
     --border: 0 0% 89.8%;
     --input: 0 0% 89.8%;
     --ring: 0 0% 3.9%;
-    --radius: 0.5rem;
+    --radius: 0.375rem;
+
+    --sidebar: 0 0% 97.6%;
+    --activity-bar: 0 0% 96.4%;
+    --titlebar: 0 0% 98.4%;
+    --statusbar: 0 0% 97.2%;
 
     --blockquote-background: #f7f7f7;
   }
 
   .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
+    --background: 0 0% 9%;
+    --foreground: 0 0% 93%;
 
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
+    --card: 0 0% 11%;
+    --card-foreground: 0 0% 93%;
 
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 0 0% 12%;
+    --popover-foreground: 0 0% 93%;
 
     --primary: 0 0% 98%;
     --primary-foreground: 0 0% 9%;
@@ -150,9 +155,14 @@
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
+    --border: 0 0% 16%;
+    --input: 0 0% 16%;
     --ring: 0 0% 83.1%;
+
+    --sidebar: 0 0% 11%;
+    --activity-bar: 0 0% 8%;
+    --titlebar: 0 0% 10%;
+    --statusbar: 0 0% 10%;
 
     --blockquote-background: #212121;
   }

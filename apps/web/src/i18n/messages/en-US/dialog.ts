@@ -263,7 +263,7 @@ export default {
     },
     showAIToolbox: {
       label: `AI toolbar`,
-      hint: `Show the AI assistant, image generator, and toolbox on the editor edge`,
+      hint: `Show the AI entry on the activity bar for chat, image generation, and polish`,
     },
     imageReupload: {
       label: `Image re-upload`,

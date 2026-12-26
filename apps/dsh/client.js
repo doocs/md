@@ -198,7 +198,8 @@ window.__ModuleLoader__.load({
         display: `flex`,
         alignItems: `center`,
         gap: 8,
-        padding: `6px 12px`,
+        padding: `4px 10px`,
+        minHeight: 32,
         borderBottom: `1px solid var(--dsw-alias-border-l1)`,
         background: `var(--dsw-alias-bg-layer-1)`,
       },
@@ -214,7 +215,7 @@ window.__ModuleLoader__.load({
         cursor: `pointer`,
       },
       frameWrap: { flex: 1, minHeight: 0, position: `relative`, background: `var(--dsw-alias-bg-base)` },
-      frame: { width: `100%`, height: `100%`, border: 0, display: `block`, background: `#fff` },
+      frame: { width: `100%`, height: `100%`, border: 0, display: `block`, background: `var(--dsw-alias-bg-base)` },
       missing: {
         position: `absolute`,
         inset: 0,

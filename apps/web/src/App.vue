@@ -5,6 +5,7 @@ import ConfirmDialog from '@/components/shared/confirm-dialog/ConfirmDialog.vue'
 import { Toaster } from '@/components/ui/sonner'
 import { useCommandPaletteHotkey } from '@/composables/useCommandPaletteHotkey'
 import { usePreferencesHotkey } from '@/composables/usePreferencesHotkey'
+import { useSidebarHotkey } from '@/composables/useSidebarHotkey'
 import { useUIStore } from '@/stores/ui'
 
 const uiStore = useUIStore()
@@ -15,6 +16,7 @@ useAccountSyncBootstrap()
 useDeepLinkImport()
 useCommandPaletteHotkey()
 usePreferencesHotkey()
+useSidebarHotkey()
 </script>
 
 <template>

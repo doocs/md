@@ -66,6 +66,7 @@ Web 端入口：
 | `lib/`               | 纯函数与浏览器辅助（bootstrap / browser / format / markdown / preview） |
 | `components/ui/`     | Shadcn-Vue 设计系统（无业务逻辑）                                       |
 | `components/editor/` | 编辑器主界面                                                            |
+| `components/layout/` | IDE 壳层：标题栏、活动栏、左右侧栏、文档标签、状态栏                    |
 | `components/ai/`     | AI 相关 UI                                                              |
 | `components/shared/` | 跨 feature 通用组件                                                     |
 | `entrypoints/`       | WXT 浏览器扩展入口                                                      |

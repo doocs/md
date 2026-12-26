@@ -47,5 +47,5 @@ function wrapHtmlTag(html: string, cssText: string) {
   // The preview is static markup. Scripts stay off, and this policy is what
   // the webview enforces if a rendered fragment still contains a URL.
   const csp = `default-src 'none'; style-src 'unsafe-inline'; img-src https: data: blob:; font-src https: data:`
-  return `<html><head><meta charset="utf-8" /><meta http-equiv="Content-Security-Policy" content="${csp}" /><style>${cssText}</style></head><body><div style="width: 375px; margin: auto;padding:20px;background:white;position: relative;min-height: 100%;margin: 0 auto;padding: 20px;font-size: 14px;box-sizing: border-box;outline: none;transition: all 300ms ease-in-out;word-wrap: break-word;">${html}</div></body></html>`
+  return `<html><head><meta charset="utf-8" /><meta http-equiv="Content-Security-Policy" content="${csp}" /><style>${cssText}</style></head><body style="margin:0;background:#f4f4f5;"><div style="width: 375px; margin: auto;padding:20px;background:white;position: relative;min-height: 100%;margin: 0 auto;padding: 20px;font-size: 14px;box-sizing: border-box;outline: none;transition: all 300ms ease-in-out;word-wrap: break-word;">${html}</div></body></html>`
 }
