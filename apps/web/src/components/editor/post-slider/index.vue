@@ -734,7 +734,7 @@ function handleDragEnd() {
         class="flex items-center shrink-0 bg-background flex-nowrap"
         :class="isMobile
           ? 'min-h-[calc(2.75rem+env(safe-area-inset-top,0px))] gap-0.5 border-b border-border px-3 pt-[max(0.625rem,env(safe-area-inset-top,0px))] pb-2.5'
-          : 'h-10 border-b border-border px-3'"
+          : 'h-10 px-3'"
       >
         <span class="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground select-none">
           <FileText class="size-4" />
