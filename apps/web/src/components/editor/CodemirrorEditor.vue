@@ -293,7 +293,7 @@ const isImgLoading = computed(() => unref(editorPanelCompRef.value?.isImgLoading
 
     <main class="container-main flex flex-1 flex-col">
       <div
-        class="container-main-section relative flex flex-1 overflow-hidden border-x"
+        class="container-main-section relative flex flex-1 overflow-hidden border-x border-b"
       >
         <ResizablePanelGroup direction="horizontal">
           <ResizablePanel
