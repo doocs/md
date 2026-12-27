@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { Post, PostItemProps } from '@/types/post'
 import {
-  ChevronRight,
   Copy,
   Edit3,
   Ellipsis,
   FileDown,
   FileInput,
+  FolderClosed,
+  FolderOpen,
   History,
   Package,
   PlusSquare,
@@ -190,23 +191,23 @@ function cancelInlineRename() {
       </span>
 
       <button
-        v-if="!isSelectMode && isHasChild(post.id)"
+        v-if="isHasChild(post.id)"
         type="button"
-        class="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground/50 transition-colors duration-150 hover:bg-accent hover:text-foreground"
+        class="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground/70 transition-colors duration-150 hover:bg-accent hover:text-foreground"
         :aria-label="post.collapsed ? t('common.expand') : t('common.collapse')"
         :aria-expanded="!post.collapsed"
         @click.stop="togglePostExpanded(post.id)"
       >
-        <ChevronRight
-          class="size-3.5 transition-transform duration-200 ease-out"
-          :class="{ 'rotate-90': !post.collapsed }"
-        />
+        <FolderOpen v-if="!post.collapsed" class="size-3.5" />
+        <FolderClosed v-else class="size-3.5" />
       </button>
       <span
-        v-else-if="!isSelectMode"
-        class="size-5 shrink-0"
+        v-else
+        class="flex size-5 shrink-0 items-center justify-center"
         aria-hidden="true"
-      />
+      >
+        <span class="size-1.5 rounded-full bg-muted-foreground/45" />
+      </span>
 
       <div
         role="button"
