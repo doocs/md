@@ -14,8 +14,6 @@ import {
   PlusSquare,
   Trash2,
 } from '@lucide/vue'
-import { formatLocalDateTime } from '@/i18n/translate'
-import { formatRelativeTime } from '@/lib/format/relative-time'
 import { downloadMD } from '@/services/export'
 import { usePostStore } from '@/stores/post'
 import { useTemplateStore } from '@/stores/template'
@@ -37,13 +35,6 @@ const { toggleShowTemplateDialog } = uiStore
 const postSliderMenu = usePostSliderMenu()
 const { openMenuKey } = postSliderMenu
 const { scrollingId, titleStyle, start: startTitleScroll, stop: stopTitleScroll } = useOverflowTitleScroll()
-const timeTick = usePostListTimeTick()
-
-function postUpdatedLabel(datetime: Date) {
-  void locale.value
-  void timeTick.value
-  return formatRelativeTime(datetime)
-}
 
 const postDropdownProps = computed(() => getPostSliderDropdownContentProps(isMobile.value))
 
@@ -257,12 +248,6 @@ function onTitleEnter(postId: string, event: MouseEvent) {
           >{{ post.title }}</span>
         </span>
       </div>
-
-      <span
-        v-if="inlineEditId !== post.id"
-        class="shrink-0 pl-1 text-[10px] tabular-nums text-muted-foreground/55"
-        :title="formatLocalDateTime(post.updateDatetime)"
-      >{{ postUpdatedLabel(post.updateDatetime) }}</span>
 
       <DropdownMenu
         v-if="!isSelectMode"

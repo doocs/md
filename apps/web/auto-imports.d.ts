@@ -299,7 +299,6 @@ declare global {
   const usePointer: typeof import('@vueuse/core').usePointer
   const usePointerLock: typeof import('@vueuse/core').usePointerLock
   const usePointerSwipe: typeof import('@vueuse/core').usePointerSwipe
-  const usePostListTimeTick: typeof import('./src/composables/usePostListTimeTick').usePostListTimeTick
   const usePostStore: typeof import('./src/stores/post').usePostStore
   const usePreferencesHotkey: typeof import('./src/composables/usePreferencesHotkey').usePreferencesHotkey
   const usePreferredColorScheme: typeof import('@vueuse/core').usePreferredColorScheme
