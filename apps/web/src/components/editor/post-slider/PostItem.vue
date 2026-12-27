@@ -14,6 +14,8 @@ import {
   PlusSquare,
   Trash2,
 } from '@lucide/vue'
+import { formatLocalDateTime } from '@/i18n/translate'
+import { formatRelativeTime } from '@/lib/format/relative-time'
 import { downloadMD } from '@/services/export'
 import { usePostStore } from '@/stores/post'
 import { useTemplateStore } from '@/stores/template'
@@ -34,6 +36,14 @@ const { isMobile } = storeToRefs(uiStore)
 const { toggleShowTemplateDialog } = uiStore
 const postSliderMenu = usePostSliderMenu()
 const { openMenuKey } = postSliderMenu
+const { scrollingId, titleStyle, start: startTitleScroll, stop: stopTitleScroll } = useOverflowTitleScroll()
+const timeTick = usePostListTimeTick()
+
+function postUpdatedLabel(datetime: Date) {
+  void locale.value
+  void timeTick.value
+  return formatRelativeTime(datetime)
+}
 
 const postDropdownProps = computed(() => getPostSliderDropdownContentProps(isMobile.value))
 
@@ -142,6 +152,13 @@ function commitInlineRename() {
 function cancelInlineRename() {
   inlineEditId.value = null
 }
+
+function onTitleEnter(postId: string, event: MouseEvent) {
+  if (inlineEditId.value === postId)
+    return
+  const track = (event.currentTarget as HTMLElement).querySelector(`.post-title-track`)
+  startTitleScroll(postId, track instanceof HTMLElement ? track : null)
+}
 </script>
 
 <template>
@@ -162,6 +179,8 @@ function cancelInlineRename() {
       @drop.prevent="!isSelectMode && drag.handleDrop(post.id)"
       @dragover.stop.prevent="!isSelectMode && drag.setDropTargetId(post.id)"
       @dragleave.prevent="drag.setDropTargetId(null)"
+      @mouseenter="onTitleEnter(post.id, $event)"
+      @mouseleave="stopTitleScroll"
     >
       <span
         v-if="isSelectMode"
@@ -228,10 +247,22 @@ function cancelInlineRename() {
         >
         <span
           v-else
-          class="flex-1 truncate select-none"
+          class="post-title-track min-w-0 flex-1 overflow-hidden"
           @dblclick.stop="startInlineRename(post)"
-        >{{ post.title }}</span>
+        >
+          <span
+            class="select-none"
+            :class="scrollingId === post.id ? 'inline-block whitespace-nowrap' : 'block truncate'"
+            :style="titleStyle(post.id)"
+          >{{ post.title }}</span>
+        </span>
       </div>
+
+      <span
+        v-if="inlineEditId !== post.id"
+        class="shrink-0 pl-1 text-[10px] tabular-nums text-muted-foreground/55"
+        :title="formatLocalDateTime(post.updateDatetime)"
+      >{{ postUpdatedLabel(post.updateDatetime) }}</span>
 
       <DropdownMenu
         v-if="!isSelectMode"

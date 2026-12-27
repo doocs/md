@@ -129,6 +129,7 @@ declare global {
   const refThrottled: typeof import('@vueuse/shared').refThrottled
   const refWithControl: typeof import('@vueuse/shared').refWithControl
   const resolveComponent: typeof import('vue').resolveComponent
+  const resolveCurrentPostId: typeof import('./src/stores/post-current').resolveCurrentPostId
   const resolveEndpointUrl: typeof import('./src/composables/useAIFetch').resolveEndpointUrl
   const scene: typeof import('./src/stores/aiVideo').scene
   const setActivePinia: typeof import('pinia').setActivePinia
@@ -288,6 +289,7 @@ declare global {
   const useObjectUrl: typeof import('@vueuse/core').useObjectUrl
   const useOffsetPagination: typeof import('@vueuse/core').useOffsetPagination
   const useOnline: typeof import('@vueuse/core').useOnline
+  const useOverflowTitleScroll: typeof import('./src/composables/useOverflowTitleScroll').useOverflowTitleScroll
   const usePageLeave: typeof import('@vueuse/core').usePageLeave
   const useParallax: typeof import('@vueuse/core').useParallax
   const useParentElement: typeof import('@vueuse/core').useParentElement
@@ -297,6 +299,7 @@ declare global {
   const usePointer: typeof import('@vueuse/core').usePointer
   const usePointerLock: typeof import('@vueuse/core').usePointerLock
   const usePointerSwipe: typeof import('@vueuse/core').usePointerSwipe
+  const usePostListTimeTick: typeof import('./src/composables/usePostListTimeTick').usePostListTimeTick
   const usePostStore: typeof import('./src/stores/post').usePostStore
   const usePreferencesHotkey: typeof import('./src/composables/usePreferencesHotkey').usePreferencesHotkey
   const usePreferredColorScheme: typeof import('@vueuse/core').usePreferredColorScheme

@@ -3,6 +3,7 @@ import { CheckSquare, ChevronsDownUp, ChevronsUpDown, Download, Ellipsis, FileTe
 import { CONTENT_FONT_LANG } from '@/i18n/constants'
 import { formatLocalDateTime } from '@/i18n/translate'
 import { copyPlain } from '@/lib/browser/clipboard'
+import { formatRelativeTime } from '@/lib/format/relative-time'
 import { getSearchRegex, scanPosts } from '@/lib/search-posts'
 import { downloadMD, exportPostsAsZip } from '@/services/export'
 import { scopeThemeCss } from '@/services/export/share-styles'
@@ -19,6 +20,19 @@ import {
 } from './postSliderMenu'
 
 const { t, locale } = useI18n()
+const { scrollingId: searchTitleScrollingId, titleStyle: searchTitleStyle, start: startSearchTitleScroll, stop: stopSearchTitleScroll } = useOverflowTitleScroll()
+const searchTimeTick = usePostListTimeTick()
+
+function searchUpdatedLabel(datetime: Date) {
+  void locale.value
+  void searchTimeTick.value
+  return formatRelativeTime(datetime)
+}
+
+function onSearchTitleEnter(id: string, event: MouseEvent) {
+  const track = (event.currentTarget as HTMLElement).querySelector(`.post-title-track`)
+  startSearchTitleScroll(id, track instanceof HTMLElement ? track : null)
+}
 const confirmStore = useConfirmStore()
 
 // Overrides the auto-imported component so diff-match-patch stays out of this
@@ -953,12 +967,26 @@ function handleDragEnd() {
               'text-foreground/70 hover:text-foreground hover:bg-accent/50': postStore.currentPostId !== result.id,
             }"
             @click="postStore.currentPostId = result.id; closeSearch()"
+            @mouseenter="onSearchTitleEnter(result.id, $event)"
+            @mouseleave="stopSearchTitleScroll"
           >
-            <span class="truncate select-none">
-              <template v-for="(part, i) in result.titleParts" :key="i">
-                <mark v-if="part.highlight" class="bg-primary/20 text-inherit rounded-sm px-px">{{ part.text }}</mark>
-                <span v-else>{{ part.text }}</span>
-              </template>
+            <span class="flex min-w-0 items-center gap-2">
+              <span class="post-title-track min-w-0 flex-1 overflow-hidden">
+                <span
+                  class="select-none"
+                  :class="searchTitleScrollingId === result.id ? 'inline-block whitespace-nowrap' : 'block truncate'"
+                  :style="searchTitleStyle(result.id)"
+                >
+                  <template v-for="(part, i) in result.titleParts" :key="i">
+                    <mark v-if="part.highlight" class="bg-primary/20 text-inherit rounded-sm px-px">{{ part.text }}</mark>
+                    <span v-else>{{ part.text }}</span>
+                  </template>
+                </span>
+              </span>
+              <span
+                class="shrink-0 text-[10px] tabular-nums text-muted-foreground/55"
+                :title="formatLocalDateTime(result.updateDatetime)"
+              >{{ searchUpdatedLabel(result.updateDatetime) }}</span>
             </span>
             <span
               v-if="result.snippetParts.length"
