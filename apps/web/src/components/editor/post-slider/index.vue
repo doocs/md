@@ -41,7 +41,7 @@ function onHeaderMenuOpenChange(open: boolean) {
   updatePostSliderMenuOpen(postSliderMenu, `header`, open)
 }
 
-const headerDropdownProps = computed(() => getPostSliderDropdownContentProps(isMobile.value, `w-48`))
+const headerDropdownProps = computed(() => getPostSliderDropdownContentProps(isMobile.value, `w-56`))
 
 const postStore = usePostStore()
 const { posts, sortMode } = storeToRefs(postStore)
@@ -696,7 +696,7 @@ function handleDragEnd() {
   <Transition name="fade">
     <div
       v-if="isMobile && isOpenPostSlider"
-      class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[var(--z-mobile-scrim)]"
+      class="mobile-scrim"
       @click="isOpenPostSlider = false"
     />
   </Transition>
@@ -728,7 +728,7 @@ function handleDragEnd() {
         class="flex items-center shrink-0 bg-background flex-nowrap"
         :class="isMobile
           ? 'min-h-[calc(2.75rem+env(safe-area-inset-top,0px))] gap-0.5 border-b border-border px-3 pt-[max(0.625rem,env(safe-area-inset-top,0px))] pb-2.5'
-          : 'h-10 px-3'"
+          : 'h-10 border-b border-border px-3'"
       >
         <span class="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground select-none">
           <FileText class="size-4" />
@@ -867,7 +867,7 @@ function handleDragEnd() {
           <input
             ref="searchInputRef"
             v-model="searchQuery"
-            class="w-full h-8 rounded-md border border-border bg-background px-2.5 pr-20 text-xs placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-ring transition-colors"
+            class="h-8 w-full rounded-md border border-input bg-background px-2.5 pr-20 text-xs placeholder:text-muted-foreground focus-visible:border-foreground/25 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-foreground/15"
             :placeholder="t('common.search')"
             @keydown.escape="closeSearch"
           >
@@ -908,7 +908,7 @@ function handleDragEnd() {
         <div class="relative">
           <textarea
             v-model="replaceQuery"
-            class="w-full rounded-md border border-border bg-background px-2.5 pr-16 text-xs placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-ring transition-colors resize-none leading-none py-[10px] overflow-hidden max-h-[150px]"
+            class="w-full resize-none overflow-hidden rounded-md border border-input bg-background px-2.5 py-[10px] pr-16 text-xs leading-none placeholder:text-muted-foreground focus-visible:border-foreground/25 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-foreground/15 max-h-[150px]"
             style="height: 32px; min-height: 32px"
             :placeholder="t('post.replaceWith')"
             @input="autoResizeReplace($event)"

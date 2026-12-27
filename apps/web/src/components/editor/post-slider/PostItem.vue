@@ -192,7 +192,7 @@ function cancelInlineRename() {
       <button
         v-if="!isSelectMode && isHasChild(post.id)"
         type="button"
-        class="flex shrink-0 items-center justify-center size-5 rounded text-muted-foreground/50 transition-colors duration-150 hover:text-foreground hover:bg-black/5 dark:hover:bg-white/5"
+        class="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground/50 transition-colors duration-150 hover:bg-accent hover:text-foreground"
         :aria-label="post.collapsed ? t('common.expand') : t('common.collapse')"
         :aria-expanded="!post.collapsed"
         @click.stop="togglePostExpanded(post.id)"
@@ -244,7 +244,7 @@ function cancelInlineRename() {
         <DropdownMenuTrigger as-child>
           <button
             type="button"
-            class="flex shrink-0 items-center justify-center size-5 rounded-md text-muted-foreground/40 transition-all duration-150 hover:text-foreground hover:bg-black/5 dark:hover:bg-white/5 data-[state=open]:opacity-100 data-[state=open]:text-foreground"
+            class="flex size-5 shrink-0 items-center justify-center rounded-md text-muted-foreground/40 transition-all duration-150 hover:bg-accent hover:text-foreground data-[state=open]:text-foreground data-[state=open]:opacity-100"
             :class="isMobile ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'"
             :aria-label="t('common.moreActions')"
             :title="t('common.moreActions')"

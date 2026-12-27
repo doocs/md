@@ -14,7 +14,7 @@ const props = defineProps<{
       'rounded-xl border p-3.5 sm:p-4',
       align === 'center' ? 'flex items-center gap-3' : 'flex items-start gap-3',
       variant === 'dashed' && 'border-dashed bg-transparent',
-      variant === 'success' && 'border-green-200 bg-green-50 dark:border-green-900/40 dark:bg-green-950/30',
+      variant === 'success' && 'border-primary/20 bg-primary/5',
       (!variant || variant === 'default') && 'bg-muted/20',
       props.class,
     )"

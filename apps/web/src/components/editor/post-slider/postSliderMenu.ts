@@ -11,7 +11,7 @@ export interface PostSliderMenuContext {
 export const postSliderMenuKey: InjectionKey<PostSliderMenuContext> = Symbol(`postSliderMenu`)
 
 export const postSliderMobileMenuClass
-  = `z-[60] w-[min(12rem,calc(100vw-2rem))] max-h-[min(60dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-5rem))] overflow-x-hidden overflow-y-auto overscroll-contain`
+  = `z-[var(--z-menu)] w-[min(14rem,calc(100vw-2rem))] max-h-[min(60dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-5rem))] overflow-x-hidden overflow-y-auto overscroll-contain`
 
 export const postSliderMobileMenuCollisionPadding = {
   top: 72,

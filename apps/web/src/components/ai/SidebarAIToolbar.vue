@@ -234,7 +234,7 @@ onMounted(() => {
       v-if="!isExpanded"
       role="button"
       tabindex="0"
-      class="ai-toolbar-handle group flex h-16 w-6 cursor-pointer items-center justify-center rounded-l-lg border-y border-l border-blue-300/50 bg-gradient-to-b from-blue-500/90 to-purple-500/90 shadow-lg backdrop-blur-lg transition-all duration-200 hover:from-blue-600/95 hover:to-purple-600/95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:border-blue-600/50 dark:from-blue-400/90 dark:to-purple-400/90 dark:hover:from-blue-500/95 dark:hover:to-purple-500/95 utools-sidebar-edge"
+      class="ai-toolbar-handle group flex h-16 w-6 cursor-pointer items-center justify-center rounded-l-md border-y border-l border-border bg-card text-foreground shadow-md backdrop-blur-lg transition-all duration-200 hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background utools-sidebar-edge"
       :class="{ 'animate-pulse-hint': showSelectionHint }"
       :title="t('ai.toolbar.expand')"
       :aria-label="t('ai.toolbar.expand')"
@@ -243,17 +243,17 @@ onMounted(() => {
       @keydown.enter.prevent="toggleExpanded"
       @keydown.space.prevent="toggleExpanded"
     >
-      <AIIcon class="size-[18px] text-white drop-shadow-sm transition-transform duration-200 group-hover:scale-110" />
+      <AIIcon class="size-[18px] text-foreground transition-transform duration-200 group-hover:scale-110" />
 
       <Transition name="hint-fade">
         <div
           v-if="showSelectionHint"
-          class="hint-bubble pointer-events-none absolute top-1/2 right-full z-[var(--z-menu)] mr-3 -translate-y-1/2 animate-bounce-gentle whitespace-nowrap rounded-lg bg-gradient-to-r from-blue-500 to-purple-500 px-4 py-2 text-sm font-medium text-white shadow-xl"
+          class="hint-bubble pointer-events-none absolute top-1/2 right-full z-[var(--z-menu)] mr-3 -translate-y-1/2 animate-bounce-gentle whitespace-nowrap rounded-md border border-border bg-popover px-3 py-2 text-sm font-medium text-popover-foreground shadow-md"
         >
           <div class="relative flex items-center gap-2">
             <Wand2 class="h-4 w-4" />
             <span>{{ t('ai.toolbar.openToolboxHint') }}</span>
-            <div class="hint-arrow absolute top-1/2 -right-2 -translate-y-1/2 w-0 h-0 border-t-[6px] border-b-[6px] border-l-[6px] border-transparent border-l-purple-500" />
+            <div class="hint-arrow absolute top-1/2 -right-2 -translate-y-1/2 h-0 w-0 border-y-[6px] border-l-[6px] border-transparent border-l-border" />
           </div>
         </div>
       </Transition>

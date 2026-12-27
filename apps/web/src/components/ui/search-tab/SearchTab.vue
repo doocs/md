@@ -403,7 +403,7 @@ defineExpose({
   <Transition name="slide-down">
     <div
       v-if="showSearchTab"
-      class="bg-background absolute right-0 top-0 z-50 flex max-w-[calc(100%-1rem)] gap-1 rounded-lg border px-2 py-1 shadow-md transition-all"
+      class="bg-background absolute right-0 top-0 z-[var(--z-toolbar)] flex max-w-[calc(100%-1rem)] gap-1 rounded-md border px-2 py-1 shadow-md transition-all"
       :class="showReplace ? 'items-start' : 'items-center'"
     >
       <Button

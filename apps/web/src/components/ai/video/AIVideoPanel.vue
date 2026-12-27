@@ -311,7 +311,7 @@ function removeShot(shot: Scene) {
       </Button>
     </footer>
     <AlertDialog :open="!!confirmation" @update:open="confirmation = undefined">
-      <AlertDialogContent class="z-250" overlay-class="z-240">
+      <AlertDialogContent class="z-[var(--z-confirm)]" overlay-class="z-[var(--z-confirm)]">
         <AlertDialogHeader>
           <AlertDialogTitle>{{ t('ai.video.title') }}</AlertDialogTitle>
           <AlertDialogDescription>{{ confirmation?.message }}</AlertDialogDescription>

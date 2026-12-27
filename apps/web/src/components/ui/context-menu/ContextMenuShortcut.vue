@@ -11,7 +11,7 @@ const props = defineProps<{
 </script>
 
 <template>
-  <span :class="cn('ml-auto pl-6 text-xs font-normal tracking-normal text-muted-foreground', props.class)">
+  <span :class="cn('ml-auto hidden pl-6 text-xs font-normal tracking-normal text-muted-foreground md:inline', props.class)">
     <slot>{{ props.keys ? formatShortcutLabel(props.keys, props.join) : '' }}</slot>
   </span>
 </template>
