@@ -954,10 +954,6 @@ function handleDragEnd() {
             }"
             @click="postStore.currentPostId = result.id; closeSearch()"
           >
-            <span
-              v-if="postStore.currentPostId === result.id"
-              class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-primary"
-            />
             <span class="truncate select-none">
               <template v-for="(part, i) in result.titleParts" :key="i">
                 <mark v-if="part.highlight" class="bg-primary/20 text-inherit rounded-sm px-px">{{ part.text }}</mark>

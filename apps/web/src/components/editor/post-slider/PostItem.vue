@@ -4,6 +4,7 @@ import {
   Copy,
   Edit3,
   Ellipsis,
+  File,
   FileDown,
   FileInput,
   FolderClosed,
@@ -163,11 +164,6 @@ function cancelInlineRename() {
       @dragleave.prevent="drag.setDropTargetId(null)"
     >
       <span
-        v-if="!isSelectMode && currentPostId === post.id"
-        class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-primary"
-      />
-
-      <span
         v-if="isSelectMode"
         role="checkbox"
         :aria-checked="selectedIds?.includes(post.id) ?? false"
@@ -206,7 +202,7 @@ function cancelInlineRename() {
         class="flex size-5 shrink-0 items-center justify-center"
         aria-hidden="true"
       >
-        <span class="size-1.5 rounded-full bg-muted-foreground/45" />
+        <File class="size-3.5 text-muted-foreground/70" />
       </span>
 
       <div
@@ -295,7 +291,7 @@ function cancelInlineRename() {
 
     <div
       v-if="isHasChild(post.id) && !post.collapsed"
-      class="ml-3 border-l border-border/40 pl-1.5 py-0.5"
+      class="ml-3 pl-1.5 py-0.5"
     >
       <PostItem
         :parent-id="post.id"
