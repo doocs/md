@@ -159,10 +159,11 @@
 
   :root {
     --z-toolbar: 30;
-    --z-menu: 50;
+    --z-header: 50;
     --z-mobile-scrim: 60;
     --z-mobile-drawer: 70;
     --z-overlay: 200;
+    --z-menu: 240;
     --z-dialog-tooltip: 250;
     --z-editor-overlay: 9999;
     --z-confirm: 10000;
@@ -192,6 +193,14 @@
 }
 
 @layer utilities {
+  .mobile-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-mobile-scrim);
+    background-color: rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(4px);
+  }
+
   .custom-scroll {
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--muted-foreground) / 0.4) transparent;

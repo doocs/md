@@ -102,7 +102,7 @@ async function handleOpenFile(node: any) {
   <Transition name="fade">
     <div
       v-if="isMobile && isOpenFolderPanel"
-      class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[var(--z-mobile-scrim)]"
+      class="mobile-scrim"
       @click="isOpenFolderPanel = false"
     />
   </Transition>
@@ -115,13 +115,16 @@ async function handleOpenFile(node: any) {
     }"
     :style="isMobile ? { transform: isOpenFolderPanel ? 'translateX(0)' : 'translateX(-100%)' } : undefined"
   >
-    <div class="panel-header sticky top-0 z-10 bg-background border-b p-2">
-      <div class="flex items-center justify-between mb-2">
-        <h3 class="text-sm font-semibold flex items-center gap-2">
-          <FolderTreeIcon class="h-4 w-4" />
+    <div
+      class="panel-header sticky top-0 z-10 shrink-0 border-b border-border bg-background"
+      :class="isMobile ? 'pt-[env(safe-area-inset-top,0px)]' : ''"
+    >
+      <div class="flex h-10 items-center justify-between px-3">
+        <h3 class="flex min-w-0 items-center gap-2 truncate text-sm font-semibold">
+          <FolderTreeIcon class="h-4 w-4 shrink-0" />
           {{ t('folder.title') }}
         </h3>
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-0.5">
           <Button
             v-if="currentFolderHandle"
             variant="ghost"
@@ -131,7 +134,7 @@ async function handleOpenFile(node: any) {
             :aria-label="t('folder.closeFolder')"
             @click="handleCloseFolder"
           >
-            <FolderClosed class="h-3 w-3" />
+            <FolderClosed class="h-3.5 w-3.5" />
           </Button>
           <Button
             variant="ghost"
@@ -141,21 +144,21 @@ async function handleOpenFile(node: any) {
             :aria-label="t('folder.closePanel')"
             @click="isOpenFolderPanel = false"
           >
-            <X class="h-3 w-3" />
+            <X class="h-3.5 w-3.5" />
           </Button>
         </div>
       </div>
 
-      <div class="flex gap-1">
+      <div class="flex gap-1 px-3 pb-2">
         <Button
           variant="outline"
           size="sm"
-          class="flex-1 text-xs"
+          class="h-8 flex-1 text-xs"
           :disabled="isLoading || !isFileSystemAPISupported"
           @click="handleSelectFolder"
         >
-          <FolderPlus v-if="!isLoading" class="h-3 w-3 mr-1" />
-          <Loader2 v-else class="h-3 w-3 mr-1 animate-spin" />
+          <FolderPlus v-if="!isLoading" class="mr-1 h-3 w-3" />
+          <Loader2 v-else class="mr-1 h-3 w-3 animate-spin" />
           {{ t('folder.openFolder') }}
         </Button>
 
@@ -163,7 +166,7 @@ async function handleOpenFile(node: any) {
           v-if="currentFolderHandle"
           variant="outline"
           size="sm"
-          class="text-xs"
+          class="h-8 text-xs"
           :disabled="isLoading"
           :aria-label="t('common.refresh')"
           :title="t('common.refresh')"
@@ -240,10 +243,6 @@ async function handleOpenFile(node: any) {
 <style scoped>
 .folder-source-panel {
   background-color: hsl(var(--background));
-}
-
-.panel-header {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .panel-content {

@@ -151,8 +151,11 @@ defineExpose({
 <style lang="less" scoped>
 #output-wrapper {
   position: relative;
+  display: flex;
+  flex-direction: column;
   user-select: text;
-  /* Grow with the article so the preview scroller can reach a footnote at the end.
+  /* Fill the preview scroller when the article is short, and still grow with
+     a long article so footnotes at the end stay reachable. A locked
      height: 100% kept the box viewport-tall and clipped the overflow. */
   min-height: 100%;
   height: auto;
@@ -163,6 +166,12 @@ defineExpose({
    article past the scrollport, and footnote jumps stop short. */
 #output {
   height: auto;
+}
+
+/* Percentage min-height on .preview does not resolve against an auto-height
+   parent, so a short article left the paper shorter than the pane. */
+#output-wrapper > .preview {
+  flex: 1 0 auto;
 }
 
 .loading-mask {
@@ -193,10 +202,9 @@ defineExpose({
 .preview-wrapper {
   height: 100%;
   overflow-y: auto;
-  /* Center a short article; a tall one must align to the start or the top
-     stays clipped and in-page jumps cannot scroll there. */
-  align-items: flex-start;
-  align-items: safe center;
+  /* Stretch the article column to the scroller. Centering a short article
+     left empty space above and below, and centering a tall one clipped the top. */
+  align-items: stretch;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {

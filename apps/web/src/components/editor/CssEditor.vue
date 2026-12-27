@@ -349,7 +349,7 @@ function exportCurrentTheme() {
 <template>
   <div
     v-if="isMobile && uiStore.isShowCssEditor"
-    class="fixed inset-0 bg-black/50 z-[var(--z-mobile-scrim)]"
+    class="mobile-scrim"
     @click="uiStore.isShowCssEditor = false"
   />
 
@@ -357,12 +357,12 @@ function exportCurrentTheme() {
     v-show="isMobile ? uiStore.isShowCssEditor : true"
     class="cssEditor-wrapper h-full flex flex-col overflow-y-auto"
     :class="{
-      'fixed top-0 right-0 w-full h-full z-[var(--z-mobile-drawer)] bg-background border-l shadow-lg mobile-css-editor': isMobile,
+      'fixed top-0 right-0 w-full h-full z-[var(--z-mobile-drawer)] bg-background border-l border-border shadow-xl mobile-css-editor': isMobile,
       'animate': isMobile && enableAnimation,
     }"
     :style="isMobile ? { transform: uiStore.isShowCssEditor ? 'translateX(0)' : 'translateX(100%)' } : undefined"
   >
-    <div class="flex items-center h-9 px-2 shrink-0 border-b border-border">
+    <div class="flex h-10 shrink-0 items-center border-b border-border px-2">
       <div class="flex-1 flex items-center gap-0 overflow-x-auto custom-scrollbar min-w-0 h-full" role="tablist">
         <div
           v-for="item in cssContentConfig.tabs"
@@ -413,7 +413,7 @@ function exportCurrentTheme() {
             <DropdownMenuTrigger as-child>
               <button
                 type="button"
-                class="-ml-2 mr-1 inline-flex items-center justify-center size-4 rounded text-muted-foreground/60 hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10 transition-colors duration-100 cursor-pointer"
+                class="-ml-2 mr-1 inline-flex size-4 cursor-pointer items-center justify-center rounded text-muted-foreground/60 transition-colors duration-100 hover:bg-accent hover:text-foreground"
                 :aria-label="t('common.moreActions')"
                 :title="t('common.moreActions')"
                 @click.stop

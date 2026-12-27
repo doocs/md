@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { Post, PostItemProps } from '@/types/post'
 import {
-  ChevronRight,
   Copy,
   Edit3,
   Ellipsis,
+  File,
   FileDown,
   FileInput,
+  FolderClosed,
+  FolderOpen,
   History,
   Package,
   PlusSquare,
@@ -32,6 +34,7 @@ const { isMobile } = storeToRefs(uiStore)
 const { toggleShowTemplateDialog } = uiStore
 const postSliderMenu = usePostSliderMenu()
 const { openMenuKey } = postSliderMenu
+const { scrollingId, titleStyle, start: startTitleScroll, stop: stopTitleScroll } = useOverflowTitleScroll()
 
 const postDropdownProps = computed(() => getPostSliderDropdownContentProps(isMobile.value))
 
@@ -140,6 +143,13 @@ function commitInlineRename() {
 function cancelInlineRename() {
   inlineEditId.value = null
 }
+
+function onTitleEnter(postId: string, event: MouseEvent) {
+  if (inlineEditId.value === postId)
+    return
+  const track = (event.currentTarget as HTMLElement).querySelector(`.post-title-track`)
+  startTitleScroll(postId, track instanceof HTMLElement ? track : null)
+}
 </script>
 
 <template>
@@ -160,12 +170,9 @@ function cancelInlineRename() {
       @drop.prevent="!isSelectMode && drag.handleDrop(post.id)"
       @dragover.stop.prevent="!isSelectMode && drag.setDropTargetId(post.id)"
       @dragleave.prevent="drag.setDropTargetId(null)"
+      @mouseenter="onTitleEnter(post.id, $event)"
+      @mouseleave="stopTitleScroll"
     >
-      <span
-        v-if="!isSelectMode && currentPostId === post.id"
-        class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-primary"
-      />
-
       <span
         v-if="isSelectMode"
         role="checkbox"
@@ -190,23 +197,23 @@ function cancelInlineRename() {
       </span>
 
       <button
-        v-if="!isSelectMode && isHasChild(post.id)"
+        v-if="isHasChild(post.id)"
         type="button"
-        class="flex shrink-0 items-center justify-center size-5 rounded text-muted-foreground/50 transition-colors duration-150 hover:text-foreground hover:bg-black/5 dark:hover:bg-white/5"
+        class="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground/70 transition-colors duration-150 hover:bg-accent hover:text-foreground"
         :aria-label="post.collapsed ? t('common.expand') : t('common.collapse')"
         :aria-expanded="!post.collapsed"
         @click.stop="togglePostExpanded(post.id)"
       >
-        <ChevronRight
-          class="size-3.5 transition-transform duration-200 ease-out"
-          :class="{ 'rotate-90': !post.collapsed }"
-        />
+        <FolderOpen v-if="!post.collapsed" class="size-3.5" />
+        <FolderClosed v-else class="size-3.5" />
       </button>
       <span
-        v-else-if="!isSelectMode"
-        class="size-5 shrink-0"
+        v-else
+        class="flex size-5 shrink-0 items-center justify-center"
         aria-hidden="true"
-      />
+      >
+        <File class="size-3.5 text-muted-foreground/70" />
+      </span>
 
       <div
         role="button"
@@ -231,9 +238,15 @@ function cancelInlineRename() {
         >
         <span
           v-else
-          class="flex-1 truncate select-none"
+          class="post-title-track min-w-0 flex-1 overflow-hidden"
           @dblclick.stop="startInlineRename(post)"
-        >{{ post.title }}</span>
+        >
+          <span
+            class="select-none"
+            :class="scrollingId === post.id ? 'inline-block whitespace-nowrap' : 'block truncate'"
+            :style="titleStyle(post.id)"
+          >{{ post.title }}</span>
+        </span>
       </div>
 
       <DropdownMenu
@@ -244,7 +257,7 @@ function cancelInlineRename() {
         <DropdownMenuTrigger as-child>
           <button
             type="button"
-            class="flex shrink-0 items-center justify-center size-5 rounded-md text-muted-foreground/40 transition-all duration-150 hover:text-foreground hover:bg-black/5 dark:hover:bg-white/5 data-[state=open]:opacity-100 data-[state=open]:text-foreground"
+            class="flex size-5 shrink-0 items-center justify-center rounded-md text-muted-foreground/40 transition-all duration-150 hover:bg-accent hover:text-foreground data-[state=open]:text-foreground data-[state=open]:opacity-100"
             :class="isMobile ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'"
             :aria-label="t('common.moreActions')"
             :title="t('common.moreActions')"
@@ -294,7 +307,7 @@ function cancelInlineRename() {
 
     <div
       v-if="isHasChild(post.id) && !post.collapsed"
-      class="ml-3 border-l border-border/40 pl-1.5 py-0.5"
+      class="ml-3 pl-1.5 py-0.5"
     >
       <PostItem
         :parent-id="post.id"

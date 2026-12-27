@@ -322,7 +322,7 @@ watch(copyRequest, (tick) => {
   border-bottom: 1px solid hsl(var(--border));
   backdrop-filter: blur(12px);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 50;
+  z-index: var(--z-header);
 
   @media (max-width: 768px) {
     padding-left: 1rem;

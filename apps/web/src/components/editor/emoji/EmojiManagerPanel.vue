@@ -323,286 +323,296 @@ const stickerCellClass = `h-full w-full overflow-hidden rounded-xl bg-background
 </script>
 
 <template>
-  <div
-    :class="[
-      isMobile ? 'fixed inset-0 z-[var(--z-mobile-drawer)] bg-background' : 'h-full overflow-hidden',
-      isMobile && !isOpen ? 'translate-x-full pointer-events-none' : '',
-    ]"
-    :aria-hidden="isMobile && !isOpen ? true : undefined"
-    :inert="isMobile && !isOpen ? true : undefined"
-  >
-    <div class="h-full flex flex-col bg-background">
-      <div class="shrink-0 border-b px-3 py-2">
-        <div class="flex items-center gap-2">
-          <h2 class="min-w-0 flex-1 truncate text-sm font-semibold">
-            {{ t('store.emoji.title') }}
-          </h2>
-          <Button variant="ghost" size="icon" class="h-7 w-7" :aria-label="t('common.close')" @click="isOpen = false">
-            <X class="h-3.5 w-3.5" />
-          </Button>
-        </div>
-      </div>
-
-      <div class="shrink-0 space-y-2 px-3 py-2.5">
-        <div class="relative">
-          <Search class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input v-model="search" :placeholder="t('store.emoji.searchPlaceholder')" class="h-8 pl-8" />
-        </div>
-        <div class="flex items-center gap-2">
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1">
-              <input
-                v-if="selectedTabId === 'user' && renaming"
-                ref="renameInputRef"
-                v-model="renamePackName"
-                class="h-6 min-w-0 flex-1 rounded-md bg-muted/70 px-1.5 text-[13px] font-medium outline-none ring-ring focus:ring-1"
-                @blur="commitRename"
-                @keydown.enter.prevent="blurInput"
-                @keydown.escape.prevent="renaming = false"
-              >
-              <div v-else class="truncate text-[13px] font-medium">
-                {{ currentTitle }}
-              </div>
-              <button
-                v-if="selectedTabId === 'user' && authStore.isLoggedIn && emojiStore.userPack && !renaming && !isSearching"
-                type="button"
-                class="flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
-                :aria-label="t('store.emoji.renamePack')"
-                @click="startRename"
-              >
-                <Pencil class="size-3" />
-              </button>
-            </div>
-            <div class="text-[11px] tabular-nums text-muted-foreground">
-              {{ t('store.emoji.count', { n: currentCount }) }}
-              <span v-if="selectedTabId === 'user' && authStore.isLoggedIn"> / {{ USER_EMOJI_LIMIT }}</span>
-            </div>
-          </div>
-
-          <div v-if="insertMode === 'original' && (selectedTabId !== 'unicode' || isSearching)" class="flex h-7 rounded-md bg-muted/70">
-            <button class="flex size-7 items-center justify-center" :disabled="widthPercent <= 1" @click="adjustWidthPercent(-5)">
-              <Minus class="size-3" />
-            </button>
-            <input
-              v-model="widthPercentStr"
-              type="number"
-              min="1"
-              max="100"
-              class="h-7 w-7 bg-transparent text-right text-[11px] outline-none"
-              @blur="commitWidthPercent"
-            >
-            <span class="self-center px-0.5 text-[10px] text-muted-foreground">%</span>
-            <button class="flex size-7 items-center justify-center" :disabled="widthPercent >= 100" @click="adjustWidthPercent(5)">
-              <Plus class="size-3" />
-            </button>
-          </div>
-          <DropdownMenu v-if="selectedTabId !== 'unicode' || isSearching">
-            <DropdownMenuTrigger as-child>
-              <button class="flex h-7 items-center gap-1 rounded-md bg-muted/70 px-2 text-[11px] text-muted-foreground hover:text-foreground">
-                <Type v-if="insertMode === 'small'" class="size-3" />
-                <Image v-else class="size-3" />
-                <span>{{ t(`store.emoji.mode.${insertMode}`) }}</span>
-                <ChevronDown class="size-3 opacity-60" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" class="z-250 w-36">
-              <DropdownMenuItem class="gap-2" @click="insertMode = 'small'">
-                <Type class="size-3.5 text-muted-foreground" />
-                <span class="flex-1">{{ t('store.emoji.mode.small') }}</span>
-                <Check v-if="insertMode === 'small'" class="size-3.5" />
-              </DropdownMenuItem>
-              <DropdownMenuItem class="gap-2" @click="insertMode = 'original'">
-                <Image class="size-3.5 text-muted-foreground" />
-                <span class="flex-1">{{ t('store.emoji.mode.original') }}</span>
-                <Check v-if="insertMode === 'original'" class="size-3.5" />
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <button
-            v-if="selectedTabId !== 'unicode' || isSearching"
-            type="button"
-            class="flex h-7 items-center gap-1 rounded-md bg-muted/70 px-2 text-[11px] text-muted-foreground hover:text-foreground"
-            :aria-label="t(`store.emoji.align.${insertAlign}`)"
-            :title="t('store.emoji.alignCycle')"
-            @click="cycleAlign"
-          >
-            <component :is="ALIGN_ICONS[insertAlign]" class="size-3" />
-            <span>{{ t(`store.emoji.align.${insertAlign}`) }}</span>
-          </button>
-          <Button
-            v-if="selectedTabId === 'user' && authStore.isLoggedIn && emojiStore.userPack?.files.length"
-            variant="ghost"
-            size="icon"
-            class="h-7 w-7 text-muted-foreground hover:text-destructive"
-            :aria-label="t('store.emoji.clearPack')"
-            @click="clearUserPack"
-          >
-            <Trash2 class="size-3.5" />
-          </Button>
-        </div>
-      </div>
-
-      <div class="min-h-0 flex-1 overflow-y-auto bg-muted/25 px-2.5 py-2">
+  <div :class="isMobile ? undefined : 'h-full overflow-hidden'">
+    <div
+      v-if="isMobile && isOpen"
+      class="mobile-scrim"
+      @click="isOpen = false"
+    />
+    <div
+      :class="[
+        isMobile ? 'fixed inset-0 z-[var(--z-mobile-drawer)] bg-background shadow-xl' : 'h-full overflow-hidden',
+        isMobile && !isOpen ? 'translate-x-full pointer-events-none' : '',
+      ]"
+      :aria-hidden="isMobile && !isOpen ? true : undefined"
+      :inert="isMobile && !isOpen ? true : undefined"
+    >
+      <div class="flex h-full flex-col bg-background">
         <div
-          v-if="selectedTabId === 'user' && !authStore.isLoggedIn && !isSearching"
-          class="flex h-full min-h-48 flex-col items-center justify-center gap-3 px-6 text-center"
+          class="flex shrink-0 items-center border-b border-border px-3"
+          :class="isMobile ? 'min-h-10 pt-[env(safe-area-inset-top,0px)]' : 'h-10'"
         >
-          <div class="flex size-11 items-center justify-center rounded-full bg-accent">
-            <UserRound class="size-5 text-accent-foreground" />
+          <div class="flex min-w-0 flex-1 items-center gap-2">
+            <h2 class="min-w-0 truncate text-sm font-semibold">
+              {{ t('store.emoji.title') }}
+            </h2>
+            <Button variant="ghost" size="icon" class="ml-auto h-7 w-7" :aria-label="t('common.close')" @click="isOpen = false">
+              <X class="h-3.5 w-3.5" />
+            </Button>
           </div>
-          <div>
-            <p class="text-sm font-medium">
-              {{ t('store.emoji.loginTitle') }}
-            </p>
-            <p class="mt-1 text-xs text-muted-foreground">
-              {{ t('store.emoji.loginHint') }}
-            </p>
+        </div>
+
+        <div class="shrink-0 space-y-2 px-3 py-2.5">
+          <div class="relative">
+            <Search class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input v-model="search" :placeholder="t('store.emoji.searchPlaceholder')" class="h-8 pl-8" />
           </div>
-          <Button size="sm" class="gap-1.5" @click="uiStore.toggleShowAccountDialog(true)">
-            <LogIn class="size-3.5" />
-            {{ t('store.emoji.loginAction') }}
-          </Button>
-        </div>
-
-        <div v-else-if="cloudLoading && !isSearching" class="grid grid-cols-4 gap-1.5 sm:grid-cols-5">
-          <div v-for="index in 15" :key="index" class="aspect-square animate-pulse rounded-xl bg-muted" />
-        </div>
-
-        <div v-else-if="!emojiStore.isConfigured && selectedTabId !== 'unicode' && !isSearching" class="flex h-full min-h-48 items-center justify-center text-center">
-          <p class="text-sm text-muted-foreground">
-            {{ t('store.emoji.cloudUnavailable') }}
-          </p>
-        </div>
-
-        <div v-else-if="cloudError && !selectedCloudPack && !isSearching" class="flex h-full min-h-48 flex-col items-center justify-center gap-2 text-center">
-          <p class="text-sm text-muted-foreground">
-            {{ t('store.emoji.loadFailed') }}
-          </p>
-          <Button variant="outline" size="sm" class="gap-1.5" @click="retryCloud">
-            <RefreshCw class="size-3.5" />
-            {{ t('store.emoji.retry') }}
-          </Button>
-        </div>
-
-        <div v-else-if="isSearching && !isSearchPending && !hasSearchHits && !cloudSearchPending" class="flex h-full min-h-40 items-center justify-center text-sm text-muted-foreground">
-          {{ t('store.emoji.noResults') }}
-        </div>
-
-        <template v-else>
-          <div v-if="isSearchPending || cloudSearchPending" class="mb-3 grid grid-cols-8 gap-0.5">
-            <div v-for="index in 24" :key="index" class="aspect-square animate-pulse rounded-lg bg-muted" />
-          </div>
-
-          <div v-if="showBuiltIn && filteredBuiltIn.length" class="mb-3">
-            <div v-if="isSearching" class="mb-1.5 px-1 text-[11px] font-medium text-muted-foreground">
-              {{ t('store.emoji.builtIn.title') }}
-            </div>
-            <EmojiWindowedGrid
-              :items="filteredBuiltIn"
-              :columns="8"
-              :get-key="emoji => emoji.name"
-              :grid-class="builtinGridClass"
-            >
-              <template #default="{ item: emoji }">
-                <button
-                  type="button"
-                  :class="builtinCellClass"
-                  :title="builtInEmojiTitle(emoji.name, locale)"
-                  @click="insertBuiltIn(emoji.name)"
+          <div class="flex items-center gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1">
+                <input
+                  v-if="selectedTabId === 'user' && renaming"
+                  ref="renameInputRef"
+                  v-model="renamePackName"
+                  class="h-6 min-w-0 flex-1 rounded-md bg-muted/70 px-1.5 text-[13px] font-medium outline-none ring-ring focus-visible:ring-2"
+                  @blur="commitRename"
+                  @keydown.enter.prevent="blurInput"
+                  @keydown.escape.prevent="renaming = false"
                 >
-                  <span aria-hidden="true">{{ emoji.char }}</span>
+                <div v-else class="min-w-0 truncate text-[13px] font-medium">
+                  {{ currentTitle }}
+                </div>
+                <button
+                  v-if="selectedTabId === 'user' && authStore.isLoggedIn && emojiStore.userPack && !renaming && !isSearching"
+                  type="button"
+                  class="flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+                  :aria-label="t('store.emoji.renamePack')"
+                  @click="startRename"
+                >
+                  <Pencil class="size-3" />
                 </button>
-              </template>
-            </EmojiWindowedGrid>
+                <span class="ml-auto shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                  {{ t('store.emoji.count', { n: currentCount }) }}
+                  <span v-if="selectedTabId === 'user' && authStore.isLoggedIn"> / {{ USER_EMOJI_LIMIT }}</span>
+                </span>
+              </div>
+            </div>
+
+            <div v-if="insertMode === 'original' && (selectedTabId !== 'unicode' || isSearching)" class="flex h-7 rounded-md bg-muted/70">
+              <button class="flex size-7 items-center justify-center" :disabled="widthPercent <= 1" @click="adjustWidthPercent(-5)">
+                <Minus class="size-3" />
+              </button>
+              <input
+                v-model="widthPercentStr"
+                type="number"
+                min="1"
+                max="100"
+                class="h-7 w-7 bg-transparent text-right text-[11px] outline-none"
+                @blur="commitWidthPercent"
+              >
+              <span class="self-center px-0.5 text-[10px] text-muted-foreground">%</span>
+              <button class="flex size-7 items-center justify-center" :disabled="widthPercent >= 100" @click="adjustWidthPercent(5)">
+                <Plus class="size-3" />
+              </button>
+            </div>
+            <DropdownMenu v-if="selectedTabId !== 'unicode' || isSearching">
+              <DropdownMenuTrigger as-child>
+                <button class="flex h-7 items-center gap-1 rounded-md bg-muted/70 px-2 text-[11px] text-muted-foreground hover:text-foreground">
+                  <Type v-if="insertMode === 'small'" class="size-3" />
+                  <Image v-else class="size-3" />
+                  <span>{{ t(`store.emoji.mode.${insertMode}`) }}</span>
+                  <ChevronDown class="size-3 opacity-60" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" class="w-36">
+                <DropdownMenuItem class="gap-2" @click="insertMode = 'small'">
+                  <Type class="size-3.5 text-muted-foreground" />
+                  <span class="flex-1">{{ t('store.emoji.mode.small') }}</span>
+                  <Check v-if="insertMode === 'small'" class="size-3.5" />
+                </DropdownMenuItem>
+                <DropdownMenuItem class="gap-2" @click="insertMode = 'original'">
+                  <Image class="size-3.5 text-muted-foreground" />
+                  <span class="flex-1">{{ t('store.emoji.mode.original') }}</span>
+                  <Check v-if="insertMode === 'original'" class="size-3.5" />
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <button
+              v-if="selectedTabId !== 'unicode' || isSearching"
+              type="button"
+              class="flex h-7 items-center gap-1 rounded-md bg-muted/70 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+              :aria-label="t(`store.emoji.align.${insertAlign}`)"
+              :title="t('store.emoji.alignCycle')"
+              @click="cycleAlign"
+            >
+              <component :is="ALIGN_ICONS[insertAlign]" class="size-3" />
+              <span>{{ t(`store.emoji.align.${insertAlign}`) }}</span>
+            </button>
+            <Button
+              v-if="selectedTabId === 'user' && authStore.isLoggedIn && emojiStore.userPack?.files.length"
+              variant="ghost"
+              size="icon"
+              class="h-7 w-7 text-muted-foreground hover:text-destructive"
+              :aria-label="t('store.emoji.clearPack')"
+              @click="clearUserPack"
+            >
+              <Trash2 class="size-3.5" />
+            </Button>
+          </div>
+        </div>
+
+        <div class="min-h-0 flex-1 overflow-y-auto bg-muted/25 px-2.5 py-2">
+          <div
+            v-if="selectedTabId === 'user' && !authStore.isLoggedIn && !isSearching"
+            class="flex h-full min-h-48 flex-col items-center justify-center gap-3 px-6 text-center"
+          >
+            <div class="flex size-11 items-center justify-center rounded-full bg-accent">
+              <UserRound class="size-5 text-accent-foreground" />
+            </div>
+            <div>
+              <p class="text-sm font-medium">
+                {{ t('store.emoji.loginTitle') }}
+              </p>
+              <p class="mt-1 text-xs text-muted-foreground">
+                {{ t('store.emoji.loginHint') }}
+              </p>
+            </div>
+            <Button size="sm" class="gap-1.5" @click="uiStore.toggleShowAccountDialog(true)">
+              <LogIn class="size-3.5" />
+              {{ t('store.emoji.loginAction') }}
+            </Button>
           </div>
 
-          <div v-for="group in cloudGroups" :key="group.pack.id" class="mb-3">
-            <div v-if="isSearching" class="mb-1.5 truncate px-1 text-[11px] font-medium text-muted-foreground">
-              {{ group.pack.source === 'system' ? t('store.emoji.defaultPack') : group.pack.name }}
+          <div v-else-if="cloudLoading && !isSearching" class="grid grid-cols-4 gap-1.5 sm:grid-cols-5">
+            <div v-for="index in 15" :key="index" class="aspect-square animate-pulse rounded-xl bg-muted" />
+          </div>
+
+          <div v-else-if="!emojiStore.isConfigured && selectedTabId !== 'unicode' && !isSearching" class="flex h-full min-h-48 items-center justify-center text-center">
+            <p class="text-sm text-muted-foreground">
+              {{ t('store.emoji.cloudUnavailable') }}
+            </p>
+          </div>
+
+          <div v-else-if="cloudError && !selectedCloudPack && !isSearching" class="flex h-full min-h-48 flex-col items-center justify-center gap-2 text-center">
+            <p class="text-sm text-muted-foreground">
+              {{ t('store.emoji.loadFailed') }}
+            </p>
+            <Button variant="outline" size="sm" class="gap-1.5" @click="retryCloud">
+              <RefreshCw class="size-3.5" />
+              {{ t('store.emoji.retry') }}
+            </Button>
+          </div>
+
+          <div v-else-if="isSearching && !isSearchPending && !hasSearchHits && !cloudSearchPending" class="flex h-full min-h-40 items-center justify-center text-sm text-muted-foreground">
+            {{ t('store.emoji.noResults') }}
+          </div>
+
+          <template v-else>
+            <div v-if="isSearchPending || cloudSearchPending" class="mb-3 grid grid-cols-8 gap-0.5">
+              <div v-for="index in 24" :key="index" class="aspect-square animate-pulse rounded-lg bg-muted" />
             </div>
-            <div v-if="group.files.length">
+
+            <div v-if="showBuiltIn && filteredBuiltIn.length" class="mb-3">
+              <div v-if="isSearching" class="mb-1.5 px-1 text-[11px] font-medium text-muted-foreground">
+                {{ t('store.emoji.builtIn.title') }}
+              </div>
               <EmojiWindowedGrid
-                :items="group.files"
-                :columns="stickerColumns"
-                :get-key="file => file.id"
-                :grid-class="stickerGridClass"
+                :items="filteredBuiltIn"
+                :columns="8"
+                :get-key="emoji => emoji.name"
+                :grid-class="builtinGridClass"
               >
-                <template #default="{ item: file }">
-                  <div class="group relative aspect-square">
-                    <button type="button" :class="stickerCellClass" :title="file.name" @click="insert(file)">
-                      <img :src="emojiStore.resolveUrl(file.id)" :alt="file.name" class="h-full w-full object-contain" loading="lazy" decoding="async">
-                    </button>
-                    <button
-                      v-if="group.pack.source === 'user'"
-                      type="button"
-                      class="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-background/90 text-muted-foreground opacity-100 shadow-sm hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
-                      :aria-label="t('store.emoji.deleteEmoji')"
-                      @click.stop="deleteFile(file)"
-                    >
-                      <X class="size-3" />
-                    </button>
-                  </div>
-                </template>
-                <template #append>
+                <template #default="{ item: emoji }">
                   <button
-                    v-if="group.pack.source === 'user' && !isSearching"
                     type="button"
-                    class="flex aspect-square items-center justify-center rounded-xl bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground"
-                    :disabled="emojiStore.uploading || emojiStore.remainingSlots <= 0"
-                    :aria-label="t('store.emoji.addToPack')"
-                    @click="openUpload"
+                    :class="builtinCellClass"
+                    :title="builtInEmojiTitle(emoji.name, locale)"
+                    @click="insertBuiltIn(emoji.name)"
                   >
-                    <span v-if="emojiStore.uploading" class="text-center text-[10px] tabular-nums">
-                      {{ emojiStore.uploadDone }}/{{ emojiStore.uploadTotal }}
-                    </span>
-                    <Plus v-else class="size-5" stroke-width="1.5" />
+                    <span aria-hidden="true">{{ emoji.char }}</span>
                   </button>
                 </template>
               </EmojiWindowedGrid>
             </div>
-            <div v-else class="flex min-h-40 flex-col items-center justify-center gap-2 text-center">
-              <p class="text-sm text-muted-foreground">
-                {{ group.pack.source === 'user' ? t('store.emoji.userEmpty') : t('store.emoji.defaultEmpty') }}
-              </p>
-              <Button v-if="group.pack.source === 'user'" variant="outline" size="sm" class="gap-1.5" @click="openUpload">
-                <Plus class="size-3.5" />
-                {{ t('store.emoji.addEmoji') }}
-              </Button>
+
+            <div v-for="group in cloudGroups" :key="group.pack.id" class="mb-3">
+              <div v-if="isSearching" class="mb-1.5 truncate px-1 text-[11px] font-medium text-muted-foreground">
+                {{ group.pack.source === 'system' ? t('store.emoji.defaultPack') : group.pack.name }}
+              </div>
+              <div v-if="group.files.length">
+                <EmojiWindowedGrid
+                  :items="group.files"
+                  :columns="stickerColumns"
+                  :get-key="file => file.id"
+                  :grid-class="stickerGridClass"
+                >
+                  <template #default="{ item: file }">
+                    <div class="group relative aspect-square">
+                      <button type="button" :class="stickerCellClass" :title="file.name" @click="insert(file)">
+                        <img :src="emojiStore.resolveUrl(file.id)" :alt="file.name" class="h-full w-full object-contain" loading="lazy" decoding="async">
+                      </button>
+                      <button
+                        v-if="group.pack.source === 'user'"
+                        type="button"
+                        class="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-background/90 text-muted-foreground opacity-100 shadow-sm hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
+                        :aria-label="t('store.emoji.deleteEmoji')"
+                        @click.stop="deleteFile(file)"
+                      >
+                        <X class="size-3" />
+                      </button>
+                    </div>
+                  </template>
+                  <template #append>
+                    <button
+                      v-if="group.pack.source === 'user' && !isSearching"
+                      type="button"
+                      class="flex aspect-square items-center justify-center rounded-xl bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      :disabled="emojiStore.uploading || emojiStore.remainingSlots <= 0"
+                      :aria-label="t('store.emoji.addToPack')"
+                      @click="openUpload"
+                    >
+                      <span v-if="emojiStore.uploading" class="text-center text-[10px] tabular-nums">
+                        {{ emojiStore.uploadDone }}/{{ emojiStore.uploadTotal }}
+                      </span>
+                      <Plus v-else class="size-5" stroke-width="1.5" />
+                    </button>
+                  </template>
+                </EmojiWindowedGrid>
+              </div>
+              <div v-else class="flex min-h-40 flex-col items-center justify-center gap-2 text-center">
+                <p class="text-sm text-muted-foreground">
+                  {{ group.pack.source === 'user' ? t('store.emoji.userEmpty') : t('store.emoji.defaultEmpty') }}
+                </p>
+                <Button v-if="group.pack.source === 'user'" variant="outline" size="sm" class="gap-1.5" @click="openUpload">
+                  <Plus class="size-3.5" />
+                  {{ t('store.emoji.addEmoji') }}
+                </Button>
+              </div>
             </div>
-          </div>
-        </template>
-      </div>
-
-      <div class="shrink-0 border-t bg-background px-2.5 py-1.5">
-        <div class="flex items-center gap-1.5">
-          <button
-            class="flex size-9 items-center justify-center rounded-lg"
-            :class="selectedTabId === 'unicode' && !isSearching ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-accent'"
-            :title="t('store.emoji.builtIn.title')"
-            @click="selectTab('unicode')"
-          >
-            <Smile class="size-5" />
-          </button>
-          <button
-            class="flex size-9 items-center justify-center rounded-lg"
-            :class="selectedTabId === 'default' && !isSearching ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-accent'"
-            :title="t('store.emoji.defaultPack')"
-            @click="selectTab('default')"
-          >
-            <Sticker class="size-5" />
-          </button>
-          <button
-            class="flex size-9 items-center justify-center rounded-lg"
-            :class="selectedTabId === 'user' && !isSearching ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-accent'"
-            :title="t('store.emoji.myPack')"
-            @click="selectTab('user')"
-          >
-            <UserRound class="size-5" />
-          </button>
+          </template>
         </div>
-      </div>
 
-      <input ref="fileInput" type="file" :accept="EMOJI_ACCEPT" multiple class="hidden" @change="onFileChange">
+        <div class="shrink-0 border-t bg-background px-2.5 py-1.5">
+          <div class="flex items-center gap-1.5">
+            <button
+              class="flex size-9 items-center justify-center rounded-lg"
+              :class="selectedTabId === 'unicode' && !isSearching ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-accent'"
+              :title="t('store.emoji.builtIn.title')"
+              @click="selectTab('unicode')"
+            >
+              <Smile class="size-5" />
+            </button>
+            <button
+              class="flex size-9 items-center justify-center rounded-lg"
+              :class="selectedTabId === 'default' && !isSearching ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-accent'"
+              :title="t('store.emoji.defaultPack')"
+              @click="selectTab('default')"
+            >
+              <Sticker class="size-5" />
+            </button>
+            <button
+              class="flex size-9 items-center justify-center rounded-lg"
+              :class="selectedTabId === 'user' && !isSearching ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-accent'"
+              :title="t('store.emoji.myPack')"
+              @click="selectTab('user')"
+            >
+              <UserRound class="size-5" />
+            </button>
+          </div>
+        </div>
+
+        <input ref="fileInput" type="file" :accept="EMOJI_ACCEPT" multiple class="hidden" @change="onFileChange">
+      </div>
     </div>
   </div>
 </template>

@@ -531,7 +531,7 @@ watch(() => uiStore.isShowComponentDialog, (val) => {
                                   <Zap class="size-3" />
                                 </Button>
                               </TooltipTrigger>
-                              <TooltipContent side="top" class="z-250">
+                              <TooltipContent side="top">
                                 {{ t('common.insert') }}
                               </TooltipContent>
                             </Tooltip>
@@ -543,7 +543,7 @@ watch(() => uiStore.isShowComponentDialog, (val) => {
                                   <Pencil class="size-3" />
                                 </Button>
                               </TooltipTrigger>
-                              <TooltipContent side="top" class="z-250">
+                              <TooltipContent side="top">
                                 {{ t('common.edit') }}
                               </TooltipContent>
                             </Tooltip>
@@ -555,7 +555,7 @@ watch(() => uiStore.isShowComponentDialog, (val) => {
                                   <Trash2 class="size-3" />
                                 </Button>
                               </TooltipTrigger>
-                              <TooltipContent side="top" class="z-250">
+                              <TooltipContent side="top">
                                 {{ t('common.delete') }}
                               </TooltipContent>
                             </Tooltip>

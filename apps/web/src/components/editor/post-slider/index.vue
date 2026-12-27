@@ -19,6 +19,12 @@ import {
 } from './postSliderMenu'
 
 const { t, locale } = useI18n()
+const { scrollingId: searchTitleScrollingId, titleStyle: searchTitleStyle, start: startSearchTitleScroll, stop: stopSearchTitleScroll } = useOverflowTitleScroll()
+
+function onSearchTitleEnter(id: string, event: MouseEvent) {
+  const track = (event.currentTarget as HTMLElement).querySelector(`.post-title-track`)
+  startSearchTitleScroll(id, track instanceof HTMLElement ? track : null)
+}
 const confirmStore = useConfirmStore()
 
 // Overrides the auto-imported component so diff-match-patch stays out of this
@@ -41,7 +47,7 @@ function onHeaderMenuOpenChange(open: boolean) {
   updatePostSliderMenuOpen(postSliderMenu, `header`, open)
 }
 
-const headerDropdownProps = computed(() => getPostSliderDropdownContentProps(isMobile.value, `w-48`))
+const headerDropdownProps = computed(() => getPostSliderDropdownContentProps(isMobile.value, `w-56`))
 
 const postStore = usePostStore()
 const { posts, sortMode } = storeToRefs(postStore)
@@ -696,7 +702,7 @@ function handleDragEnd() {
   <Transition name="fade">
     <div
       v-if="isMobile && isOpenPostSlider"
-      class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[var(--z-mobile-scrim)]"
+      class="mobile-scrim"
       @click="isOpenPostSlider = false"
     />
   </Transition>
@@ -867,7 +873,7 @@ function handleDragEnd() {
           <input
             ref="searchInputRef"
             v-model="searchQuery"
-            class="w-full h-8 rounded-md border border-border bg-background px-2.5 pr-20 text-xs placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-ring transition-colors"
+            class="h-8 w-full rounded-md border border-input bg-background px-2.5 pr-20 text-xs placeholder:text-muted-foreground focus-visible:border-foreground/25 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-foreground/15"
             :placeholder="t('common.search')"
             @keydown.escape="closeSearch"
           >
@@ -908,7 +914,7 @@ function handleDragEnd() {
         <div class="relative">
           <textarea
             v-model="replaceQuery"
-            class="w-full rounded-md border border-border bg-background px-2.5 pr-16 text-xs placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-ring transition-colors resize-none leading-none py-[10px] overflow-hidden max-h-[150px]"
+            class="w-full resize-none overflow-hidden rounded-md border border-input bg-background px-2.5 py-[10px] pr-16 text-xs leading-none placeholder:text-muted-foreground focus-visible:border-foreground/25 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-foreground/15 max-h-[150px]"
             style="height: 32px; min-height: 32px"
             :placeholder="t('post.replaceWith')"
             @input="autoResizeReplace($event)"
@@ -953,16 +959,20 @@ function handleDragEnd() {
               'text-foreground/70 hover:text-foreground hover:bg-accent/50': postStore.currentPostId !== result.id,
             }"
             @click="postStore.currentPostId = result.id; closeSearch()"
+            @mouseenter="onSearchTitleEnter(result.id, $event)"
+            @mouseleave="stopSearchTitleScroll"
           >
-            <span
-              v-if="postStore.currentPostId === result.id"
-              class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-primary"
-            />
-            <span class="truncate select-none">
-              <template v-for="(part, i) in result.titleParts" :key="i">
-                <mark v-if="part.highlight" class="bg-primary/20 text-inherit rounded-sm px-px">{{ part.text }}</mark>
-                <span v-else>{{ part.text }}</span>
-              </template>
+            <span class="post-title-track block min-w-0 overflow-hidden">
+              <span
+                class="select-none"
+                :class="searchTitleScrollingId === result.id ? 'inline-block whitespace-nowrap' : 'block truncate'"
+                :style="searchTitleStyle(result.id)"
+              >
+                <template v-for="(part, i) in result.titleParts" :key="i">
+                  <mark v-if="part.highlight" class="bg-primary/20 text-inherit rounded-sm px-px">{{ part.text }}</mark>
+                  <span v-else>{{ part.text }}</span>
+                </template>
+              </span>
             </span>
             <span
               v-if="result.snippetParts.length"

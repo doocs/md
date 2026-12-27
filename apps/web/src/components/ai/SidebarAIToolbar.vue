@@ -261,7 +261,7 @@ onMounted(() => {
 
     <div
       v-else
-      class="ai-toolbar-rail w-12 overflow-hidden rounded-l-md border-l border-border/50 bg-card/95 shadow-lg backdrop-blur-lg transition-all duration-300"
+      class="ai-toolbar-rail w-12 overflow-hidden rounded-l-md border border-border bg-card transition-all duration-300"
     >
       <div class="flex flex-col py-2 gap-2">
         <div class="flex flex-col items-center gap-1 px-1">

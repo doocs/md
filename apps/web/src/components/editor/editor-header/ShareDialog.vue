@@ -468,7 +468,7 @@ watch(isProUser, (pro) => {
         <template v-else>
           <div class="space-y-4 px-4 py-4 sm:px-6">
             <PanelCard variant="success">
-              <p class="text-xs text-green-900 dark:text-green-100">
+              <p class="text-xs text-foreground">
                 {{ t('share.readyHint') }}
               </p>
             </PanelCard>
