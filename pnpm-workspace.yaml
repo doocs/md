@@ -120,7 +120,7 @@ allowBuilds:
 
 # Shared direct-dep versions across the monorepo (reference with `catalog:`).
 catalog:
-  '@cloudflare/workers-types': ^5.20261217.1
+  '@cloudflare/workers-types': ^5.20261223.1
   '@codemirror/state': 6.7.6
   '@codemirror/view': 6.44.5
   '@types/node': ^26.6.12
