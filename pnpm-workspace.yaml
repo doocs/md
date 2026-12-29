@@ -46,7 +46,8 @@ overrides:
   css-what@<8.1.0: 8.1.0
   # GHSA-qx47-vpjg-465w / GHSA-42h4-gpjh-8xhf and related (dependabot/332):
   # cheerio 1.2.0 and htmlparser2 10 pin the unpatched domhandler 5 / domutils 3 stack.
-  # 4.1.2 is the first patched domutils; htmlparser2 12 is required for that DOM.
+  # 4.1.2 is the first patched domutils; htmlparser2 11+ already depends on that DOM.
+  # juice 12.3 pins htmlparser2 11.0.0 because v12 changes HTML serialization.
   # css-select 5 / cheerio-select 2 still read isTag from domutils, restored by the local patch.
   dom-serializer@<3.2.0: 3.2.0
   domelementtype@<3: 3.0.0
@@ -61,10 +62,10 @@ overrides:
   glob@^10: ^13.0.7
   glob@^11: ^11.1.0
   hono: ^5.0.5
-  htmlparser2@<12: 12.0.0
+  htmlparser2@<11: 12.0.0
   ini: '>=7.0.0'
   js-yaml@^4: ^4.3.3
-  js-yaml@^5: ^5.6.1
+  js-yaml@^5: ^5.6.2
   jsdom>undici: ^7.25.0
   # GHSA-238p-pmpm-9mq7: micromark-extension-math pins katex 0.16; 0.18.11 matches mermaid
   katex@<0.18.2: 0.18.11
@@ -120,12 +121,12 @@ allowBuilds:
 
 # Shared direct-dep versions across the monorepo (reference with `catalog:`).
 catalog:
-  '@cloudflare/workers-types': ^5.20261223.1
+  '@cloudflare/workers-types': ^5.20261225.1
   '@codemirror/state': 6.7.6
   '@codemirror/view': 6.44.5
   '@types/node': ^26.6.12
-  isomorphic-dompurify: ^4.10.0
-  marked: ^18.4.4
+  isomorphic-dompurify: ^4.11.0
+  marked: ^18.4.5
   prettier: 2.8.8
   tsx: ^4.23.16
   typescript: ~6.0.3
