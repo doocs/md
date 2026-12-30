@@ -1930,8 +1930,8 @@ packages:
     resolution: {integrity: sha512-zWOW3tHZQii6RnE6RDlN2ZXE7f2Z9GDP2+BpSE7KMYS2D1gHtXBEWQRt+5v9aNhFNhBoFyLGP4EnMH1hzhVxoQ==}
     engines: {node: '>= 22'}
 
-  '@isaacs/nonrecursive-glob-match@1.1.10':
-    resolution: {integrity: sha512-pQMvZGBgtTvvolXXMI9LP5wlvBWgSXYV9tsjn46E7oh6+LSm+xKCLwBEGblk6XUlyjcbKd1m4khoIwaiMCXs+w==}
+  '@isaacs/nonrecursive-glob-match@1.1.14':
+    resolution: {integrity: sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -5181,8 +5181,8 @@ packages:
       kerberos:
         optional: true
 
-  minimatch@11.0.22:
-    resolution: {integrity: sha512-1/hfIjxy9W/DwrhEJSixQiEok82IMlLFK8Wsov3AkQrDz4nYD2jkRhSApxw0enJAodDGUf6Z14aS0IFj5f9SxA==}
+  minimatch@11.0.31:
+    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
     engines: {node: 20 || >=22}
 
   minimist@1.2.8:
@@ -7911,7 +7911,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.22
+      minimatch: 11.0.31
     transitivePeerDependencies:
       - supports-color
 
@@ -8153,7 +8153,7 @@ snapshots:
 
   '@intlify/shared@11.7.3': {}
 
-  '@isaacs/nonrecursive-glob-match@1.1.10': {}
+  '@isaacs/nonrecursive-glob-match@1.1.14': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -8922,7 +8922,7 @@ snapshots:
       '@typescript-eslint/types': 8.77.0
       '@typescript-eslint/visitor-keys': 8.77.0
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.22
+      minimatch: 11.0.31
       semver: 7.8.6
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@6.0.3)
@@ -9072,7 +9072,7 @@ snapshots:
       jsonc-parser: 3.3.1
       marked: 18.4.5
       mime: 1.6.0
-      minimatch: 11.0.22
+      minimatch: 11.0.31
       parse5: 8.1.1
       proper-lockfile: 4.1.2
       read: 1.0.7
@@ -10476,7 +10476,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.22
+      minimatch: 11.0.31
       natural-compare: 1.4.0
       optionator: 0.9.4
     optionalDependencies:
@@ -11684,9 +11684,9 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  minimatch@11.0.22:
+  minimatch@11.0.31:
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.10
+      '@isaacs/nonrecursive-glob-match': 1.1.14
       brace-expansion: 5.1.6
 
   minimist@1.2.8: {}
@@ -11782,7 +11782,7 @@ snapshots:
       chokidar: 3.6.0
       debug: 4.4.3(supports-color@5.5.0)
       ignore-by-default: 1.0.1
-      minimatch: 11.0.22
+      minimatch: 11.0.31
       pstree.remy: 1.1.8
       semver: 7.8.6
       simple-update-notifier: 2.0.0
@@ -12125,7 +12125,7 @@ snapshots:
 
   readdir-glob@3.0.0:
     dependencies:
-      minimatch: 11.0.22
+      minimatch: 11.0.31
 
   readdirp@3.6.0:
     dependencies:
