@@ -79,6 +79,7 @@ export default {
       pageFooterN: `" counter(page) "`,
     },
     png: {
+      exportFailed: `PNG export failed: {message}`,
       segmentsStart: `Preparing split images…`,
       segmentsProgress: `Exporting image {done} of {total}…`,
       segmentsDone: `Exported {count} images`,

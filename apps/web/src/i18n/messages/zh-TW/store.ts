@@ -79,6 +79,7 @@ export default {
       pageFooterN: `" counter(page) "`,
     },
     png: {
+      exportFailed: `PNG 圖片匯出失敗：{message}`,
       segmentsStart: `正在準備長圖…`,
       segmentsProgress: `正在匯出第 {done} / {total} 張…`,
       segmentsDone: `已匯出 {count} 張長圖`,

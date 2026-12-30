@@ -41,9 +41,15 @@ export const useExportStore = defineStore(`export`, () => {
     if (!currentPost)
       return
 
-    await exportPNG(currentPost.title, {
-      previewDevice: uiStore.previewDevice,
-    })
+    try {
+      await exportPNG(currentPost.title, {
+        previewDevice: uiStore.previewDevice,
+      })
+    }
+    catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      toast.error(t(`store.png.exportFailed`, { message }))
+    }
   }
 
   const downloadAsSegmentedImages = async (maxSegmentHeight = DEFAULT_PNG_SEGMENT_HEIGHT) => {

@@ -79,6 +79,7 @@ export default {
       pageFooterN: `" counter(page) "`,
     },
     png: {
+      exportFailed: `PNG 画像の書き出しに失敗しました: {message}`,
       segmentsStart: `長い画像を準備中…`,
       segmentsProgress: `{total} 枚中 {done} 枚目を書き出し中…`,
       segmentsDone: `{count} 枚の画像を書き出しました`,

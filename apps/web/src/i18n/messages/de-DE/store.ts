@@ -79,6 +79,7 @@ export default {
       pageFooterN: `" counter(page) "`,
     },
     png: {
+      exportFailed: `Export des PNG-Bilds fehlgeschlagen: {message}`,
       segmentsStart: `Lange Bilder werden vorbereitet…`,
       segmentsProgress: `Bild {done} von {total} wird exportiert…`,
       segmentsDone: `{count} Bilder exportiert`,
