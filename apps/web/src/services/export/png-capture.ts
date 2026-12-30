@@ -1,3 +1,4 @@
+import type { Options } from 'html-to-image'
 import { stripUnresolvedAsyncPlaceholders } from '@/lib/preview/preview-ready'
 import {
   applyExportLayout,
@@ -7,6 +8,10 @@ import {
 } from './apply-export-layout'
 
 export type PreviewDevice = `desktop` | `mobile`
+
+// html-to-image v2 defaults to 30 seconds, which is too short for full-length
+// PNG exports on slower devices.
+const PNG_CAPTURE_TIMEOUT_MS = 120_000
 
 export interface OffScreenPreview {
   /** The `.preview` shell handed to html-to-image; includes the export padding. */
@@ -69,11 +74,15 @@ export async function createOffScreenPreview(
   }
 }
 
-export function getPngCaptureOptions() {
+export function getPngCaptureOptions(): Options {
   return {
     backgroundColor: getPngCaptureBackgroundColor(),
+    // v2 rejects the whole capture when an image fails to decode. Keep the
+    // previous best-effort behavior so one bad asset does not block export.
+    onImageErrorHandler: () => {},
     skipFonts: true,
     pixelRatio: Math.max(window.devicePixelRatio || 1, 2),
     style: { margin: `0` },
+    timeout: PNG_CAPTURE_TIMEOUT_MS,
   }
 }
