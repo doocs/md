@@ -18,21 +18,21 @@ overrides:
   '@codemirror/state': 'catalog:'
   '@codemirror/view': 'catalog:'
   # Pin typescript-eslint to one exact patch (eslint-plugin-command otherwise pulls 8.60.x).
-  '@typescript-eslint/eslint-plugin': 8.77.0
-  '@typescript-eslint/parser': 8.77.0
-  '@typescript-eslint/project-service': 8.77.0
-  '@typescript-eslint/rule-tester': 8.77.0
-  '@typescript-eslint/scope-manager': 8.77.0
-  '@typescript-eslint/tsconfig-utils': 8.77.0
-  '@typescript-eslint/type-utils': 8.77.0
-  '@typescript-eslint/types': 8.77.0
-  '@typescript-eslint/typescript-estree': 8.77.0
-  '@typescript-eslint/utils': 8.77.0
-  '@typescript-eslint/visitor-keys': 8.77.0
+  '@typescript-eslint/eslint-plugin': 8.79.0
+  '@typescript-eslint/parser': 8.79.0
+  '@typescript-eslint/project-service': 8.79.0
+  '@typescript-eslint/rule-tester': 8.79.0
+  '@typescript-eslint/scope-manager': 8.79.0
+  '@typescript-eslint/tsconfig-utils': 8.79.0
+  '@typescript-eslint/type-utils': 8.79.0
+  '@typescript-eslint/types': 8.79.0
+  '@typescript-eslint/typescript-estree': 8.79.0
+  '@typescript-eslint/utils': 8.79.0
+  '@typescript-eslint/visitor-keys': 8.79.0
   '@webext-core/isolated-element': 3.0.1
   # CVE-2026-39244 / GHSA-xcpc-8h2w-3j85 (dependabot/311): firefox-profile pins ~0.5.x
   adm-zip: ^0.6.1
-  ajv@^8: ^8.20.0
+  ajv@^8: ^8.21.0
   bn.js: '>=5.2.5'
   bn.js@^5: ^5.2.5
   # GHSA-27r3-jxmh-p828: express 5.3 depends on body-parser ^2.3.0
@@ -47,7 +47,7 @@ overrides:
   # GHSA-qx47-vpjg-465w / GHSA-42h4-gpjh-8xhf and related (dependabot/332):
   # cheerio 1.2.0 and htmlparser2 10 pin the unpatched domhandler 5 / domutils 3 stack.
   # 4.1.2 is the first patched domutils; htmlparser2 11+ already depends on that DOM.
-  # juice 12.3 pins htmlparser2 11.0.0 because v12 changes HTML serialization.
+  # juice 12.4 pins htmlparser2 11.0.0 because v12 changes HTML serialization.
   # css-select 5 / cheerio-select 2 still read isTag from domutils, restored by the local patch.
   dom-serializer@<3.2.0: 3.2.0
   domelementtype@<3: 3.0.0
@@ -61,7 +61,7 @@ overrides:
   glob@<8: ^13.0.7
   glob@^10: ^13.0.7
   glob@^11: ^11.1.0
-  hono: ^5.0.5
+  hono: ^5.0.7
   htmlparser2@<11: 12.0.0
   ini: '>=7.0.0'
   js-yaml@^4: ^4.3.3
@@ -72,20 +72,20 @@ overrides:
   lodash-es: ^4.18.1
   markdown-it: ^14.3.4
   # GHSA-g3hv-75wg-m249: no patched 10.x; 11.0.1 is the first fix
-  minimatch: ^11.0.22
-  minimatch@^10: ^11.0.22
-  minimatch@^5: ^11.0.22
-  minimatch@^9: ^11.0.22
+  minimatch: ^11.0.31
+  minimatch@^10: ^11.0.31
+  minimatch@^5: ^11.0.31
+  minimatch@^9: ^11.0.31
   # GHSA-wp8c-jm64-5g84 / CVE-2026-133245 (dependabot/331): cheerio 1.2.0 pins parse5 ^7.3.0; 8.1.1 is the first patched release
   parse5@<8.1.1: 8.1.1
   prettier: 'catalog:'
   qs: ^6.17.2
   querystring: npm:qs@^6.17.2
   semver: ^7.8.6
-  serialize-javascript@<7.0.3: ^7.1.6
+  serialize-javascript@<7.0.3: ^7.1.7
   # GHSA sharp/libvips (dependabot/313): miniflare/wrangler pin sharp 0.34.5
   sharp: ^0.35.6
-  shell-quote: ^1.12.0
+  shell-quote: ^1.12.1
   source-map@0.8.0-beta.0: 0.7.4
   tinyexec: 1.6.0
   # GHSA-85c8-ppgw-ccpr / GHSA-5gmw-xhrv-c9v3: oxfmt 0.35 pins tinypool 2.1.0
@@ -121,14 +121,14 @@ allowBuilds:
 
 # Shared direct-dep versions across the monorepo (reference with `catalog:`).
 catalog:
-  '@cloudflare/workers-types': ^5.20261225.1
+  '@cloudflare/workers-types': ^5.20261227.1
   '@codemirror/state': 6.7.6
   '@codemirror/view': 6.44.5
   '@types/node': ^26.6.12
   isomorphic-dompurify: ^4.11.0
   marked: ^18.4.5
   prettier: 2.8.8
-  tsx: ^4.23.16
+  tsx: ^4.23.18
   typescript: ~6.0.3
   uuid: ^14.0.3
   vite: ^8.4.6

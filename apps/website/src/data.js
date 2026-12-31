@@ -26,7 +26,7 @@ export function releaseChannel(tag) {
 
 function validDate(value) {
   if (typeof value !== 'string' || !Number.isFinite(Date.parse(value)))
-    throw new Error('Invalid source timestamp')
+    throw new TypeError('Invalid source timestamp')
   return value
 }
 
@@ -49,7 +49,7 @@ export function normalizeGithubData(key, raw) {
     return { stars: raw.stargazers_count, forks: raw.forks_count, url: githubUrl(raw.html_url) }
   }
   if (!Array.isArray(raw))
-    throw new Error('Expected a GitHub list')
+    throw new TypeError('Expected a GitHub list')
   if (key === 'contributors') {
     return { items: raw.filter(item => item.type === 'User' || item.type === 'Bot').map(item => ({
       login: validLogin(item.login),
@@ -103,7 +103,7 @@ export async function refreshGithubData(snapshot, { fetcher = fetch, now = Date.
             throw new Error(`GitHub returned ${next.status}`)
           batch = await next.json()
           if (!Array.isArray(batch))
-            throw new Error('Expected a GitHub list')
+            throw new TypeError('Expected a GitHub list')
           raw.push(...batch)
         }
       }

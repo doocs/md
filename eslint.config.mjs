@@ -18,6 +18,9 @@ export default antfu({
     // v10 turns these on and they reformat the existing tree.
     'antfu/consistent-list-newline': `off`,
     'antfu/reasonable-newline': `off`,
+    // v11 enables stylistic list-style / operator-linebreak and they reformat the existing tree.
+    'style/list-style': `off`,
+    'style/operator-linebreak': `off`,
     // Catalog is for shared toolchain versions only; package-specific deps stay inline.
     'pnpm/json-enforce-catalog': `off`,
   },
