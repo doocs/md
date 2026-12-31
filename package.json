@@ -46,7 +46,7 @@
     "dsh:test": "node apps/dsh/scripts/test.mjs"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "10.0.0",
+    "@antfu/eslint-config": "11.0.0",
     "@changesets/changelog-github": "2.0.1",
     "@changesets/cli": "3.2.0",
     "@types/node": "^26.6.12",
