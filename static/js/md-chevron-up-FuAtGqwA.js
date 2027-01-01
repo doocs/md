@@ -1,0 +1,1 @@
+import{t}from"./md-createLucideIcon-BUFnILR4.js";var e=t({name:`chevron-up`,size:24,node:[[`path`,{d:`m18 15-6-6-6 6`,key:`153udz`}]]});export{e as t};

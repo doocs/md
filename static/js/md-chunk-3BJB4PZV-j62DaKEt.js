@@ -1,0 +1,1 @@
+import{n}from"./md-chunk-Y2CYZVJY-DsF7k-Jl.js";var t=n((n,t,e)=>{let r=new Set,i=t;for(;i!==void 0&&!r.has(i);){if(i===n)return!0;r.add(i),i=e(i)}return!1},`wouldCreateContainmentCycle`);export{t};

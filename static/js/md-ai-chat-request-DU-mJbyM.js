@@ -1,0 +1,1 @@
+function e(e){return!Number.isFinite(e)||e<16?16:Math.trunc(e)}export{e as t};

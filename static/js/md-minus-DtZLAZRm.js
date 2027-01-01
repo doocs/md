@@ -1,0 +1,1 @@
+import{t}from"./md-createLucideIcon-BUFnILR4.js";var e=t({name:`minus`,size:24,node:[[`path`,{d:`M5 12h14`,key:`1ays0h`}]]});export{e as t};

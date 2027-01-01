@@ -1,0 +1,1 @@
+import{t}from"./md-createLucideIcon-BUFnILR4.js";var e=t({name:`circle`,size:24,node:[[`circle`,{cx:`12`,cy:`12`,r:`10`,key:`1mglay`}]]});export{e as t};
